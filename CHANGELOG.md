@@ -56,6 +56,21 @@ in the README for why staying current matters even for patch-looking bumps.
 
 <!-- next-entry -->
 
+## [v9.0.45](https://github.com/twcclegg/libphonenumber-csharp/compare/v9.0.44...v9.0.45) - 2026-12-05
+
+Metadata sync to upstream [libphonenumber v9.0.45](https://github.com/google/libphonenumber/releases/tag/v9.0.45).
+
+### What's Changed
+* ci: drop the unused Copilot CLI npm install from issue triage by @twcclegg in https://github.com/twcclegg/libphonenumber-csharp/pull/523
+* perf: pin per-call allocations, audit cold-start allocations, resolve shared calling codes once by @twcclegg in https://github.com/twcclegg/libphonenumber-csharp/pull/512
+* fix: generate changelog entries from the release notes by @twcclegg in https://github.com/twcclegg/libphonenumber-csharp/pull/502
+* fix: name the AC, TA and XK regions like java.util.Locale does by @bardrop in https://github.com/twcclegg/libphonenumber-csharp/pull/530
+* Bump the nuget_minor_patch_updates group with 1 update by @dependabot[bot] in https://github.com/twcclegg/libphonenumber-csharp/pull/536
+* build(deps): bump codecov/codecov-action from 7.0.0 to 7.1.1 by @dependabot[bot] in https://github.com/twcclegg/libphonenumber-csharp/pull/535
+* build(deps): bump the codeql-action group with 3 updates by @dependabot[bot] in https://github.com/twcclegg/libphonenumber-csharp/pull/534
+* fix: guard the country-code skip in AllNumberGroupsRemainGrouped (upstream v9.0.45) by @twcclegg in https://github.com/twcclegg/libphonenumber-csharp/pull/537
+* feat: automatic upgrade to v9.0.45 by @libphonenumber-csharp-bot in https://github.com/twcclegg/libphonenumber-csharp/pull/538
+
 ## [v9.0.44](https://github.com/twcclegg/libphonenumber-csharp/compare/v9.0.43...v9.0.44) - 2026-11-22
 
 Metadata sync to upstream [libphonenumber v9.0.44](https://github.com/google/libphonenumber/releases/tag/v9.0.44).
