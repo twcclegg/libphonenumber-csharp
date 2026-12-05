@@ -160,6 +160,13 @@ namespace PhoneNumbers.Test
         [Theory]
         [InlineData("2012-01-02 08:5x")]
         [InlineData("2012-01-02 08:5/")]
+        // Timestamp-like candidates at the end of the input, with fewer than three trailing
+        // characters, or with a suffix that is not a valid ":mm", are still returned.
+        [InlineData("2012-01-02 08")]
+        [InlineData("2012-01-02 08:")]
+        [InlineData("2012-01-02 08:0")]
+        [InlineData("2012-01-02 08:60")]
+        [InlineData("2012-01-02 08 PM")]
         public void TestFindMalformedTimestampSuffix(string text)
         {
             // Java only suppresses a timestamp when both seconds digits are valid.
@@ -171,6 +178,40 @@ namespace PhoneNumbers.Test
                 Assert.Equal(0, match.Start);
                 Assert.Equal(phoneUtil.Parse("2012010208", RegionCode.US), match.Number);
             }
+        }
+
+        /// <summary>
+        /// Ported from upstream PhoneNumberMatcherTest#testTimeStampsSuffixAndLargeInput(): a real
+        /// number after one or many timestamps is still found, and the timestamps themselves are
+        /// suppressed. The large input guards the cost of the suffix check - upstream built a
+        /// substring of all the following text for every timestamp-like candidate, which is
+        /// quadratic; this port reads the three characters in place instead (see
+        /// PhoneNumberMatcher.ExtractMatch).
+        /// </summary>
+        [Fact]
+        public void TestFindTimeStampsSuffixAndLargeInput()
+        {
+            const string textWithTimestampAndNumber =
+                "2014-01-02 08:00 and 2014-01-02 08:59 Call 415-666-7777";
+            var match = Assert.Single(phoneUtil.FindNumbers(textWithTimestampAndNumber, RegionCode.US));
+            Assert.Equal("415-666-7777", match.RawString);
+            Assert.Equal(textWithTimestampAndNumber.IndexOf("415-666-7777", StringComparison.Ordinal), match.Start);
+            Assert.Equal(phoneUtil.Parse("415-666-7777", RegionCode.US), match.Number);
+
+            // Many timestamp-like candidates in a large input.
+            var repeatedTimestamps = new StringBuilder(20000 * 18 + 20);
+            for (var i = 0; i < 20000; i++)
+            {
+                repeatedTimestamps.Append("2014-01-02 08:00, ");
+            }
+            var expectedStart = repeatedTimestamps.Length;
+            repeatedTimestamps.Append("415-666-7777");
+            var largeText = repeatedTimestamps.ToString();
+
+            var largeTextMatch = Assert.Single(phoneUtil.FindNumbers(largeText, RegionCode.US));
+            Assert.Equal("415-666-7777", largeTextMatch.RawString);
+            Assert.Equal(expectedStart, largeTextMatch.Start);
+            Assert.Equal(phoneUtil.Parse("415-666-7777", RegionCode.US), largeTextMatch.Number);
         }
 
         /** See {@link PhoneNumberUtilTest#testParseNationalNumber()}. */
@@ -575,6 +616,27 @@ namespace PhoneNumbers.Test
             // but is immediately followed by a digit rather than a separator.
             var candidate = new StringBuilder("6502-1-650-253-0000");
             var formattedNumberGroups = new List<string> { "650", "253", "0000" };
+            Assert.True(PhoneNumberMatcher.AllNumberGroupsRemainGrouped(
+                phoneUtil, number, candidate, formattedNumberGroups));
+        }
+
+        /// <summary>
+        /// Ported from upstream PhoneNumberMatcherTest#testAllNumberGroupsRemainGroupedCountryCodeNotInCandidate().
+        /// Constructed case: the country code source claims the candidate began with an explicit
+        /// country calling code, but the literal digits of that code ("44") do not actually occur in
+        /// the candidate text. Previously this desynced fromIndex (IndexOf returns -1, and -1 plus the
+        /// country code's length was used as a starting position instead of being treated as "not
+        /// found"), which made a grouping match that should succeed incorrectly return false.
+        /// </summary>
+        [Fact]
+        public void TestAllNumberGroupsRemainGroupedCountryCodeNotInCandidate()
+        {
+            var number = new PhoneNumber.Builder()
+                .SetCountryCode(44)
+                .SetCountryCodeSource(PhoneNumber.Types.CountryCodeSource.FROM_NUMBER_WITH_PLUS_SIGN)
+                .Build();
+            var candidate = new StringBuilder("020 7031 3000");
+            var formattedNumberGroups = new List<string> { "020", "7031", "3000" };
             Assert.True(PhoneNumberMatcher.AllNumberGroupsRemainGrouped(
                 phoneUtil, number, candidate, formattedNumberGroups));
         }

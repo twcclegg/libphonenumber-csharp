@@ -485,6 +485,19 @@ namespace PhoneNumbers.Test
                 PhoneNumberUtil.Normalize(inputNumber));
         }
 
+        /// <summary>
+        /// Ported from upstream PhoneNumberUtilTest#testNormaliseLongNumericInputDoesNotThrow().
+        /// Upstream decided "has at least three letters" with the regex "(?:.*?[A-Za-z]){3}.*",
+        /// which overflowed the stack on a long digit run; this port has always counted the
+        /// letters in a loop (PhoneNumberUtil.IsValidAlphaPhone), so this is a guard, not a fix.
+        /// </summary>
+        [Fact]
+        public void TestNormaliseLongNumericInputDoesNotThrow()
+        {
+            var inputNumber = "+" + new string('1', 5000);
+            Assert.Equal(5000, PhoneNumberUtil.Normalize(inputNumber).Length);
+        }
+
         [Fact]
         public void TestNormaliseStripAlphaCharacters()
         {
