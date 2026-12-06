@@ -55,6 +55,9 @@ namespace PhoneNumbers
     /// </summary>
     public sealed partial class PhoneNumberUtil
     {
+        /// <summary>DELIBERATELY BAD: an unapproved public member, to prove TestPublicApiSnapshot fails. Do not merge.</summary>
+        public const string UnapprovedPublicApiProbe = "remove me";
+
         // The minimum and maximum length of the national significant number.
         private const int MIN_LENGTH_FOR_NSN = 2;
         // The ITU says the maximum length should be 15, but we have found longer numbers in Germany.
