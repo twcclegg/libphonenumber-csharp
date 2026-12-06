@@ -13,10 +13,12 @@ fails the build rather than shipping.
 
 **Adding a public member to `csharp/PhoneNumbers/` needs explicit sign-off from the user, as its
 own decision.** Package validation only catches breaks against the published baseline — never
-additions, so nothing automated will object. "It matches an existing pattern" is not permission —
-`IMetadataLoader`/`SetMetadataLoader` and `PrewarmRegionsAsync` were added on exactly that
-reasoning and both were regretted. Ask, every time. `PhoneNumbers.Extensions` is exempt and
-exists to grow.
+additions. `TestPublicApiSnapshot` does see them: any added, changed or removed public member
+fails it until `csharp/PhoneNumbers.Test/PublicApi/PhoneNumbers.approved.txt` is updated, so the
+change is a diff to that file in the PR — but updating the file is not the sign-off. "It matches
+an existing pattern" is not permission — `IMetadataLoader`/`SetMetadataLoader` and
+`PrewarmRegionsAsync` were added on exactly that reasoning and both were regretted. Ask, every
+time. `PhoneNumbers.Extensions` is exempt and exists to grow.
 
 This is the same rule `AGENTS.md` states; keep the two copies identical. A task like "fix this perf
 issue" does not authorise a new public member as a side effect. If the answer is no, an `internal`
@@ -67,6 +69,33 @@ dotnet pack -c Release csharp/PhoneNumbers.Extensions
 
 `dotnet build` matters more than `dotnet test` here: the tests only run on `net8.0`/`net10.0`, so a
 netstandard2.0 gap is invisible to them and shows up only in the build.
+
+## The approved surface
+
+Each package's public surface is checked in, rendered as C# signatures by `PublicApiGenerator`:
+`csharp/PhoneNumbers.Test/PublicApi/PhoneNumbers.approved.txt` and
+`csharp/PhoneNumbers.Extensions.Test/PublicApi/PhoneNumbers.Extensions.approved.txt`.
+`TestPublicApiSnapshot` in each test project fails on any difference, writes the current surface
+next to the approved file as `<Assembly>.<tfm>.received.txt` (git-ignored), and prints the lines
+that changed. Once the change is authorised, accept it by moving the received file over the
+approved one and committing it with the code:
+
+```bash
+dotnet test csharp/PhoneNumbers.Test --filter "FullyQualifiedName~TestPublicApiSnapshot"
+mv csharp/PhoneNumbers.Test/PublicApi/PhoneNumbers.net10.0.received.txt \
+   csharp/PhoneNumbers.Test/PublicApi/PhoneNumbers.approved.txt
+```
+
+- **Never update the approved file to make the test pass.** For `csharp/PhoneNumbers/` the diff to
+  it is the thing that needs sign-off; reviewers read it to see the API change without hunting
+  through the code.
+- One file per package covers both `net8.0` and `net10.0`; `TargetFrameworkAttribute` and
+  `AssemblyMetadataAttribute` are left out because they differ between the builds without being
+  API. A real difference between the two targets fails one of them — fix the code, don't split the
+  file. `netstandard2.0` is not snapshotted (the tests never run there); package validation holds it
+  to the same surface.
+- Obsolete-but-public types (`RegexCache`, `EmbeddedResourceMetadataLoader`, …) are in the snapshot
+  on purpose. Making one `internal` is a breaking change and shows up there as a removal.
 
 ## Test the new API
 

@@ -28,6 +28,8 @@
          well as through FsCheck.Xunit because the generators are used explicitly. -->
     <PackageReference Include="FsCheck" />
     <PackageReference Include="FsCheck.Xunit" />
+    <!-- Renders the public surface for TestPublicApiSnapshot. Test-only: nothing here ships. -->
+    <PackageReference Include="PublicApiGenerator" />
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio">
       <PrivateAssets>all</PrivateAssets>
@@ -37,6 +39,18 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      Where PublicApiSnapshot reads the approved surface and writes a received one on mismatch. The
+      source directory rather than a copy in bin/, so a received file lands next to the file it
+      replaces. Not [CallerFilePath]: ContinuousIntegrationBuild maps source paths to /_/ in CI.
+    -->
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>PublicApiSnapshotDirectory</_Parameter1>
+      <_Parameter2>$(MSBuildProjectDirectory)/PublicApi</_Parameter2>
+    </AssemblyAttribute>
   </ItemGroup>
 
   <ItemGroup>
