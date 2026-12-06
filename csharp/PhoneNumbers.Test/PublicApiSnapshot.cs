@@ -46,8 +46,9 @@ namespace PhoneNumbers.Test
         {
             var name = assembly.GetName().Name!;
             var directory = SnapshotDirectory();
-            var approvedPath = Path.Combine(directory, name + ".approved.txt");
-            var receivedPath = Path.Combine(directory, name + "." + TargetFrameworkMoniker() + ".received.txt");
+            // Path.Join, not Path.Combine: the file names are never meant to replace the directory.
+            var approvedPath = Path.Join(directory, name + ".approved.txt");
+            var receivedPath = Path.Join(directory, name + "." + TargetFrameworkMoniker() + ".received.txt");
 
             var received = Normalize(assembly.GeneratePublicApi(Options));
             var approved = File.Exists(approvedPath) ? Normalize(File.ReadAllText(approvedPath)) : null;
