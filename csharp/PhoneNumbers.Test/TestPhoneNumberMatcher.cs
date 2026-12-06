@@ -1091,6 +1091,32 @@ namespace PhoneNumbers.Test
         }
 
         [Fact]
+        public void TestUnmatchedClosingBracketMustBeFollowedByNonBracket()
+        {
+            // Java's MATCHING_BRACKETS requires at least one non-bracket character after a leading
+            // unmatched closing bracket ("(?:N+C)?N+"), so a ")" followed directly by "(" or by the
+            // end of the candidate does not have matching brackets.
+            foreach (var leniency in new[]
+                     {
+                         PhoneNumberUtil.Leniency.VALID, PhoneNumberUtil.Leniency.STRICT_GROUPING,
+                         PhoneNumberUtil.Leniency.EXACT_GROUPING
+                     })
+            {
+                Assert.True(HasNoMatches(phoneUtil.FindNumbers(
+                    "650)(253)1234", "US", leniency, long.MaxValue)));
+            }
+
+            foreach (var match in phoneUtil.FindNumbers(
+                         "650)(253)1234", "US", PhoneNumberUtil.Leniency.POSSIBLE, long.MaxValue))
+            {
+                Assert.NotEqual("650)(253)1234", match.RawString);
+            }
+
+            // A closing bracket followed by digits is still accepted.
+            Assert.False(HasNoMatches(phoneUtil.FindNumbers("650) 253-1234", "US")));
+        }
+
+        [Fact]
         public void TestNoMatchIfRegionIsNull()
         {
             // Fail on non-international prefix if region code is null.

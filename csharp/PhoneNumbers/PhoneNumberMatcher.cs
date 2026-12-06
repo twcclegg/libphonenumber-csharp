@@ -92,12 +92,12 @@ namespace PhoneNumbers
         * closing bracket first. We limit the sets of brackets in a phone number to four.
         */
 #if NET7_0_OR_GREATER
-        [GeneratedRegex("^(?>[" + openingParens + "]?)(?>" + nonParens + "+)(?>([" + closingParens + "]" + nonParens + "*)?)" +
+        [GeneratedRegex("^(?>[" + openingParens + "]?)(?>" + nonParens + "+)(?>([" + closingParens + "](?>" + nonParens + "+))?)" +
             "(?>([" + openingParens + "](?>" + nonParens + "+)[" + closingParens + "]){0,3})(?>" + nonParens + "*)$", InternalRegexOptions.Default | RegexOptions.ExplicitCapture)]
         private static partial Regex MatchingBrackets();
 #else
         private static Regex MatchingBrackets() => _matchingBrackets;
-        private static readonly Regex _matchingBrackets = new("^(?>[" + openingParens + "]?)(?>" + nonParens + "+)(?>([" + closingParens + "]" + nonParens + "*)?)" +
+        private static readonly Regex _matchingBrackets = new("^(?>[" + openingParens + "]?)(?>" + nonParens + "+)(?>([" + closingParens + "](?>" + nonParens + "+))?)" +
             "(?>([" + openingParens + "](?>" + nonParens + "+)[" + closingParens + "]){0,3})(?>" + nonParens + "*)$", InternalRegexOptions.Default | RegexOptions.ExplicitCapture);
 #endif
 
