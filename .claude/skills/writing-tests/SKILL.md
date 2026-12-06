@@ -1,6 +1,6 @@
 ---
 name: writing-tests
-description: Decide where a test belongs and how to write it for this repository — ported xUnit tests against synthetic metadata, regression cases against the real shipped metadata, hostile-input and FsCheck property tests, reproducing a fuzzer crash, and running a single test. Use when adding or fixing any test under csharp/, when a test fails after a metadata sync, or when asked "where should this test go". Demo (bUnit) tests are covered by the changing-demo-ui skill instead.
+description: Decide where a test belongs and how to write it for this repository — ported xUnit tests against synthetic metadata, regression cases against the real shipped metadata, hostile-input and FsCheck property tests, reproducing a fuzzer crash, running a single test, and keeping tests deterministic under parallel execution. Use when adding or fixing any test under csharp/, when a test fails after a metadata sync, when a test fails intermittently or only in CI, or when asked "where should this test go". Demo (bUnit) tests are covered by the changing-demo-ui skill instead.
 ---
 
 # Writing tests
@@ -43,6 +43,71 @@ Scorecard fuzzing check greps for them and the score drops silently without.
 A crash from the weekly fuzzer (`fuzz.yml`, `csharp/PhoneNumbers.Fuzz/`) reproduces with
 `dotnet fuzz-out/PhoneNumbers.Fuzz.dll <crash-file>`; its README has the full recipe. Turn every
 finding into a `TestPublicApiRobustness` case so it stays fixed.
+
+## Keep tests deterministic
+
+A test must give the same result on every run: on its own or in the full suite, in any order, on
+`net8.0` and `net10.0`, on Windows and on the Linux arm64 CI runners. A test that sometimes fails
+is a bug in the test (or the library), never noise to rerun past.
+
+**Assume every other test class is running at the same time.** xUnit runs test collections in
+parallel, and every class not given a `[Collection]` is its own collection. Two flakes came from
+forgetting this. `TestMedataManager` swapped the process-wide loader with
+`MetadataManager.SetMetadataLoader` while other classes were reading metadata through it.
+`TestAllocations` counted bytes with `GC.GetAllocatedBytesForCurrentThread`, but the
+metadata-pattern `Regex` instances are shared process-wide. A thread that finds a pattern's cached
+runner in use allocates its own, and that lands on the measured call. So:
+
+- A test that **changes process-wide state** (`MetadataManager`'s loader, a static cache or
+  singleton, `CultureInfo.DefaultThreadCurrentCulture`, environment variables, the current
+  directory) or **measures something another thread can disturb** (allocations, timing) goes in a
+  collection declared `[CollectionDefinition(Name, DisableParallelization = true)]`. xUnit runs
+  that collection alone, after the parallel ones. Give the definition a `<remarks>` naming the
+  shared state it protects, and restore that state in a `finally`.
+  `MetadataManagerGlobalStateCollection` and `AllocationMeasurementCollection` are the two
+  existing examples.
+- Per-thread state is fine to change and restore inside one test. `TestAreaCodeMap` sets
+  `CultureInfo.CurrentCulture` in a `try`/`finally` for exactly this.
+- A fake that other code might call concurrently records into a thread-safe collection
+  (`ConcurrentQueue<T>`), not a `List<T>`.
+- Don't fix a contention flake by retrying or taking the smallest of N measurements. Another class
+  can hold the shared resource for all N attempts; isolate the test instead.
+
+**Don't depend on other tests.** A test must pass when run alone with `--filter`. Do your own
+warm-up (load the region, call the method once) rather than relying on a cache an earlier test
+happened to fill, and never assert on state another test leaves behind.
+
+**No wall clock, no real waiting.** No `Thread.Sleep`, `Task.Delay` or polling loops to wait for
+something. No `DateTime.Now`/`UtcNow`: inject `TimeProvider` and drive a `FakeTimeProvider`
+(`Microsoft.Extensions.TimeProvider.Testing`, already in `Directory.Packages.props`). No assertions
+on elapsed time: speed belongs to the benchmark harness (`tuning-hot-paths` skill), not to a unit
+test.
+
+**Pin the environment.** Format and parse with `CultureInfo.InvariantCulture` unless culture is what
+is under test. Build paths with `Path.Join`, and normalise `\r\n` before comparing text read from
+disk: a Windows checkout with `core.autocrlf` has CRLF where CI has LF.
+
+**Randomness must be replayable.** FsCheck reports the seed of a failing run. Reproduce with its
+`Replay` setting while debugging, but don't commit a `Replay`. Turn the counterexample into a fixed
+regression case instead (hostile input goes in `TestPublicApiRobustness.cs`), so it stays covered
+whatever seed the next run draws. Outside FsCheck, use a fixed seed (`new Random(42)`), never
+`new Random()`.
+
+**When a test flakes:**
+
+1. Don't rerun until green, raise a budget, loosen the assertion, skip the test, or add retries.
+2. Reproduce it. Usually that means running the suspect next to the code it races with (a tight
+   loop on a second thread) or rerunning the suite until it fails, and recording how often it fails.
+3. Fix the cause, then show the fix holds by running repeatedly on both target frameworks and
+   recording the count:
+
+   ```bash
+   dotnet build csharp
+   for i in $(seq 15); do dotnet test csharp/PhoneNumbers.Test --no-build || break; done
+   ```
+
+4. If the flake has nothing to do with the change you are making, report it and fix it in its own
+   PR rather than folding it into yours.
 
 ## After a metadata sync breaks a test
 
