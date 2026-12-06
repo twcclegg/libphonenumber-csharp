@@ -104,6 +104,11 @@ dotnet test csharp/PhoneNumbers.Test --filter "FullyQualifiedName~TestPhoneNumbe
 - **The build must be reproducible.** CI packs twice and fails if any assembly differs by hash, so
   a build property that embeds a timestamp, an absolute path or a random seed breaks CI with nothing
   to point at. See the `changing-ci-workflows` skill.
+- **Tests must be deterministic.** xUnit runs test classes in parallel, so a test that changes
+  process-wide state or measures allocations or timing must run in a non-parallel collection.
+  No sleeps, no wall clock (use `FakeTimeProvider`), and no reliance on another test having run
+  first. A flaky test is fixed at its cause and proved with repeated runs, never rerun until
+  green, retried or skipped. See the `writing-tests` skill.
 - **No JavaScript in `lib/`.** CI/build tooling is bash (+`jq`) or a small C# console tool.
 - **A PR's title and body describe its final state, never its editing history.** Commit subjects use
   conventional prefixes (`feat:`, `fix:`, `perf:`, `ci:`, `test:`, `docs:`, `refactor:`).
@@ -141,7 +146,7 @@ demand; other agents should read the matching file before starting one of these 
 | "Number X in region Y returns Z" — is it metadata or a port bug? | `diagnosing-number-behaviour` |
 | Port a fix, feature or test from the Java upstream | `porting-upstream-changes` |
 | Add, change or remove public API; package-validation or TFM-parity failures | `changing-public-api` |
-| Decide where a test goes and how to write it (synthetic vs real metadata, FsCheck, fuzz) | `writing-tests` |
+| Decide where a test goes and how to write it (synthetic vs real metadata, FsCheck, fuzz); fix a flaky test | `writing-tests` |
 | Parse/format/match performance, benchmarks, PR benchmark comments | `tuning-hot-paths` |
 | How `resources/` becomes embedded binaries; stale metadata; CS2012 / obj races | `building-embedded-metadata` |
 | The upstream metadata sync, `metadata-update/*` PRs, releases and the changelog | `syncing-upstream-metadata` |

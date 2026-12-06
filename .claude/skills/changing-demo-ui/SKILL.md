@@ -83,6 +83,12 @@ own suite, the demo tests only that it *uses* the library and displays the resul
 A test is worth adding when it covers a branch, interaction or regression not already covered;
 name a regression test after the symptom.
 
+**Keep it deterministic.** Anything timed runs on the injected `TimeProvider`, as the copy-button
+confirmation does (`Task.Delay(ConfirmationTime, Time)` in `Home.razor` and `MainLayout.razor`). A
+test advances its `FakeTimeProvider` instead of waiting. Wait for
+async rendering with `cut.WaitForAssertion(...)`, never `Thread.Sleep` or `Task.Delay`. The
+`writing-tests` skill's "Keep tests deterministic" section has the rest.
+
 ## 3. Run the tests — and check the count
 
 ```bash
