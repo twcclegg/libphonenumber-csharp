@@ -1475,11 +1475,17 @@ namespace PhoneNumbers
             var rawInput = number.RawInput;
             // If no digit is inserted/removed/modified as a result of our formatting, we return the
             // formatted phone number; otherwise we return the raw input the user entered.
-            return (formattedNumber is not null &&
-                NormalizeHelper(formattedNumber, MapDiallableChar, true /* remove non matches */) ==
-                    NormalizeHelper(rawInput, MapDiallableChar, true /* remove non matches */))
-                ? formattedNumber
-                : rawInput;
+            if (formattedNumber is not null && rawInput.Length > 0)
+            {
+                var normalizedFormattedNumber =
+                    NormalizeHelper(formattedNumber, MapDiallableChar, true /* remove non matches */);
+                var normalizedRawInput = NormalizeHelper(rawInput, MapDiallableChar, true /* remove non matches */);
+                if (normalizedFormattedNumber != normalizedRawInput)
+                {
+                    formattedNumber = rawInput;
+                }
+            }
+            return formattedNumber;
         }
 
         // Check if rawInput, which is assumed to be in the national format, has a national prefix. The
