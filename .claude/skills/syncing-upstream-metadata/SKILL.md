@@ -56,7 +56,11 @@ notion of rejecting a sync; a bad upstream release is resolved by upstream's nex
 
 The script inspects the upstream diff first and **exits before touching anything if it contains
 `.java` or `.proto` files**, because those may need porting by hand and an unattended bump would
-silently skip them. Exit code 4 (`EXIT_NEEDS_ATTENTION`) is that gate.
+silently skip them. Exit code 4 (`EXIT_NEEDS_ATTENTION`) is that gate. The file list is a tree diff
+(`git diff --name-only --no-renames`) between the two release tags in a partial clone of upstream,
+not GitHub's compare API, which stops at 300 files and so would let a large release past the gate
+with its `.java` paths cut off. There is no override for the list itself: if the previous tag
+cannot be fetched or the diff fails, the run fails.
 
 When it trips:
 
@@ -67,6 +71,11 @@ When it trips:
 3. Only once the Java changes are handled (or judged irrelevant), re-run with the override — from
    the Actions UI tick **skip_java_check** / **skip_proto_check**, or locally pass
    `--skip-java-check` / `--skip-proto-check`. Say in the PR *why* the override was safe.
+
+Exit 4 also fires, with the offending paths listed, when upstream's `resources/` (or `resources/`
+itself) contains anything other than regular files and directories — a symlink, say. Those are
+never copied or dereferenced; there is no override, since a link in shipped data needs a human
+look at the upstream release.
 
 Exit 4 also fires when upstream's major version no longer matches `EXPECTED_MAJOR_VERSION`
 (default 9) — that is a porting project, not a metadata bump, and needs a human decision. Other
