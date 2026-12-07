@@ -17,11 +17,15 @@ namespace PhoneNumbers.Test
     /// budget and by how much.
     /// </para>
     /// <para>
-    /// <see cref="GC.GetAllocatedBytesForCurrentThread"/> is per thread, so parallel test classes do not
-    /// disturb it; each call is measured after warm-up so lazy metadata loads and regex construction are
-    /// already paid. Uses the production metadata, since that is what ships.
+    /// <see cref="GC.GetAllocatedBytesForCurrentThread"/> counts only this thread's allocations, but it
+    /// still counts the regex runner this thread has to allocate when another thread is using the same
+    /// shared metadata pattern. So this class runs in the non-parallel
+    /// <see cref="AllocationMeasurementCollection"/>. Each call is measured after warm-up so lazy
+    /// metadata loads and regex construction are already paid. Uses the production metadata, since
+    /// that is what ships.
     /// </para>
     /// </summary>
+    [Collection(AllocationMeasurementCollection.Name)]
     public class TestAllocations
     {
         private static readonly PhoneNumberUtil PhoneUtil = PhoneNumberUtil.GetInstance();
