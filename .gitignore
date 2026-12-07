@@ -234,3 +234,6 @@ coverage/
 /docfx/_site/
 /docfx/obj/
 /docfx/articles/*.md
+
+# Public API snapshot output written on a mismatch (see csharp/PhoneNumbers.Test/PublicApiSnapshot.cs)
+*.received.txt

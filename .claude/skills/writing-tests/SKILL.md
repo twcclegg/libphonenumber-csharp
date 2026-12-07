@@ -136,6 +136,8 @@ lift the percentage on those.
 
 - Ported tests keep the Java test's name and order so the next port can diff against upstream.
 - New non-ported tests are named for the behaviour (`ParseFailsOnlyWithNumberParseException`), one
-  concept per test, no snapshots.
+  concept per test, no snapshots. The one exception is `TestPublicApiSnapshot`, which compares each
+  package's public surface with a checked-in `PublicApi/*.approved.txt` — see the
+  `changing-public-api` skill before touching those files.
 - Use the `RegionCode` constants in `csharp/PhoneNumbers.Test/RegionCode.cs` rather than typing
   region strings by hand.

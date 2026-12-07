@@ -15,6 +15,8 @@
 
     <ItemGroup>
         <PackageReference Include="Microsoft.NET.Test.Sdk" />
+        <!-- Renders the public surface for TestPublicApiSnapshot. Test-only: nothing here ships. -->
+        <PackageReference Include="PublicApiGenerator" />
         <PackageReference Include="xunit" />
         <PackageReference Include="xunit.runner.visualstudio">
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -29,6 +31,16 @@
     <ItemGroup>
       <ProjectReference Include="..\PhoneNumbers.Extensions\PhoneNumbers.Extensions.csproj" />
       <ProjectReference Include="..\PhoneNumbers\PhoneNumbers.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <!-- One copy of the snapshot helper, shared with PhoneNumbers.Test. -->
+      <Compile Include="..\PhoneNumbers.Test\PublicApiSnapshot.cs" Link="PublicApiSnapshot.cs" />
+      <!-- See the matching note in PhoneNumbers.Test.csproj. -->
+      <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+        <_Parameter1>PublicApiSnapshotDirectory</_Parameter1>
+        <_Parameter2>$(MSBuildProjectDirectory)/PublicApi</_Parameter2>
+      </AssemblyAttribute>
     </ItemGroup>
 
 </Project>

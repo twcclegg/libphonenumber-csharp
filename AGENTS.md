@@ -88,10 +88,12 @@ dotnet test csharp/PhoneNumbers.Test --filter "FullyQualifiedName~TestPhoneNumbe
   an empty one.
 - **Adding a public member to `csharp/PhoneNumbers/` needs explicit sign-off from the user, as its
   own decision.** Package validation only catches breaks against the published baseline — never
-  additions, so nothing automated will object. "It matches an existing pattern" is not permission —
-  `IMetadataLoader`/`SetMetadataLoader` and `PrewarmRegionsAsync` were added on exactly that
-  reasoning and both were regretted. Ask, every time. `PhoneNumbers.Extensions` is exempt and
-  exists to grow.
+  additions. `TestPublicApiSnapshot` does see them: any added, changed or removed public member
+  fails it until `csharp/PhoneNumbers.Test/PublicApi/PhoneNumbers.approved.txt` is updated, so the
+  change is a diff to that file in the PR — but updating the file is not the sign-off. "It matches
+  an existing pattern" is not permission — `IMetadataLoader`/`SetMetadataLoader` and
+  `PrewarmRegionsAsync` were added on exactly that reasoning and both were regretted. Ask, every
+  time. `PhoneNumbers.Extensions` is exempt and exists to grow.
 - **Never build a metadata-derived regex with `RegexOptions.Compiled`.** It shipped as a regression
   three times; `TestPhoneRegex.MetadataPatternsAreNeverCompiled` guards it. Go through
   `RegexCache` / `PhoneRegex` rather than constructing `Regex` on a call path.

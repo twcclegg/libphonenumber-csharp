@@ -1,0 +1,580 @@
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("PhoneNumbers.MetadataBuilder")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("PhoneNumbers.PerformanceTest")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("PhoneNumbers.Test")]
+namespace PhoneNumbers
+{
+    public class AreaCodeMap
+    {
+        public AreaCodeMap() { }
+        public PhoneNumbers.AreaCodeMapStorageStrategy GetAreaCodeMapStorage() { }
+        public PhoneNumbers.AreaCodeMapStorageStrategy GetSmallerMapStorage(System.Collections.Generic.SortedDictionary<int, string> areaCodeMap) { }
+        public string Lookup(PhoneNumbers.PhoneNumber number) { }
+        public void ReadAreaCodeMap(System.Collections.Generic.SortedDictionary<int, string> sortedAreaCodeMap) { }
+        public override string ToString() { }
+    }
+    public abstract class AreaCodeMapStorageStrategy
+    {
+        protected int NumOfEntries;
+        protected readonly System.Collections.Generic.List<int> PossibleLengths;
+        protected AreaCodeMapStorageStrategy() { }
+        public abstract string GetDescription(int index);
+        public int GetNumOfEntries() { }
+        public System.Collections.Generic.List<int> GetPossibleLengths() { }
+        public abstract int GetPrefix(int index);
+        public abstract int GetStorageSize();
+        public abstract void ReadFromSortedMap(System.Collections.Generic.SortedDictionary<int, string> sortedAreaCodeMap);
+        public override string ToString() { }
+    }
+    public class AsYouTypeFormatter
+    {
+        public AsYouTypeFormatter(string regionCode, PhoneNumbers.PhoneNumberUtil phoneUtil) { }
+        public void Clear() { }
+        public int GetRememberedPosition() { }
+        public string InputDigit(char nextChar) { }
+        public string InputDigitAndRememberPosition(char nextChar) { }
+    }
+    public static class BuildMetadataFromBin
+    {
+        public static PhoneNumbers.PhoneMetadata ReadMetadata(System.IO.Stream stream) { }
+        public static void WriteMetadata(System.IO.Stream stream, PhoneNumbers.PhoneMetadata metadata) { }
+    }
+    public class BuildMetadataFromXml
+    {
+        public BuildMetadataFromXml() { }
+        public static System.Collections.Generic.Dictionary<int, System.Collections.Generic.List<string>> BuildCountryCodeToRegionCodeMap(PhoneNumbers.PhoneMetadataCollection metadataCollection) { }
+        public static PhoneNumbers.PhoneMetadataCollection BuildPhoneMetadataCollection(string name, bool liteBuild, bool specialBuild, bool isShortNumberMetadata, bool isAlternateFormatsMetadata) { }
+        public static System.Collections.Generic.Dictionary<int, System.Collections.Generic.List<string>> GetCountryCodeToRegionCodeMap(string filePrefix) { }
+        public static string GetDomesticCarrierCodeFormattingRuleFromElement(System.Xml.Linq.XElement element, string nationalPrefix) { }
+        public static string GetNationalPrefix(System.Xml.Linq.XElement element) { }
+        public static string GetNationalPrefixFormattingRuleFromElement(System.Xml.Linq.XElement element, string nationalPrefix) { }
+        public static void LoadAvailableFormats(PhoneNumbers.PhoneMetadata.Builder metadata, System.Xml.Linq.XElement element, string nationalPrefix, string nationalPrefixFormattingRule, bool nationalPrefixOptionalWhenFormatting) { }
+        public static PhoneNumbers.PhoneMetadata.Builder LoadCountryMetadata(string regionCode, System.Xml.Linq.XElement element, bool isShortNumberMetadata, bool isAlternateFormatsMetadata) { }
+        public static void LoadGeneralDesc(PhoneNumbers.PhoneMetadata.Builder metadata, System.Xml.Linq.XElement element) { }
+        public static bool LoadInternationalFormat(PhoneNumbers.PhoneMetadata.Builder metadata, System.Xml.Linq.XElement numberFormatElement, string nationalFormat) { }
+        public static string LoadNationalFormat(PhoneNumbers.PhoneMetadata.Builder metadata, System.Xml.Linq.XElement numberFormatElement, PhoneNumbers.NumberFormat.Builder format) { }
+        public static PhoneNumbers.PhoneMetadata.Builder LoadTerritoryTagMetadata(string regionCode, System.Xml.Linq.XElement element, string nationalPrefix) { }
+        public static PhoneNumbers.PhoneNumberDesc.Builder ProcessPhoneNumberDescElement(PhoneNumbers.PhoneNumberDesc parentDesc, System.Xml.Linq.XElement countryElement, string numberType) { }
+        public static void SetLeadingDigitsPatterns(System.Xml.Linq.XElement numberFormatElement, PhoneNumbers.NumberFormat.Builder format) { }
+        public static string ValidateRE(string regex) { }
+        public static string ValidateRE(string regex, bool removeWhitespace) { }
+    }
+    public static class BuildPrefixMapFromBin
+    {
+        public static System.Collections.Generic.SortedDictionary<int, string> ReadAreaCodeMap(System.IO.Stream stream) { }
+        public static System.Collections.Generic.Dictionary<string, string> ReadLocaleNames(System.IO.Stream stream) { }
+        public static System.Collections.Generic.SortedDictionary<long, string[]> ReadTimezoneMap(System.IO.Stream stream) { }
+        public static void WriteAreaCodeMap(System.IO.Stream stream, System.Collections.Generic.SortedDictionary<int, string> map) { }
+        public static void WriteLocaleNames(System.IO.Stream stream, System.Collections.Generic.SortedDictionary<string, string> names) { }
+        public static void WriteTimezoneMap(System.IO.Stream stream, System.Collections.Generic.SortedDictionary<long, string[]> map) { }
+    }
+    public static class CountryCodeToRegionCodeMap { }
+    public class DefaultMapStorage : PhoneNumbers.AreaCodeMapStorageStrategy
+    {
+        public DefaultMapStorage() { }
+        public override string GetDescription(int index) { }
+        public override int GetPrefix(int index) { }
+        public override int GetStorageSize() { }
+        public override void ReadFromSortedMap(System.Collections.Generic.SortedDictionary<int, string> sortedAreaCodeMap) { }
+    }
+    [System.Obsolete("Not intended for external use and will become internal in a future release.")]
+    public sealed class EmbeddedResourceMetadataLoader : PhoneNumbers.IMetadataLoader
+    {
+        public const string DefaultResourcePrefix = "PhoneNumbers.metadata.";
+        public EmbeddedResourceMetadataLoader() { }
+        public EmbeddedResourceMetadataLoader(System.Reflection.Assembly assembly) { }
+        public EmbeddedResourceMetadataLoader(System.Reflection.Assembly assembly, string resourcePrefix) { }
+        public System.IO.Stream? LoadMetadata(string fileName) { }
+    }
+    public enum ErrorType
+    {
+        INVALID_COUNTRY_CODE = 0,
+        NOT_A_NUMBER = 1,
+        TOO_SHORT_AFTER_IDD = 2,
+        TOO_SHORT_NSN = 3,
+        TOO_LONG = 4,
+    }
+    public class FlyweightMapStorage : PhoneNumbers.AreaCodeMapStorageStrategy
+    {
+        public FlyweightMapStorage() { }
+        public override string GetDescription(int index) { }
+        public override int GetPrefix(int index) { }
+        public override int GetStorageSize() { }
+        public override void ReadFromSortedMap(System.Collections.Generic.SortedDictionary<int, string> areaCodeMap) { }
+    }
+    [System.Obsolete("Not intended for external use and will become internal in a future release. This " +
+        "library does not currently offer a supported metadata-loading extension point.")]
+    public interface IMetadataLoader
+    {
+        System.IO.Stream? LoadMetadata(string fileName);
+    }
+    public static class LeniencyExtensions
+    {
+        public static bool Verify(this PhoneNumbers.PhoneNumberUtil.Leniency leniency, PhoneNumbers.PhoneNumber number, string candidate, PhoneNumbers.PhoneNumberUtil util, PhoneNumbers.PhoneNumberMatcher matcher) { }
+    }
+    public class Locale
+    {
+        public readonly string Country;
+        public readonly string Language;
+        public static readonly PhoneNumbers.Locale English;
+        public static readonly PhoneNumbers.Locale French;
+        public static readonly PhoneNumbers.Locale German;
+        public static readonly PhoneNumbers.Locale Italian;
+        public static readonly PhoneNumbers.Locale Korean;
+        public static readonly PhoneNumbers.Locale SimplifiedChinese;
+        public Locale(string language, string countryCode) { }
+        public string GetDisplayCountry(string language) { }
+    }
+    public class LocaleData
+    {
+        public static readonly System.Collections.Immutable.ImmutableDictionary<string, System.Collections.Immutable.ImmutableDictionary<string, string>> Data;
+        public LocaleData() { }
+    }
+    public class MappingFileProvider
+    {
+        public MappingFileProvider() { }
+        public string GetFileName(int countryCallingCode, string language, string script, string region) { }
+        public void ReadFileConfigs(System.Collections.Generic.SortedDictionary<int, System.Collections.Generic.HashSet<string>> availableDataFiles) { }
+        public override string ToString() { }
+    }
+    public sealed class MetadataFilter
+    {
+        public override bool Equals(object? obj) { }
+        public override int GetHashCode() { }
+    }
+    public static class MetadataManager
+    {
+        public static PhoneNumbers.PhoneMetadata? GetAlternateFormatsForCountry(int countryCallingCode) { }
+        [System.Obsolete("Not intended for external use and will become internal in a future release.")]
+        public static void SetMetadataLoader(PhoneNumbers.IMetadataLoader loader) { }
+    }
+    public class MissingMetadataException : System.InvalidOperationException
+    {
+        public MissingMetadataException(string message) { }
+        public MissingMetadataException(string message, System.Exception innerException) { }
+    }
+    public sealed class NumberFormat
+    {
+        public const int DomesticCarrierCodeFormattingRuleFieldNumber = 5;
+        public const int FormatFieldNumber = 2;
+        public const int LeadingDigitsPatternFieldNumber = 3;
+        public const int NationalPrefixFormattingRuleFieldNumber = 4;
+        public const int NationalPrefixOptionalWhenFormattingFieldNumber = 6;
+        public const int PatternFieldNumber = 1;
+        public NumberFormat() { }
+        public PhoneNumbers.NumberFormat DefaultInstanceForType { get; }
+        public string DomesticCarrierCodeFormattingRule { get; }
+        public string Format { get; }
+        public bool HasDomesticCarrierCodeFormattingRule { get; }
+        public bool HasFormat { get; }
+        public bool HasNationalPrefixFormattingRule { get; }
+        public bool HasNationalPrefixOptionalWhenFormatting { get; }
+        public bool HasPattern { get; }
+        public bool IsInitialized { get; }
+        public int LeadingDigitsPatternCount { get; }
+        public System.Collections.Generic.IList<string> LeadingDigitsPatternList { get; }
+        public string NationalPrefixFormattingRule { get; }
+        public bool NationalPrefixOptionalWhenFormatting { get; }
+        public string Pattern { get; }
+        public static PhoneNumbers.NumberFormat DefaultInstance { get; }
+        public PhoneNumbers.NumberFormat.Builder CreateBuilderForType() { }
+        public override bool Equals(object obj) { }
+        public override int GetHashCode() { }
+        public string GetLeadingDigitsPattern(int index) { }
+        public PhoneNumbers.NumberFormat.Builder ToBuilder() { }
+        public static PhoneNumbers.NumberFormat.Builder CreateBuilder() { }
+        public static PhoneNumbers.NumberFormat.Builder CreateBuilder(PhoneNumbers.NumberFormat prototype) { }
+    }
+    public class NumberParseException : System.Exception
+    {
+        public readonly PhoneNumbers.ErrorType ErrorType;
+        public NumberParseException(PhoneNumbers.ErrorType errorType, string message) { }
+    }
+    public sealed class PhoneMetadata
+    {
+        public const int CarrierSpecificFieldNumber = 31;
+        public const int CountryCodeFieldNumber = 10;
+        public const int EmergencyFieldNumber = 27;
+        public const int FixedLineFieldNumber = 2;
+        public const int GeneralDescFieldNumber = 1;
+        public const int IdFieldNumber = 9;
+        public const int InternationalPrefixFieldNumber = 11;
+        public const int IntlNumberFormatFieldNumber = 20;
+        public const int LeadingDigitsFieldNumber = 23;
+        public const int LeadingZeroPossibleFieldNumber = 26;
+        public const int MainCountryForCodeFieldNumber = 22;
+        public const int MobileFieldNumber = 3;
+        public const int MobileNumberPortableRegionFieldNumber = 32;
+        public const int NationalPrefixFieldNumber = 12;
+        public const int NationalPrefixForParsingFieldNumber = 15;
+        public const int NationalPrefixTransformRuleFieldNumber = 16;
+        public const int NoInternationalDiallingFieldNumber = 24;
+        public const int NumberFormatFieldNumber = 19;
+        public const int PagerFieldNumber = 21;
+        public const int PersonalNumberFieldNumber = 7;
+        public const int PreferredExtnPrefixFieldNumber = 13;
+        public const int PreferredInternationalPrefixFieldNumber = 17;
+        public const int PremiumRateFieldNumber = 5;
+        public const int SameMobileAndFixedLinePatternFieldNumber = 18;
+        public const int SharedCostFieldNumber = 6;
+        public const int ShortCodeFieldNumber = 29;
+        public const int SmsServicesFieldNumber = 33;
+        public const int StandardRateFieldNumber = 30;
+        public const int TollFreeFieldNumber = 4;
+        public const int UanFieldNumber = 25;
+        public const int VoicemailFieldNumber = 28;
+        public const int VoipFieldNumber = 8;
+        public PhoneMetadata() { }
+        public PhoneNumbers.PhoneNumberDesc CarrierSpecific { get; }
+        public int CountryCode { get; }
+        public PhoneNumbers.PhoneMetadata DefaultInstanceForType { get; }
+        public PhoneNumbers.PhoneNumberDesc Emergency { get; }
+        public PhoneNumbers.PhoneNumberDesc FixedLine { get; }
+        public PhoneNumbers.PhoneNumberDesc GeneralDesc { get; }
+        public bool HasCarrierSpecific { get; }
+        public bool HasCountryCode { get; }
+        public bool HasEmergency { get; }
+        public bool HasFixedLine { get; }
+        public bool HasGeneralDesc { get; }
+        public bool HasId { get; }
+        public bool HasInternationalPrefix { get; }
+        public bool HasLeadingDigits { get; }
+        public bool HasMainCountryForCode { get; }
+        public bool HasMobile { get; }
+        public bool HasMobileNumberPortableRegion { get; }
+        public bool HasNationalPrefix { get; }
+        public bool HasNationalPrefixForParsing { get; }
+        public bool HasNationalPrefixTransformRule { get; }
+        public bool HasNoInternationalDialling { get; }
+        public bool HasPager { get; }
+        public bool HasPersonalNumber { get; }
+        public bool HasPreferredExtnPrefix { get; }
+        public bool HasPreferredInternationalPrefix { get; }
+        public bool HasPremiumRate { get; }
+        public bool HasSameMobileAndFixedLinePattern { get; }
+        public bool HasSharedCost { get; }
+        public bool HasShortCode { get; }
+        public bool HasSmsServices { get; }
+        public bool HasStandardRate { get; }
+        public bool HasTollFree { get; }
+        public bool HasUan { get; }
+        public bool HasVoicemail { get; }
+        public bool HasVoip { get; }
+        public string Id { get; }
+        public string InternationalPrefix { get; }
+        public int IntlNumberFormatCount { get; }
+        public System.Collections.Generic.IList<PhoneNumbers.NumberFormat> IntlNumberFormatList { get; }
+        public bool IsInitialized { get; }
+        public string LeadingDigits { get; }
+        public bool MainCountryForCode { get; }
+        public PhoneNumbers.PhoneNumberDesc Mobile { get; }
+        public bool MobileNumberPortableRegion { get; }
+        public string NationalPrefix { get; }
+        public string NationalPrefixForParsing { get; }
+        public string NationalPrefixTransformRule { get; }
+        public PhoneNumbers.PhoneNumberDesc NoInternationalDialling { get; }
+        public int NumberFormatCount { get; }
+        public System.Collections.Generic.IList<PhoneNumbers.NumberFormat> NumberFormatList { get; }
+        public PhoneNumbers.PhoneNumberDesc Pager { get; }
+        public PhoneNumbers.PhoneNumberDesc PersonalNumber { get; }
+        public string PreferredExtnPrefix { get; }
+        public string PreferredInternationalPrefix { get; }
+        public PhoneNumbers.PhoneNumberDesc PremiumRate { get; }
+        public bool SameMobileAndFixedLinePattern { get; }
+        public PhoneNumbers.PhoneNumberDesc SharedCost { get; }
+        public PhoneNumbers.PhoneNumberDesc ShortCode { get; }
+        public PhoneNumbers.PhoneNumberDesc SmsServices { get; }
+        public PhoneNumbers.PhoneNumberDesc StandardRate { get; }
+        public PhoneNumbers.PhoneNumberDesc TollFree { get; }
+        public PhoneNumbers.PhoneNumberDesc Uan { get; }
+        public PhoneNumbers.PhoneNumberDesc Voicemail { get; }
+        public PhoneNumbers.PhoneNumberDesc Voip { get; }
+        public static PhoneNumbers.PhoneMetadata DefaultInstance { get; }
+        public PhoneNumbers.PhoneMetadata.Builder CreateBuilderForType() { }
+        public override bool Equals(object obj) { }
+        public override int GetHashCode() { }
+        public PhoneNumbers.NumberFormat GetIntlNumberFormat(int index) { }
+        public PhoneNumbers.NumberFormat GetNumberFormat(int index) { }
+        public PhoneNumbers.PhoneMetadata.Builder ToBuilder() { }
+        public static PhoneNumbers.PhoneMetadata.Builder CreateBuilder() { }
+        public static PhoneNumbers.PhoneMetadata.Builder CreateBuilder(PhoneNumbers.PhoneMetadata prototype) { }
+    }
+    public sealed class PhoneNumber : System.IEquatable<PhoneNumbers.PhoneNumber>
+    {
+        public const int CountryCodeFieldNumber = 1;
+        public const int CountryCodeSourceFieldNumber = 6;
+        public const int ExtensionFieldNumber = 3;
+        public const int ItalianLeadingZeroFieldNumber = 4;
+        public const int NationalNumberFieldNumber = 2;
+        public const int NumberOfLeadingZerosFieldNumber = 8;
+        public const int PreferredDomesticCarrierCodeFieldNumber = 7;
+        public const int RawInputFieldNumber = 5;
+        public PhoneNumber() { }
+        public int CountryCode { get; }
+        public PhoneNumbers.PhoneNumber.Types.CountryCodeSource CountryCodeSource { get; }
+        public PhoneNumbers.PhoneNumber DefaultInstanceForType { get; }
+        public string Extension { get; }
+        public bool HasCountryCode { get; }
+        public bool HasCountryCodeSource { get; }
+        public bool HasExtension { get; }
+        [System.Obsolete("Use HasNumberOfLeadingZeros")]
+        public bool HasItalianLeadingZero { get; }
+        public bool HasNationalNumber { get; }
+        public bool HasNumberOfLeadingZeros { get; }
+        public bool HasPreferredDomesticCarrierCode { get; }
+        public bool HasRawInput { get; }
+        public bool IsInitialized { get; }
+        [System.Obsolete("Use HasNumberOfLeadingZeros")]
+        public bool ItalianLeadingZero { get; }
+        public ulong NationalNumber { get; }
+        public int NumberOfLeadingZeros { get; }
+        public string PreferredDomesticCarrierCode { get; }
+        public string RawInput { get; }
+        public static PhoneNumbers.PhoneNumber DefaultInstance { get; }
+        public PhoneNumbers.PhoneNumber.Builder CreateBuilderForType() { }
+        public bool Equals(PhoneNumbers.PhoneNumber other) { }
+        public override bool Equals(object obj) { }
+        public override int GetHashCode() { }
+        public PhoneNumbers.PhoneNumber.Builder ToBuilder() { }
+        public static PhoneNumbers.PhoneNumber.Builder CreateBuilder() { }
+        public static PhoneNumbers.PhoneNumber.Builder CreateBuilder(PhoneNumbers.PhoneNumber prototype) { }
+    }
+    public sealed class PhoneNumberDesc
+    {
+        public const int ExampleNumberFieldNumber = 6;
+        public const int NationalNumberPatternFieldNumber = 2;
+        public const int PossibleLengthFieldNumber = 9;
+        public const int PossibleLengthLocalOnlyFieldNumber = 10;
+        public PhoneNumberDesc() { }
+        public PhoneNumbers.PhoneNumberDesc DefaultInstanceForType { get; }
+        public string ExampleNumber { get; }
+        public bool HasExampleNumber { get; }
+        public bool HasNationalNumberPattern { get; }
+        public bool IsInitialized { get; }
+        public string NationalNumberPattern { get; }
+        public int PossibleLengthCount { get; }
+        public System.Collections.Generic.IList<int> PossibleLengthList { get; }
+        public int PossibleLengthLocalOnlyCount { get; }
+        public System.Collections.Generic.IList<int> PossibleLengthLocalOnlyList { get; }
+        public static PhoneNumbers.PhoneNumberDesc DefaultInstance { get; }
+        public PhoneNumbers.PhoneNumberDesc.Builder CreateBuilderForType() { }
+        public override bool Equals(object obj) { }
+        public override int GetHashCode() { }
+        public int GetPossibleLength(int index) { }
+        public int GetPossibleLengthLocalOnly(int index) { }
+        public PhoneNumbers.PhoneNumberDesc.Builder ToBuilder() { }
+        public static PhoneNumbers.PhoneNumberDesc.Builder CreateBuilder() { }
+        public static PhoneNumbers.PhoneNumberDesc.Builder CreateBuilder(PhoneNumbers.PhoneNumberDesc prototype) { }
+    }
+    public enum PhoneNumberFormat
+    {
+        E164 = 0,
+        INTERNATIONAL = 1,
+        NATIONAL = 2,
+        RFC3966 = 3,
+    }
+    public class PhoneNumberMatch
+    {
+        public PhoneNumberMatch(int start, string? rawString, PhoneNumbers.PhoneNumber? number) { }
+        public int Length { get; }
+        public PhoneNumbers.PhoneNumber Number { get; }
+        public string RawString { get; }
+        public int Start { get; }
+        public override bool Equals(object? obj) { }
+        public override int GetHashCode() { }
+        public override string ToString() { }
+    }
+    public class PhoneNumberMatcher : System.Collections.Generic.IEnumerator<PhoneNumbers.PhoneNumberMatch>, System.Collections.IEnumerator, System.IDisposable
+    {
+        public PhoneNumberMatcher(PhoneNumbers.PhoneNumberUtil util, string text, string country, PhoneNumbers.PhoneNumberUtil.Leniency leniency, long maxTries) { }
+        public PhoneNumbers.PhoneNumberMatch Current { get; }
+        public bool CheckNumberGroupingIsValid(PhoneNumbers.PhoneNumber number, string candidate, PhoneNumbers.PhoneNumberUtil util, PhoneNumbers.PhoneNumberMatcher.CheckGroups checker) { }
+        public bool MoveNext() { }
+        public void Reset() { }
+        public static bool AllNumberGroupsAreExactlyPresent(PhoneNumbers.PhoneNumberUtil util, PhoneNumbers.PhoneNumber number, System.Text.StringBuilder normalizedCandidate, System.Collections.Generic.IList<string> formattedNumberGroups) { }
+        public static bool AllNumberGroupsRemainGrouped(PhoneNumbers.PhoneNumberUtil util, PhoneNumbers.PhoneNumber number, System.Text.StringBuilder normalizedCandidate, System.Collections.Generic.IList<string> formattedNumberGroups) { }
+        public static bool ContainsMoreThanOneSlash(string candidate) { }
+        public static bool ContainsMoreThanOneSlash(PhoneNumbers.PhoneNumber number, string candidate) { }
+        public static bool ContainsOnlyValidXChars(PhoneNumbers.PhoneNumber number, string candidate, PhoneNumbers.PhoneNumberUtil util) { }
+        public static bool IsLatinLetter(char letter) { }
+        public static bool IsNationalPrefixPresentIfRequired(PhoneNumbers.PhoneNumber number, PhoneNumbers.PhoneNumberUtil util) { }
+        public static string TrimAfterUnwantedChars(string str) { }
+        public delegate bool CheckGroups(PhoneNumbers.PhoneNumberUtil util, PhoneNumbers.PhoneNumber number, System.Text.StringBuilder normalizedCandidate, System.Collections.Generic.IList<string> expectedNumberGroups);
+    }
+    public sealed class PhoneNumberOfflineGeocoder
+    {
+        public string GetDescriptionForNumber(PhoneNumbers.PhoneNumber number, PhoneNumbers.Locale languageCode) { }
+        public string GetDescriptionForNumber(PhoneNumbers.PhoneNumber number, PhoneNumbers.Locale languageCode, string userRegion) { }
+        public string GetDescriptionForValidNumber(PhoneNumbers.PhoneNumber number, PhoneNumbers.Locale languageCode) { }
+        public string GetDescriptionForValidNumber(PhoneNumbers.PhoneNumber number, PhoneNumbers.Locale languageCode, string userRegion) { }
+        public void LoadDataFile(PhoneNumbers.Locale locale, int countryCallingCode) { }
+        public static PhoneNumbers.PhoneNumberOfflineGeocoder GetInstance() { }
+    }
+    public sealed class PhoneNumberToCarrierMapper
+    {
+        public string GetNameForNumber(PhoneNumbers.PhoneNumber number, PhoneNumbers.Locale languageCode) { }
+        public string GetNameForValidNumber(PhoneNumbers.PhoneNumber number, PhoneNumbers.Locale languageCode) { }
+        public string GetSafeDisplayName(PhoneNumbers.PhoneNumber number, PhoneNumbers.Locale languageCode) { }
+        public static PhoneNumbers.PhoneNumberToCarrierMapper GetInstance() { }
+    }
+    public sealed class PhoneNumberToTimeZonesMapper
+    {
+        public System.Collections.Generic.List<string> GetTimeZonesForGeographicalNumber(PhoneNumbers.PhoneNumber number) { }
+        public System.Collections.Generic.List<string> GetTimeZonesForNumber(PhoneNumbers.PhoneNumber number) { }
+        public string GetUnknownTimeZone() { }
+        public static PhoneNumbers.PhoneNumberToTimeZonesMapper GetInstance() { }
+    }
+    public enum PhoneNumberType
+    {
+        FIXED_LINE = 0,
+        MOBILE = 1,
+        FIXED_LINE_OR_MOBILE = 2,
+        TOLL_FREE = 3,
+        PREMIUM_RATE = 4,
+        SHARED_COST = 5,
+        VOIP = 6,
+        PERSONAL_NUMBER = 7,
+        PAGER = 8,
+        UAN = 9,
+        VOICEMAIL = 10,
+        UNKNOWN = 11,
+    }
+    public sealed class PhoneNumberUtil
+    {
+        public const string REGION_CODE_FOR_NON_GEO_ENTITY = "001";
+        [System.Obsolete("This is an internal implementation detail not meant for public use", true)]
+        public static readonly System.Text.RegularExpressions.Regex ValidStartCharPattern;
+        public bool CanBeInternationallyDialled(PhoneNumbers.PhoneNumber number) { }
+        public System.Collections.Generic.IEnumerable<PhoneNumbers.PhoneNumberMatch> FindNumbers(string text, string defaultRegion) { }
+        public System.Collections.Generic.IEnumerable<PhoneNumbers.PhoneNumberMatch> FindNumbers(string text, string defaultRegion, PhoneNumbers.PhoneNumberUtil.Leniency leniency, long maxTries) { }
+        public string Format(PhoneNumbers.PhoneNumber number, PhoneNumbers.PhoneNumberFormat numberFormat) { }
+        public void Format(PhoneNumbers.PhoneNumber number, PhoneNumbers.PhoneNumberFormat numberFormat, System.Text.StringBuilder formattedNumber) { }
+        public string FormatByPattern(PhoneNumbers.PhoneNumber number, PhoneNumbers.PhoneNumberFormat numberFormat, System.Collections.Generic.List<PhoneNumbers.NumberFormat> userDefinedFormats) { }
+        public string FormatInOriginalFormat(PhoneNumbers.PhoneNumber number, string regionCallingFrom) { }
+        public string FormatNationalNumberWithCarrierCode(PhoneNumbers.PhoneNumber number, string carrierCode) { }
+        public string FormatNationalNumberWithPreferredCarrierCode(PhoneNumbers.PhoneNumber number, string fallbackCarrierCode) { }
+        public string FormatNumberForMobileDialing(PhoneNumbers.PhoneNumber number, string regionCallingFrom, bool withFormatting) { }
+        public string FormatOutOfCountryCallingNumber(PhoneNumbers.PhoneNumber number, string regionCallingFrom) { }
+        public string FormatOutOfCountryKeepingAlphaChars(PhoneNumbers.PhoneNumber number, string regionCallingFrom) { }
+        public PhoneNumbers.AsYouTypeFormatter GetAsYouTypeFormatter(string regionCode) { }
+        public int GetCountryCodeForRegion(string regionCode) { }
+        public PhoneNumbers.PhoneNumber GetExampleNumber(string regionCode) { }
+        public PhoneNumbers.PhoneNumber GetExampleNumberForNonGeoEntity(int countryCallingCode) { }
+        public PhoneNumbers.PhoneNumber GetExampleNumberForType(string regionCode, PhoneNumbers.PhoneNumberType type) { }
+        public int GetLengthOfGeographicalAreaCode(PhoneNumbers.PhoneNumber number) { }
+        public int GetLengthOfNationalDestinationCode(PhoneNumbers.PhoneNumber number) { }
+        public PhoneNumbers.PhoneMetadata GetMetadataForNonGeographicalRegion(int countryCallingCode) { }
+        public PhoneNumbers.PhoneMetadata GetMetadataForRegion(string regionCode) { }
+        public string GetNationalSignificantNumber(PhoneNumbers.PhoneNumber number) { }
+        public string GetNddPrefixForRegion(string regionCode, bool stripNonDigits) { }
+        public PhoneNumbers.PhoneNumberType GetNumberType(PhoneNumbers.PhoneNumber number) { }
+        public string GetRegionCodeForCountryCode(int countryCallingCode) { }
+        public string GetRegionCodeForNumber(PhoneNumbers.PhoneNumber number) { }
+        public System.Collections.Generic.IReadOnlyList<string> GetRegionCodesForCountryCode(int countryCallingCode) { }
+        public System.Collections.Generic.HashSet<int> GetSupportedCallingCodes() { }
+        public System.Collections.Generic.Dictionary<int, PhoneNumbers.PhoneMetadata>.KeyCollection GetSupportedGlobalNetworkCallingCodes() { }
+        public System.Collections.Generic.HashSet<string> GetSupportedRegions() { }
+        public System.Collections.Generic.HashSet<PhoneNumbers.PhoneNumberType> GetSupportedTypesForNonGeoEntity(int countryCallingCode) { }
+        public System.Collections.Generic.HashSet<PhoneNumbers.PhoneNumberType> GetSupportedTypesForRegion(string regionCode) { }
+        public bool IsAlphaNumber(string number) { }
+        public bool IsMobileNumberPortableRegion(string regionCode) { }
+        public bool IsNANPACountry(string regionCode) { }
+        public bool IsNumberGeographical(PhoneNumbers.PhoneNumber phoneNumber) { }
+        public bool IsNumberGeographical(PhoneNumbers.PhoneNumberType phoneNumberType, int countryCallingCode) { }
+        public PhoneNumbers.PhoneNumberUtil.MatchType IsNumberMatch(PhoneNumbers.PhoneNumber firstNumber, string secondNumber) { }
+        public PhoneNumbers.PhoneNumberUtil.MatchType IsNumberMatch(PhoneNumbers.PhoneNumber firstNumberIn, PhoneNumbers.PhoneNumber secondNumberIn) { }
+        public PhoneNumbers.PhoneNumberUtil.MatchType IsNumberMatch(string firstNumber, string secondNumber) { }
+        public bool IsPossibleNumber(PhoneNumbers.PhoneNumber number) { }
+        public bool IsPossibleNumber(string number, string regionDialingFrom) { }
+        public bool IsPossibleNumberForType(PhoneNumbers.PhoneNumber number, PhoneNumbers.PhoneNumberType type) { }
+        public PhoneNumbers.PhoneNumberUtil.ValidationResult IsPossibleNumberForTypeWithReason(PhoneNumbers.PhoneNumber number, PhoneNumbers.PhoneNumberType type) { }
+        public PhoneNumbers.PhoneNumberUtil.ValidationResult IsPossibleNumberWithReason(PhoneNumbers.PhoneNumber number) { }
+        public bool IsValidNumber(PhoneNumbers.PhoneNumber number) { }
+        public bool IsValidNumberForRegion(PhoneNumbers.PhoneNumber number, string regionCode) { }
+        public int MaybeExtractCountryCode(string number, PhoneNumbers.PhoneMetadata defaultRegionMetadata, System.Text.StringBuilder nationalNumber, bool keepRawInput, PhoneNumbers.PhoneNumber.Builder phoneNumber) { }
+        public PhoneNumbers.PhoneNumber.Types.CountryCodeSource MaybeStripInternationalPrefixAndNormalize(System.Text.StringBuilder number, string possibleIddPrefix) { }
+        public bool MaybeStripNationalPrefixAndCarrierCode(System.Text.StringBuilder number, PhoneNumbers.PhoneMetadata metadata, System.Text.StringBuilder carrierCode) { }
+        public PhoneNumbers.PhoneNumber Parse(string numberToParse, string defaultRegion) { }
+        public void Parse(string numberToParse, string defaultRegion, PhoneNumbers.PhoneNumber.Builder phoneNumber) { }
+        public PhoneNumbers.PhoneNumber ParseAndKeepRawInput(string numberToParse, string defaultRegion) { }
+        public void ParseAndKeepRawInput(string numberToParse, string defaultRegion, PhoneNumbers.PhoneNumber.Builder phoneNumber) { }
+        public bool TruncateTooLongNumber(PhoneNumbers.PhoneNumber.Builder number) { }
+        public bool Verify(PhoneNumbers.PhoneNumberUtil.Leniency leniency, PhoneNumbers.PhoneNumber number, string candidate, PhoneNumbers.PhoneNumberUtil util, PhoneNumbers.PhoneNumberMatcher matcher) { }
+        public static string ConvertAlphaCharactersInNumber(string? number) { }
+        public static PhoneNumbers.PhoneNumberUtil CreateInstance(System.IO.Stream metadataStream) { }
+        public static string ExtractPossibleNumber(string number) { }
+        public static string GetCountryMobileToken(int countryCallingCode) { }
+        public static PhoneNumbers.PhoneNumberUtil GetInstance() { }
+        public static PhoneNumbers.PhoneNumberUtil GetInstance(string baseFileLocation, System.Collections.Generic.Dictionary<int, System.Collections.Generic.List<string>> countryCallingCodeToRegionCodeMap = null) { }
+        public static bool IsViablePhoneNumber(string number) { }
+        public static string Normalize(string? number) { }
+        public static string NormalizeDiallableCharsOnly(string? number) { }
+        public static string NormalizeDigitsOnly(string? number) { }
+        public enum Leniency
+        {
+            POSSIBLE = 0,
+            VALID = 1,
+            STRICT_GROUPING = 2,
+            EXACT_GROUPING = 3,
+        }
+        public enum MatchType
+        {
+            NOT_A_NUMBER = 0,
+            NO_MATCH = 1,
+            SHORT_NSN_MATCH = 2,
+            NSN_MATCH = 3,
+            EXACT_MATCH = 4,
+        }
+        public enum ValidationResult
+        {
+            IS_POSSIBLE = 0,
+            IS_POSSIBLE_LOCAL_ONLY = 1,
+            INVALID_COUNTRY_CODE = 2,
+            TOO_SHORT = 3,
+            INVALID_LENGTH = 4,
+            TOO_LONG = 5,
+        }
+    }
+    public sealed class PhoneRegex
+    {
+        [System.Obsolete("This is an internal implementation detail not meant for public use")]
+        public PhoneRegex(string pattern) { }
+        [System.Obsolete("This is an internal implementation detail not meant for public use")]
+        public PhoneRegex(string pattern, System.Text.RegularExpressions.RegexOptions options) { }
+        public bool IsMatch(string value) { }
+        public bool IsMatchAll(string value) { }
+        public bool IsMatchBeginning(string value) { }
+        public System.Text.RegularExpressions.Match Match(string value) { }
+        public System.Text.RegularExpressions.Match MatchAll(string value) { }
+        public System.Text.RegularExpressions.Match MatchBeginning(string value) { }
+        public string Replace(string value, string replacement) { }
+    }
+    [System.Obsolete("This is an internal implementation detail not meant for public use")]
+    public class RegexCache
+    {
+        public RegexCache(int size) { }
+        public bool ContainsRegex(string regex) { }
+        public PhoneNumbers.PhoneRegex GetPatternForRegex(string regex) { }
+    }
+    public sealed class ShortNumberInfo
+    {
+        public bool ConnectsToEmergencyNumber(string number, string regionCode) { }
+        public PhoneNumbers.ShortNumberInfo.ShortNumberCost GetExpectedCost(PhoneNumbers.PhoneNumber number) { }
+        public PhoneNumbers.ShortNumberInfo.ShortNumberCost GetExpectedCostForRegion(PhoneNumbers.PhoneNumber number, string regionDialingFrom) { }
+        public bool IsCarrierSpecific(PhoneNumbers.PhoneNumber number) { }
+        public bool IsCarrierSpecificForRegion(PhoneNumbers.PhoneNumber number, string regionDialingFrom) { }
+        public bool IsEmergencyNumber(string number, string regionCode) { }
+        public bool IsPossibleShortNumber(PhoneNumbers.PhoneNumber number) { }
+        public bool IsPossibleShortNumberForRegion(PhoneNumbers.PhoneNumber number, string regionDialingFrom) { }
+        public bool IsSmsServiceForRegion(PhoneNumbers.PhoneNumber number, string regionDialingFrom) { }
+        public bool IsValidShortNumber(PhoneNumbers.PhoneNumber number) { }
+        public bool IsValidShortNumberForRegion(PhoneNumbers.PhoneNumber number, string regionDialingFrom) { }
+        public static PhoneNumbers.ShortNumberInfo GetInstance() { }
+        public enum ShortNumberCost
+        {
+            TOLL_FREE = 0,
+            STANDARD_RATE = 1,
+            PREMIUM_RATE = 2,
+            UNKNOWN_COST = 3,
+        }
+    }
+}
