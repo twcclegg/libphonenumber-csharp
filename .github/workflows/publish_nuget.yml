@@ -1,8 +1,13 @@
 name: publish_nuget
 
-# Packs and publishes both packages. Fired by the vX.Y.Z tag that
-# create_new_release_on_new_metadata_update.yml pushes; the tag is the version.
-# Tests are not re-run here - a tag only points at a commit already on main.
+# Packs and publishes both packages; the vX.Y.Z tag is the version. In the normal flow
+# finalize_metadata_release.yml creates the tag on a metadata-update PR's merge commit (through
+# the releases API) and dispatches this workflow against it, since a tag made with GITHUB_TOKEN
+# raises no push event; the push trigger covers a tag pushed by hand.
+# Tests are not re-run here. Instead, before anything is restored or packed, the run fails unless
+# the ref is a vX.Y.Z tag (not a branch of that name) whose commit is already on main.
+# That check is defence in depth, not the boundary: a tag push runs this file as it is at the
+# tagged commit, so only a tag ruleset on the repository stops an arbitrary vX.Y.Z tag.
 
 on:
   push:
@@ -30,9 +35,50 @@ jobs:
       id-token: write
       attestations: write
     steps:
+      # fetch-depth: 0 brings origin/main and its history for the ancestry check below;
+      # blob:none keeps that to commits and trees, since only the tagged tree is checked out.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
+          filter: blob:none
+
+      # Fail closed unless this is a release tag on a commit main already has. Every failure
+      # path exits non-zero, so a missing origin/main or a shallow history cannot pass.
+      - name: Verify release tag is on main
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" != "tag" ]]
+          then
+            echo "error: expected to run on a tag, got ref type '${GITHUB_REF_TYPE}' (${GITHUB_REF})" >&2
+            exit 1
+          fi
+          if [[ ! "${GITHUB_REF_NAME}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          then
+            echo "error: expected a vX.Y.Z tag, got '${GITHUB_REF_NAME}'" >&2
+            exit 1
+          fi
+          if [[ "$(git rev-parse --is-shallow-repository)" != "false" ]]
+          then
+            echo "error: expected a full-history checkout, got a shallow one" >&2
+            exit 1
+          fi
+          if ! main_sha="$(git rev-parse --verify --quiet 'refs/remotes/origin/main^{commit}')"
+          then
+            echo "error: expected refs/remotes/origin/main after checkout, found no such ref" >&2
+            exit 1
+          fi
+          if ! head_sha="$(git rev-parse --verify --quiet 'HEAD^{commit}')" \
+            || [[ "${head_sha}" != "${GITHUB_SHA}" ]]
+          then
+            echo "error: expected HEAD at ${GITHUB_SHA}, found '${head_sha:-}'" >&2
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "${GITHUB_SHA}" "${main_sha}"
+          then
+            echo "error: expected ${GITHUB_REF_NAME} (${GITHUB_SHA}) to be on main (${main_sha}), it is not" >&2
+            exit 1
+          fi
+          echo "${GITHUB_REF_NAME} (${GITHUB_SHA}) is on main (${main_sha})"
 
       - name: Setup .NET
         uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
