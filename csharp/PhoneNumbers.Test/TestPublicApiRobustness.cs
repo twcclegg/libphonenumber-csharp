@@ -137,9 +137,10 @@ namespace PhoneNumbers.Test
             Assert.Equal("00 1 6502530000",
                 PhoneUtil.FormatOutOfCountryKeepingAlphaChars(number, RegionCode.GB));
 
-            // Builders can supply raw input longer than the parser's input limit, too.
+            // Builders can supply raw input longer than the parser's input limit, too. That is
+            // ignored as if absent; see OutOfCountryFormattingIgnoresRawInputBeyondTheParserLimit.
             number = number.ToBuilder().SetRawInput("+1" + new string(' ', 10_000) + "6502530000").Build();
-            Assert.Equal("00 1 6502530000",
+            Assert.Equal("00 1 650-253-0000",
                 PhoneUtil.FormatOutOfCountryKeepingAlphaChars(number, RegionCode.GB));
         }
 
@@ -374,6 +375,53 @@ namespace PhoneNumbers.Test
                 .GetDescriptionForValidNumber(iran, Locale.English));
             Assert.Equal("", PhoneNumberToCarrierMapper.GetInstance()
                 .GetNameForValidNumber(israel, Locale.English));
+        }
+
+        /// <summary>
+        /// The viability pattern backtracks quadratically over a long run of punctuation, so this
+        /// input used to take seconds. Anything longer than Parse accepts is now not viable, which
+        /// leaves every result within that limit unchanged.
+        /// </summary>
+        [Fact]
+        public void ViabilityIsBoundedByTheParserInputLimit()
+        {
+            var limit = PhoneNumberUtil.MAX_INPUT_STRING_LENGTH;
+            Assert.True(PhoneNumberUtil.IsViablePhoneNumber(new string('1', limit)));
+            Assert.True(PhoneNumberUtil.IsViablePhoneNumber("111" + new string(' ', limit - 3)));
+            Assert.False(PhoneNumberUtil.IsViablePhoneNumber("111" + new string(' ', limit - 4) + "!"));
+            Assert.False(PhoneNumberUtil.IsViablePhoneNumber(new string('1', limit + 1)));
+
+            // Reached only once the limit above holds, so this returns without running the pattern.
+            Assert.False(PhoneNumberUtil.IsViablePhoneNumber("111" + new string(' ', 400_000) + "!"));
+        }
+
+        /// <summary>
+        /// A builder can set raw input far longer than Parse accepts, and the extension pattern run
+        /// over it backtracked quadratically. Such raw input is now ignored as if absent.
+        /// </summary>
+        [Fact]
+        public void OutOfCountryFormattingIgnoresRawInputBeyondTheParserLimit()
+        {
+            var parsed = PhoneUtil.ParseAndKeepRawInput("+1 650 253 0000", RegionCode.US);
+            var formatted = PhoneUtil.FormatOutOfCountryCallingNumber(parsed, RegionCode.GB);
+
+            // Raw input at the limit is still used.
+            var atLimit = parsed.ToBuilder()
+                .SetRawInput("+1" + new string(' ', PhoneNumberUtil.MAX_INPUT_STRING_LENGTH - 12) + "6502530000")
+                .Build();
+            Assert.Equal("00 1 6502530000", PhoneUtil.FormatOutOfCountryKeepingAlphaChars(atLimit, RegionCode.GB));
+            Assert.NotEqual("00 1 6502530000", formatted);
+
+            // One character longer and it is ignored.
+            var overLimit = parsed.ToBuilder()
+                .SetRawInput("+1" + new string(' ', PhoneNumberUtil.MAX_INPUT_STRING_LENGTH - 11) + "6502530000")
+                .Build();
+            Assert.Equal(formatted, PhoneUtil.FormatOutOfCountryKeepingAlphaChars(overLimit, RegionCode.GB));
+
+            // Reached only once the limit above holds, so this returns without running the pattern.
+            var hostile = parsed.ToBuilder()
+                .SetRawInput("+1 650 253 0000" + new string(' ', 400_000) + "!").Build();
+            Assert.Equal(formatted, PhoneUtil.FormatOutOfCountryKeepingAlphaChars(hostile, RegionCode.GB));
         }
 
         /// <summary>

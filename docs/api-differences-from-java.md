@@ -20,6 +20,7 @@ specific mistakes documented here.
 - [`PhoneNumber` looks like a plain settable class but is a protobuf-style immutable message](#phonenumber-looks-like-a-plain-settable-class-but-is-a-protobuf-style-immutable-message)
 - [`CharSequence` parameters become `string`, not a comparable abstraction](#charsequence-parameters-become-string-not-a-comparable-abstraction)
 - [Metadata and prefix maps are a custom binary format, not protocol buffers](#metadata-and-prefix-maps-are-a-custom-binary-format-not-protocol-buffers)
+- [Input longer than `Parse` accepts is bounded on a few other paths too](#input-longer-than-parse-accepts-is-bounded-on-a-few-other-paths-too)
 
 ---
 
@@ -212,3 +213,31 @@ protobuf reflection at run time). This does not change any public method's behav
 an internal storage detail — but it does mean `PhoneNumber`'s protobuf-*shaped* API (see
 above) is not backed by actual protobuf serialization in this port, which can be confusing
 if you come from the Java side expecting `.proto`-generated wire compatibility.
+
+## Input longer than `Parse` accepts is bounded on a few other paths too
+
+**Java:** `parse` rejects input longer than 250 characters, but `isViablePhoneNumber` and
+`formatOutOfCountryKeepingAlphaChars` (which reads a number's `raw_input`) take a string of
+any length and run their regular expressions over it. Those patterns backtrack
+quadratically over long runs of punctuation, so a few hundred kilobytes of spaces take
+seconds. The prefix lookups behind `PhoneNumberOfflineGeocoder`, `PhoneNumberToCarrierMapper`
+and `PhoneNumberToTimeZonesMapper` parse the country code and national number together as a
+`long`, which throws `NumberFormatException` when the two together have more than 18 digits.
+
+**C# (this port):**
+
+- `PhoneNumberUtil.IsViablePhoneNumber` returns `false` for input longer than 250 characters
+  (`PhoneNumberUtil.MAX_INPUT_STRING_LENGTH`), as `IsAlphaNumber` already did.
+- `PhoneNumberUtil.FormatOutOfCountryKeepingAlphaChars` ignores raw input longer than 250
+  characters, exactly as if the number had none, and so returns
+  `FormatOutOfCountryCallingNumber`'s result.
+- A number whose country code and national number do not fit in a `long` gets the same result
+  from those three classes as a number whose prefix is not in the map: the unknown time zone,
+  the country name or an empty description, an empty carrier name.
+
+**Why:** every one of these is reachable with caller-controlled input (a builder can set any
+raw input). The bound is the parser's own, so no string `Parse` accepts gets a different
+answer, and nothing the parser produces is affected: `ParseAndKeepRawInput` never stores raw
+input over the limit. Code in `csharp/PhoneNumbers/PhoneNumberUtil.cs`,
+`PhoneNumberUtil.net.cs`, `PhoneNumberUtil.netstandard.cs`, `AreaCodeMap.cs` and
+`PhoneNumberToTimeZonesMapper.cs`.

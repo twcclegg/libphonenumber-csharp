@@ -687,12 +687,18 @@ namespace PhoneNumbers
         /// leading non-number symbols have been removed, such as by the method extractPossibleNumber.
         /// </summary>
         /// <param name="number">String to be checked for viability as a phone number.</param>
-        /// <returns>True if the number could be a phone number of some sort, otherwise false.</returns>
+        /// <returns>True if the number could be a phone number of some sort, otherwise false. Always
+        /// false for input longer than the 250 characters <see cref="Parse(string, string)"/> accepts.</returns>
         public static bool IsViablePhoneNumber(string number)
         {
             if (number is null)
                 throw new ArgumentNullException(nameof(number));
             if (number.Length < MIN_LENGTH_FOR_NSN)
+                return false;
+            // The pattern backtracks quadratically over long runs of punctuation, and Parse already
+            // refuses anything longer than this, so nothing longer can be a number this library
+            // accepts. Java has no such check here; see docs/api-differences-from-java.md.
+            if (number.Length > MAX_INPUT_STRING_LENGTH)
                 return false;
             return ValidPhoneNumber().IsMatch(number);
         }

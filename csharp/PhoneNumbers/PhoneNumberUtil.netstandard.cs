@@ -336,6 +336,11 @@ namespace PhoneNumbers
         /// first three digits together so this is not a huge problem - and will be fixed if it
         /// proves to be so.
         /// </li>
+        /// <li>
+        /// Raw input longer than the 250 characters <see cref="Parse(string, string)"/> accepts is
+        /// ignored, as if the number had none, and the result is that of
+        /// <see cref="FormatOutOfCountryCallingNumber(PhoneNumber, string)"/>.
+        /// </li>
         /// </ul>
         /// </summary>
         /// <param name="number">the phone number that needs to be formatted</param>
@@ -346,7 +351,10 @@ namespace PhoneNumbers
             var rawInput = number.RawInput;
             // If there is no raw input, then we can't keep alpha characters because there aren't any.
             // In this case, we return formatOutOfCountryCallingNumber.
-            if (rawInput.Length == 0)
+            // Raw input longer than Parse accepts cannot have come from the parser, and the
+            // extension pattern run over it below backtracks quadratically, so it is treated as
+            // absent too. Java has no such check; see docs/api-differences-from-java.md.
+            if (rawInput.Length == 0 || rawInput.Length > MAX_INPUT_STRING_LENGTH)
             {
                 return FormatOutOfCountryCallingNumber(number, regionCallingFrom);
             }
