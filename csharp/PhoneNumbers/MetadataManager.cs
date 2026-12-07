@@ -76,7 +76,13 @@ namespace PhoneNumbers
 #else
         public static PhoneMetadata GetAlternateFormatsForCountry(int countryCallingCode)
 #endif
-            => alternateFormatsSource.GetMetadataForNonGeographicalRegion(countryCallingCode);
+            // A country calling code has one to three digits, so nothing outside 1-999 has a file.
+            // Checked first because the source caches every key it is asked for, misses included.
+            => countryCallingCode is < 1 or > MaxCountryCallingCode
+                ? null
+                : alternateFormatsSource.GetMetadataForNonGeographicalRegion(countryCallingCode);
+
+        private const int MaxCountryCallingCode = 999;
 
 #if !NETSTANDARD2_0
         internal static PhoneMetadata? GetShortNumberMetadataForRegion(string regionCode)

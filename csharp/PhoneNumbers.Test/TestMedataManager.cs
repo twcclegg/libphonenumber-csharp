@@ -88,6 +88,35 @@ namespace PhoneNumbers.Test
             }
         }
 
+        /// <summary>
+        /// The alternate-formats source caches every key it is asked for, misses included, so a
+        /// public lookup taking any int could grow it without bound. Only 1-999 can be a calling code.
+        /// </summary>
+        [Fact]
+        public void GetAlternateFormatsForCountry_NeverLooksUpImpossibleCallingCodes()
+        {
+            var fake = new RecordingLoader();
+            MetadataManager.SetMetadataLoader(fake);
+            try
+            {
+                foreach (var code in new[] { int.MinValue, -1, 0, 1_000, 12_345, int.MaxValue })
+                    Assert.Null(MetadataManager.GetAlternateFormatsForCountry(code));
+                MetadataManager.GetAlternateFormatsForCountry(1);
+                MetadataManager.GetAlternateFormatsForCountry(999);
+
+                // Other test classes may look up real calling codes through the loader meanwhile,
+                // so assert on what was asked for rather than on an exact list.
+                var requested = fake.RequestedFiles.ToArray();
+                Assert.Contains("PhoneNumberAlternateFormats_1", requested);
+                Assert.Contains("PhoneNumberAlternateFormats_999", requested);
+                Assert.All(requested, f => Assert.Matches("^PhoneNumberAlternateFormats_[1-9][0-9]{0,2}$", f));
+            }
+            finally
+            {
+                MetadataManager.SetMetadataLoader(new EmbeddedResourceMetadataLoader());
+            }
+        }
+
         [Fact]
         public void SetMetadataLoader_RejectsNull()
         {

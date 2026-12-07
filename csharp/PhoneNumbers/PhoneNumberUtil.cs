@@ -1832,9 +1832,18 @@ namespace PhoneNumbers
 
         public PhoneMetadata GetMetadataForRegion(string regionCode)
         {
-            if (regionCode is null) return null;
+            // As in Java, only a supported region reaches the metadata source. Its cache keeps every
+            // key it is asked for, so letting an arbitrary caller-supplied string through would grow
+            // it without bound and pass that string on to the loader as part of a file name.
+            if (!IsValidRegionCode(regionCode)) return null;
             return phoneMetadataSource.GetMetadataForRegion(regionCode);
         }
+
+        // For a region taken from countryCallingCodeToRegionCodeMap, which is supported by
+        // construction: skips the set lookup above, which would otherwise run once per region in
+        // the shared-calling-code scan on the validation path (25 regions for +1).
+        private PhoneMetadata GetMetadataForSupportedRegion(string regionCode)
+            => phoneMetadataSource.GetMetadataForRegion(regionCode);
 
         public PhoneMetadata GetMetadataForNonGeographicalRegion(int countryCallingCode)
             => countryCodeToNonGeographicalMetadataMap.TryGetValue(countryCallingCode, out var m) ? m : null;
@@ -1939,7 +1948,7 @@ namespace PhoneNumbers
             foreach (var regionCode in regionCodes)
             {
                 // If leadingDigits is present, use this. Otherwise, do full validation.
-                var metadata = GetMetadataForRegion(regionCode);
+                var metadata = GetMetadataForSupportedRegion(regionCode);
                 if (metadata.HasLeadingDigits)
                 {
                     if (metadata.IsMatchLeadingDigits(nationalNumber))

@@ -310,6 +310,88 @@ namespace PhoneNumbers.Test
             }
         }
 
+        /// <summary>
+        /// Every miss used to be cached forever and passed to the loader as a file name, so a caller
+        /// cycling through junk region codes grew the metadata cache without bound. Uses a private
+        /// PhoneNumberUtil with its own cache and a recording loader, so the shared instance is
+        /// neither inspected nor touched.
+        /// </summary>
+        [Fact]
+        public void UnsupportedRegionCodesNeverReachTheMetadataLoader()
+        {
+            var loader = new RecordingMetadataLoader();
+            var util = new PhoneNumberUtil(loader, CountryCodeToRegionCodeMap.GetCountryCodeToRegionCodeMap());
+            var international = util.Parse("+16502530000", RegionCode.US);
+            var keepingRaw = util.ParseAndKeepRawInput("+1 650 253 0000", RegionCode.US);
+
+            for (var i = 0; i < 5_000; i++)
+            {
+                var region = "junk" + i.ToString(CultureInfo.InvariantCulture);
+                Assert.Equal(international, util.Parse("+16502530000", region));
+                Assert.Null(util.GetMetadataForRegion(region));
+                Assert.False(util.IsMobileNumberPortableRegion(region));
+                Assert.Equal("+1 650 253 0000", util.FormatOutOfCountryKeepingAlphaChars(keepingRaw, region));
+                if (i % 100 == 0)
+                {
+                    Assert.Empty(util.FindNumbers("Call 650 253 0000 now", region));
+                    util.GetAsYouTypeFormatter(region).InputDigit('6');
+                }
+            }
+            foreach (var region in HostileRegions)
+                Assert.Null(util.GetMetadataForRegion(region));
+
+            Assert.DoesNotContain(loader.RequestedFiles, f => f.Contains("junk", StringComparison.Ordinal));
+            Assert.All(loader.RequestedFiles, f => Assert.Matches("^PhoneNumberMetadata_([A-Z]{2}|[0-9]{1,3})$", f));
+            Assert.True(loader.RequestedFiles.Count < 300, $"{loader.RequestedFiles.Count} loader requests");
+
+            // Non-geographical entities are still reached through their calling code, as in Java,
+            // where "001" is not a region code that has metadata of its own.
+            Assert.Null(util.GetMetadataForRegion(PhoneNumberUtil.REGION_CODE_FOR_NON_GEO_ENTITY));
+            Assert.NotNull(util.GetMetadataForNonGeographicalRegion(800));
+            var tollFree = util.Parse("+80012345678", "junk");
+            Assert.True(util.IsValidNumber(tollFree));
+            Assert.Equal(PhoneNumberUtil.REGION_CODE_FOR_NON_GEO_ENTITY, util.GetRegionCodeForNumber(tollFree));
+            Assert.Equal("+800 1234 5678", util.Format(tollFree, PhoneNumberFormat.INTERNATIONAL));
+        }
+
+        /// <summary>
+        /// The geocoder's file-name cache is keyed on the caller's locale strings, so it used to keep
+        /// one entry per distinct string forever. Uses a private reader, not the shared geocoder.
+        /// </summary>
+        [Fact]
+        public void PrefixFileNameCacheIsBounded()
+        {
+            var reader = new PrefixFileReader("geocoding.");
+            var number = PhoneUtil.Parse("+16502530000", RegionCode.US);
+            var expected = reader.GetDescriptionForNumber(number, "en", "", "");
+            Assert.NotEqual("", expected);
+
+            for (var i = 0; i < PrefixFileReader.MaxCachedFileNames + 1_000; i++)
+            {
+                var region = "R" + i.ToString(CultureInfo.InvariantCulture);
+                Assert.Equal(expected, reader.GetDescriptionForNumber(number, "en", "", region));
+            }
+
+            Assert.True(reader.CachedFileNameCount <= PrefixFileReader.MaxCachedFileNames,
+                $"{reader.CachedFileNameCount} cached file names");
+        }
+
+#pragma warning disable CS0618 // IMetadataLoader is obsolete for external callers only.
+        private sealed class RecordingMetadataLoader : IMetadataLoader
+        {
+            private readonly EmbeddedResourceMetadataLoader inner = new();
+            private readonly System.Collections.Concurrent.ConcurrentQueue<string> requested = new();
+
+            public IReadOnlyCollection<string> RequestedFiles => requested.ToArray();
+
+            public System.IO.Stream? LoadMetadata(string fileName)
+            {
+                requested.Enqueue(fileName);
+                return inner.LoadMetadata(fileName);
+            }
+        }
+#pragma warning restore CS0618
+
         private static void AssertOverInputs(string what, Func<string, object> call, Type? allowed = null)
         {
             var failures = new List<string>();

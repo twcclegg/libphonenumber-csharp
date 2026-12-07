@@ -36,6 +36,9 @@ namespace PhoneNumbers
         // Caches GetFileName results to avoid StringBuilder allocations on every lookup.
         private readonly ConcurrentDictionary<(int, string, string, string), string> _fileNameCache =
             new ConcurrentDictionary<(int, string, string, string), string>();
+        // Far more (country code, locale) pairs than real callers use; see GetPhonePrefixDescriptions.
+        internal const int MaxCachedFileNames = 4096;
+        internal int CachedFileNameCount => _fileNameCache.Count;
         // Pre-allocated delegates to avoid closure re-allocation on every GetOrAdd call.
         private readonly Func<(int, string, string, string), string> _fileNameFactory;
         private readonly Func<string, Lazy<AreaCodeMap>> _areaCodeMapFactory;
@@ -113,7 +116,15 @@ namespace PhoneNumbers
 
         private AreaCodeMap GetPhonePrefixDescriptions(int prefixMapKey, string language, string script, string region)
         {
-            var fileName = _fileNameCache.GetOrAdd((prefixMapKey, language, script, region), _fileNameFactory);
+            var key = (prefixMapKey, language, script, region);
+            if (!_fileNameCache.TryGetValue(key, out var fileName))
+            {
+                fileName = _fileNameFactory(key);
+                // The key carries the caller's locale strings, so an unbounded cache would keep one
+                // entry per distinct string forever. Past the cap, misses are resolved uncached.
+                if (_fileNameCache.Count < MaxCachedFileNames)
+                    _fileNameCache.TryAdd(key, fileName);
+            }
             if (fileName.Length == 0)
                 return null;
 
