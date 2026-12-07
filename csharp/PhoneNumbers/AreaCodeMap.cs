@@ -110,9 +110,13 @@ namespace PhoneNumbers
             {
                 return null;
             }
-            var phonePrefix =
-                long.Parse(number.CountryCode + phoneUtil.GetNationalSignificantNumber(number),
-                    CultureInfo.InvariantCulture);
+            // A three-digit country code and a 17-digit national number exceed long.MaxValue. No
+            // prefix in any map is that long, so treat it as the unmatched prefix it is.
+            if (!long.TryParse(number.CountryCode + phoneUtil.GetNationalSignificantNumber(number),
+                    NumberStyles.Integer, CultureInfo.InvariantCulture, out var phonePrefix))
+            {
+                return null;
+            }
             var currentIndex = numOfEntries - 1;
             var currentSetOfLengths = areaCodeMapStorage.GetPossibleLengths();
             var length = currentSetOfLengths.Count;

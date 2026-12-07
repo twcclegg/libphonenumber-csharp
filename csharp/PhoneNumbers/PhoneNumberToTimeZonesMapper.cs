@@ -68,10 +68,14 @@ namespace PhoneNumbers
         /// </returns>
         public List<string> GetTimeZonesForGeographicalNumber(PhoneNumber number)
         {
-            return LookUpPrefix(long.Parse(
+            // A three-digit country code and a 17-digit national number exceed long.MaxValue. No
+            // prefix in the map is that long, so treat it as the unmatched prefix it is.
+            return long.TryParse(
                 string.Concat(number.CountryCode.ToString(CultureInfo.InvariantCulture),
                     phoneUtil.GetNationalSignificantNumber(number)),
-                CultureInfo.InvariantCulture));
+                NumberStyles.Integer, CultureInfo.InvariantCulture, out var phonePrefix)
+                ? LookUpPrefix(phonePrefix)
+                : UNKNOWN_TIMEZONE.ToList();
         }
 
         /// <summary>

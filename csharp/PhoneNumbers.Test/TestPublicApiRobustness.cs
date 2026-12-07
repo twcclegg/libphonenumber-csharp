@@ -355,6 +355,28 @@ namespace PhoneNumbers.Test
         }
 
         /// <summary>
+        /// A three-digit country code plus a 17-digit national number does not fit in a long; the
+        /// prefix lookups used to throw OverflowException parsing it.
+        /// </summary>
+        [Fact]
+        public void PrefixLookupsTreatAnOverlongNumberAsUnmatched()
+        {
+            var iran = PhoneUtil.Parse("+9899999999999999999", RegionCode.ZZ);
+            var israel = PhoneUtil.Parse("+97299999999999999999", RegionCode.ZZ);
+            Assert.Equal("99999999999999999", PhoneUtil.GetNationalSignificantNumber(iran));
+
+            Assert.Equal(new[] { "Etc/Unknown" },
+                PhoneNumberToTimeZonesMapper.GetInstance().GetTimeZonesForGeographicalNumber(iran));
+            Assert.Equal(new[] { "Etc/Unknown" },
+                PhoneNumberToTimeZonesMapper.GetInstance().GetTimeZonesForGeographicalNumber(israel));
+            // An unmatched prefix falls back to the country name, as it does for any other number.
+            Assert.Equal("Iran", PhoneNumberOfflineGeocoder.GetInstance()
+                .GetDescriptionForValidNumber(iran, Locale.English));
+            Assert.Equal("", PhoneNumberToCarrierMapper.GetInstance()
+                .GetNameForValidNumber(israel, Locale.English));
+        }
+
+        /// <summary>
         /// The geocoder's file-name cache is keyed on the caller's locale strings, so it used to keep
         /// one entry per distinct string forever. Uses a private reader, not the shared geocoder.
         /// </summary>
