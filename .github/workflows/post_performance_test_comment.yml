@@ -1,8 +1,17 @@
 name: post_performance_test_comment
 
-# Runs in the base-repo context (NOT the PR's fork context), so GITHUB_TOKEN
-# has write access even for fork PRs. We never check out or execute PR code
-# here — we only read the benchmark markdown the PR workflow uploaded.
+# Runs in the base-repo context (NOT the PR's fork context), so GITHUB_TOKEN has write access even
+# for fork PRs. We never check out or execute PR code here.
+#
+# The benchmark-results artifact is NOT trusted. run_performance_tests runs on pull_request, so for
+# a fork PR both its code and its workflow file are the fork's, and it can upload any artifact it
+# likes under that name. Hence:
+#   - which PR to comment on comes only from the workflow_run event payload (its head SHA and head
+#     repository/branch, set by GitHub), never from the artifact. The artifact's pr-info.json is
+#     ignored;
+#   - significant-changes.json is validated field by field, the benchmark name is allow-listed to
+#     characters that cannot break out of a Markdown code span or mention anyone, and the numbers
+#     shown are recomputed from its numeric fields rather than copied from its display strings.
 
 on:
   workflow_run:
@@ -10,9 +19,7 @@ on:
     types: [ completed ]
 
 permissions:
-  pull-requests: write
-  issues: write
-  actions: read
+  contents: read
 
 jobs:
   post_comment:
@@ -26,6 +33,13 @@ jobs:
       github.event.workflow_run.event == 'pull_request' &&
       (github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure')
     runs-on: ubuntu-24.04-arm
+    permissions:
+      # Download the artifact from the triggering run.
+      actions: read
+      # Find the PR for the run's head SHA, and create/update/delete the benchmark comment on it
+      # (PR comments go through the issue-comment endpoints).
+      pull-requests: write
+      issues: write
     steps:
       - name: Download benchmark artifact
         id: download
@@ -48,77 +62,142 @@ jobs:
           script: |
             const fs = require('fs');
 
-            const artifactRoot = `${process.env.GITHUB_WORKSPACE}/benchmark-artifact`;
-            const prInfoPath = `${artifactRoot}/pr-info.json`;
-            const changesPath = `${artifactRoot}/significant-changes.json`;
-            if (!fs.existsSync(prInfoPath) || !fs.existsSync(changesPath)) {
+            const MARKER = '<!-- benchmark-results-marker -->';
+            const BOT_LOGIN = 'github-actions[bot]';
+            const MAX_ROWS = 20;
+            // BenchmarkDotNet full names: Namespace.Type.Method(Param: value, ...), possibly with
+            // generic arguments or quoted string parameters. No backtick, pipe, newline, '@', '&',
+            // '/' or '\' can get through, so a name cannot leave the code span it is placed in,
+            // break the table, mention anyone or form a link.
+            const NAME_PATTERN = /^[A-Za-z0-9_.<>,()\[\]: "+-]{1,200}$/;
+
+            const owner = context.repo.owner;
+            const repo  = context.repo.repo;
+
+            // --- Which PR: from the event payload only -------------------------------------------
+            // workflow_run.pull_requests is empty for fork PRs, so look the PR up by its head
+            // repository and branch, and accept it only if its current head is exactly the SHA
+            // this run benchmarked. If the branch has moved on since, a newer run will handle it.
+            const run = context.payload.workflow_run;
+            const headSha = run.head_sha;
+            const headRepo = run.head_repository;
+            if (typeof headSha !== 'string' || !/^[0-9a-f]{40}$/.test(headSha)
+                || !headRepo?.owner?.login || !headRepo?.full_name || !run.head_branch) {
+              core.info('workflow_run payload has no usable head SHA/repository/branch - nothing to do.');
+              return;
+            }
+
+            const openPrs = await github.paginate(github.rest.pulls.list, {
+              owner,
+              repo,
+              state: 'open',
+              head: `${headRepo.owner.login}:${run.head_branch}`,
+              per_page: 100,
+            });
+            const matches = openPrs.filter(pr =>
+              pr.head?.sha === headSha
+              && pr.head?.repo?.full_name === headRepo.full_name
+              && pr.base?.repo?.full_name === `${owner}/${repo}`);
+            if (matches.length !== 1) {
+              core.info(`Found ${matches.length} open PRs from ${headRepo.full_name}:${run.head_branch} `
+                + `whose head is ${headSha} (expected exactly 1) - nothing to do.`);
+              return;
+            }
+            const prNumber = matches[0].number;
+            core.info(`Run ${run.id} benchmarked ${headSha}, the head of PR #${prNumber}.`);
+
+            // --- What it found: untrusted artifact, validated ------------------------------------
+            const changesPath = `${process.env.GITHUB_WORKSPACE}/benchmark-artifact/significant-changes.json`;
+            if (!fs.existsSync(changesPath)) {
               core.info('Benchmark artifact incomplete (run likely failed before producing it) - nothing to do.');
               return;
             }
 
-            const prInfo = JSON.parse(fs.readFileSync(prInfoPath, 'utf8'));
-            const prNumber = prInfo.pr_number;
-            const headSha  = prInfo.head_sha;
-
-            if (!prNumber) {
-              core.setFailed('pr-info.json did not contain pr_number');
+            let changes;
+            try {
+              changes = JSON.parse(fs.readFileSync(changesPath, 'utf8'));
+            } catch (e) {
+              core.warning(`significant-changes.json is not valid JSON (${e.message}) - nothing to do.`);
+              return;
+            }
+            if (changes === null || typeof changes !== 'object' || !Array.isArray(changes.improvements)) {
+              core.warning('significant-changes.json has no improvements array - nothing to do.');
               return;
             }
 
-            const { improvements } = JSON.parse(fs.readFileSync(changesPath, 'utf8'));
+            const isPositiveNumber = v => typeof v === 'number' && Number.isFinite(v) && v > 0;
+            // Same units and precision as FormatDuration in PhoneNumbers.BenchmarkTools.
+            const formatDuration = ns =>
+              ns >= 1e9 ? `${(ns / 1e9).toFixed(3)} s`
+              : ns >= 1e6 ? `${(ns / 1e6).toFixed(3)} ms`
+              : ns >= 1e3 ? `${(ns / 1e3).toFixed(3)} us`
+              : `${ns.toFixed(1)} ns`;
 
-            const { data: comments } = await github.rest.issues.listComments({
-              owner: context.repo.owner,
-              repo:  context.repo.repo,
+            const improvements = [];
+            let skipped = 0;
+            for (const entry of changes.improvements.slice(0, 1000)) {
+              if (entry === null || typeof entry !== 'object'
+                  || typeof entry.fullName !== 'string' || !NAME_PATTERN.test(entry.fullName)
+                  || !isPositiveNumber(entry.baseMean) || !isPositiveNumber(entry.branchMean)
+                  || entry.branchMean >= entry.baseMean) {
+                skipped++;
+                continue;
+              }
+              improvements.push({
+                fullName: entry.fullName,
+                baseMean: entry.baseMean,
+                branchMean: entry.branchMean,
+                deltaPct: (entry.branchMean - entry.baseMean) / entry.baseMean * 100,
+              });
+            }
+            if (skipped > 0) {
+              core.warning(`Skipped ${skipped} improvement entr${skipped === 1 ? 'y' : 'ies'} that failed validation.`);
+            }
+            improvements.sort((a, b) => a.deltaPct - b.deltaPct);
+
+            // --- The marker comment: only ever our own ------------------------------------------
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner,
+              repo,
               issue_number: prNumber,
+              per_page: 100,
             });
-            const existing = comments.find(c => c.body?.includes('<!-- benchmark-results-marker -->'));
+            const existing = comments.find(c =>
+              c.user?.login === BOT_LOGIN && c.user?.type === 'Bot'
+              && typeof c.body === 'string' && c.body.startsWith(MARKER));
 
             if (improvements.length === 0) {
               core.info('No statistically significant improvement - nothing to post.');
               if (existing) {
-                await github.rest.issues.deleteComment({
-                  owner:      context.repo.owner,
-                  repo:       context.repo.repo,
-                  comment_id: existing.id,
-                });
+                await github.rest.issues.deleteComment({ owner, repo, comment_id: existing.id });
                 core.info(`Deleted stale benchmark comment #${existing.id}`);
               }
               return;
             }
 
-            const runUrl = `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${context.payload.workflow_run.id}`;
-            const sha    = (headSha || '').slice(0, 7);
-
-            const rows = improvements
-              .map(i => `| \`${i.fullName}\` | ${i.baseMeanDisplay} | ${i.branchMeanDisplay} | ${i.relativeDeltaPct.toFixed(1)}% |`)
-              .join('\n');
+            const runUrl = `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${run.id}`;
+            const shown = improvements.slice(0, MAX_ROWS);
+            const rows = shown
+              .map(i => `| \`${i.fullName}\` | ${formatDuration(i.baseMean)} | ${formatDuration(i.branchMean)} | ${i.deltaPct.toFixed(1)}% |`);
+            if (improvements.length > shown.length) {
+              rows.push(`| _${improvements.length - shown.length} more not shown_ | | | |`);
+            }
 
             const body = [
-              '<!-- benchmark-results-marker -->',
+              MARKER,
               '## 📊 Statistically significant benchmark improvement',
               '',
-              `> Commit: \`${sha}\` · [Full run](${runUrl})`,
+              `> Commit: \`${headSha.slice(0, 7)}\` · [Full run](${runUrl})`,
               '',
               '| Benchmark | Base | Branch | Δ |',
               '|---|---|---|---|',
-              rows,
+              ...rows,
             ].join('\n');
 
             if (existing) {
-              await github.rest.issues.updateComment({
-                owner:      context.repo.owner,
-                repo:       context.repo.repo,
-                comment_id: existing.id,
-                body,
-              });
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
               core.info(`Updated benchmark comment #${existing.id}`);
             } else {
-              await github.rest.issues.createComment({
-                owner:        context.repo.owner,
-                repo:         context.repo.repo,
-                issue_number: prNumber,
-                body,
-              });
+              await github.rest.issues.createComment({ owner, repo, issue_number: prNumber, body });
               core.info(`Created benchmark comment on PR #${prNumber}`);
             }
