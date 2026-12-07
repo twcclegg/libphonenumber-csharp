@@ -55,9 +55,24 @@ namespace PhoneNumbers
             }
         }
 
+        /// <summary>Reads a map written by <see cref="WriteAreaCodeMap"/>.</summary>
+        /// <exception cref="InvalidDataException">The stream is not an area-code map, has an
+        /// unsupported version, or is corrupt or truncated.</exception>
         public static SortedDictionary<int, string> ReadAreaCodeMap(Stream stream)
         {
             using var reader = new BinaryReader(stream, Encoding.UTF8, leaveOpen: true);
+            try
+            {
+                return ReadAreaCodeMapBody(reader);
+            }
+            catch (Exception e) when (IsTruncationOrBadEncoding(e))
+            {
+                throw Corrupt("area-code map", e);
+            }
+        }
+
+        private static SortedDictionary<int, string> ReadAreaCodeMapBody(BinaryReader reader)
+        {
             var magic = reader.ReadInt32();
             if (magic != AreaCodeMapMagic)
                 throw new InvalidDataException(
@@ -67,7 +82,7 @@ namespace PhoneNumbers
                 throw new InvalidDataException(
                     $"Unsupported area-code-map version {version} (expected {FormatVersion}).");
 
-            var count = reader.ReadInt32();
+            var count = ReadCount(reader, "area-code-map entry");
             var map = new SortedDictionary<int, string>();
             for (var i = 0; i < count; i++)
             {
@@ -96,9 +111,24 @@ namespace PhoneNumbers
             }
         }
 
+        /// <summary>Reads a map written by <see cref="WriteTimezoneMap"/>.</summary>
+        /// <exception cref="InvalidDataException">The stream is not a timezone map, has an
+        /// unsupported version, or is corrupt or truncated.</exception>
         public static SortedDictionary<long, string[]> ReadTimezoneMap(Stream stream)
         {
             using var reader = new BinaryReader(stream, Encoding.UTF8, leaveOpen: true);
+            try
+            {
+                return ReadTimezoneMapBody(reader);
+            }
+            catch (Exception e) when (IsTruncationOrBadEncoding(e))
+            {
+                throw Corrupt("timezone map", e);
+            }
+        }
+
+        private static SortedDictionary<long, string[]> ReadTimezoneMapBody(BinaryReader reader)
+        {
             var magic = reader.ReadInt32();
             if (magic != TimezoneMapMagic)
                 throw new InvalidDataException(
@@ -108,15 +138,22 @@ namespace PhoneNumbers
                 throw new InvalidDataException(
                     $"Unsupported timezone-map version {version} (expected {FormatVersion}).");
 
-            var count = reader.ReadInt32();
+            var count = ReadCount(reader, "timezone-map entry");
             var map = new SortedDictionary<long, string[]>();
             for (var i = 0; i < count; i++)
             {
                 var prefix = reader.ReadInt64();
-                var zoneCount = reader.ReadInt32();
-                var zones = new string[zoneCount];
+                var zoneCount = ReadCount(reader, "time zone");
+                // Sized from the count only up to a bound: the count comes from the stream, and
+                // trusting it would let a few corrupt bytes request gigabytes. Real entries hold a
+                // handful of zones, so they still get an exact-size array up front.
+                var zones = new string[Math.Min(zoneCount, MaxPreallocatedZones)];
                 for (var j = 0; j < zoneCount; j++)
+                {
+                    if (j == zones.Length)
+                        Array.Resize(ref zones, (int)Math.Min((long)zones.Length * 2, zoneCount));
                     zones[j] = reader.ReadString();
+                }
                 map[prefix] = zones;
             }
             return map;
@@ -137,9 +174,24 @@ namespace PhoneNumbers
             }
         }
 
+        /// <summary>Reads a table written by <see cref="WriteLocaleNames"/>.</summary>
+        /// <exception cref="InvalidDataException">The stream is not a locale-names table, has an
+        /// unsupported version, or is corrupt or truncated.</exception>
         public static Dictionary<string, string> ReadLocaleNames(Stream stream)
         {
             using var reader = new BinaryReader(stream, Encoding.UTF8, leaveOpen: true);
+            try
+            {
+                return ReadLocaleNamesBody(reader);
+            }
+            catch (Exception e) when (IsTruncationOrBadEncoding(e))
+            {
+                throw Corrupt("locale-names table", e);
+            }
+        }
+
+        private static Dictionary<string, string> ReadLocaleNamesBody(BinaryReader reader)
+        {
             var magic = reader.ReadInt32();
             if (magic != LocaleNamesMagic)
                 throw new InvalidDataException(
@@ -149,10 +201,12 @@ namespace PhoneNumbers
                 throw new InvalidDataException(
                     $"Unsupported locale-names version {version} (expected {FormatVersion}).");
 
-            var count = reader.ReadInt32();
+            var count = ReadCount(reader, "locale name");
             // Ordinal comparison to match the lookups this feeds, which pass language codes
-            // through unchanged from the caller's Locale.
-            var names = new Dictionary<string, string>(count, StringComparer.Ordinal);
+            // through unchanged from the caller's Locale. Capacity is bounded for the same reason
+            // as the zone arrays in ReadTimezoneMap; a real table is far below the bound.
+            var names = new Dictionary<string, string>(
+                Math.Min(count, MaxPreallocatedLocaleNames), StringComparer.Ordinal);
             for (var i = 0; i < count; i++)
             {
                 var language = reader.ReadString();
@@ -160,5 +214,32 @@ namespace PhoneNumbers
             }
             return names;
         }
+
+        // --- Shared validation -----------------------------------------------------------
+
+        // Upper bounds on how much a count read from the stream may preallocate. Larger counts are
+        // still accepted, but storage then grows as entries are actually read, so a corrupt count
+        // fails at the end of the stream instead of in a multi-gigabyte allocation.
+        private const int MaxPreallocatedZones = 64;
+        private const int MaxPreallocatedLocaleNames = 1024;
+
+        private static int ReadCount(BinaryReader reader, string what)
+        {
+            var count = reader.ReadInt32();
+            if (count < 0)
+                throw new InvalidDataException($"Negative {what} count {count}.");
+            return count;
+        }
+
+        // BinaryReader reports a stream that ends early as EndOfStreamException, a malformed string
+        // length prefix as FormatException, and a negative string length as a plain IOException.
+        // All three mean the data is corrupt; InvalidDataException is not an IOException, so it
+        // never matches here.
+        private static bool IsTruncationOrBadEncoding(Exception e)
+            => e is EndOfStreamException or FormatException
+                || e.GetType() == typeof(IOException);
+
+        private static InvalidDataException Corrupt(string what, Exception inner)
+            => new($"Corrupt or truncated {what}: {inner.Message}", inner);
     }
 }
