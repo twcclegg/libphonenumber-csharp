@@ -641,6 +641,42 @@ namespace PhoneNumbers.Test
                 phoneUtil, number, candidate, formattedNumberGroups));
         }
 
+        /// <summary>
+        /// Java splits the candidate into digit groups with Pattern.split(), which drops trailing empty
+        /// strings. Regex.Split() keeps them, so a candidate ending in a non-digit used to get an empty
+        /// last group and fail the exact-grouping check. Java finds each of these numbers.
+        /// </summary>
+        [Theory]
+        // A '#' closing the extension is part of the match.
+        [InlineData("Call 650-253-0000 ext. 123# now", RegionCode.US, "650-253-0000 ext. 123#", "123")]
+        [InlineData("+44 20 7031 3000 #456#", RegionCode.GB, "+44 20 7031 3000 #456#", "456")]
+        // An inner match can end in a letter that the parser then ignores.
+        [InlineData("650 253 0000x/1", RegionCode.US, "650 253 0000x", "")]
+        public void TestExactGroupingWhenCandidateEndsInNonDigit(
+            string text, string region, string expectedRawString, string expectedExtension)
+        {
+            var match = Assert.Single(
+                phoneUtil.FindNumbers(text, region, PhoneNumberUtil.Leniency.EXACT_GROUPING, long.MaxValue));
+            Assert.Equal(expectedRawString, match.RawString);
+            Assert.Equal(expectedExtension, match.Number.Extension);
+        }
+
+        [Fact]
+        public void TestAllNumberGroupsAreExactlyPresentIgnoresTrailingNonDigits()
+        {
+            var formattedNumberGroups = new List<string> { "650", "253", "0000" };
+            var number = new PhoneNumber.Builder().SetCountryCode(1).SetNationalNumber(6502530000L).Build();
+            Assert.True(PhoneNumberMatcher.AllNumberGroupsAreExactlyPresent(
+                phoneUtil, number, new StringBuilder("650 253 0000x"), formattedNumberGroups));
+            // The groups must still be the right ones.
+            Assert.False(PhoneNumberMatcher.AllNumberGroupsAreExactlyPresent(
+                phoneUtil, number, new StringBuilder("650 25 30000x"), formattedNumberGroups));
+
+            var numberWithExtension = new PhoneNumber.Builder().MergeFrom(number).SetExtension("123").Build();
+            Assert.True(PhoneNumberMatcher.AllNumberGroupsAreExactlyPresent(
+                phoneUtil, numberWithExtension, new StringBuilder("650-253-0000 ext. 123#"), formattedNumberGroups));
+        }
+
         [Fact]
         public void TestMatchesMultiplePhoneNumbersSeparatedByPhoneNumberPunctuation()
         {
