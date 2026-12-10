@@ -1994,6 +1994,38 @@ namespace PhoneNumbers.Test
         }
 
         [Fact]
+        public void TestExtractPossibleNumberKeepsTrailingLettersAndNumbersLikeJava()
+        {
+            // Java's UNWANTED_END_CHARS is "[[\\P{N}&&\\P{L}]&&[^#]]+$", so every kind of number
+            // (not only decimal digits) and every letter stops the trailing trim. Expected values
+            // are the output of Java's extractPossibleNumber for the same input.
+            // Superscript two and vulgar fraction one half are "other numbers" (No).
+            Assert.Equal("650 253 0000\u00B2", PhoneNumberUtil.ExtractPossibleNumber("650 253 0000\u00B2"));
+            Assert.Equal("650 253 0000\u00BD", PhoneNumberUtil.ExtractPossibleNumber("650 253 0000\u00BD."));
+            // Roman numeral four and ideographic zero are "letter numbers" (Nl).
+            Assert.Equal("650 253 0000 \u2163", PhoneNumberUtil.ExtractPossibleNumber("650 253 0000 \u2163"));
+            Assert.Equal("650 253 0000 \u3007", PhoneNumberUtil.ExtractPossibleNumber("650 253 0000 \u3007"));
+            // A letter or a digit outside the BMP is classified as the character it encodes.
+            Assert.Equal("650 253 0000\uD835\uDC00", PhoneNumberUtil.ExtractPossibleNumber("650 253 0000\uD835\uDC00."));
+            Assert.Equal("650 253 0000\uD835\uDFCF", PhoneNumberUtil.ExtractPossibleNumber("650 253 0000\uD835\uDFCF -"));
+            // '#' is kept, along with what precedes it.
+            Assert.Equal("650 253 0000\u00B2#", PhoneNumberUtil.ExtractPossibleNumber("650 253 0000\u00B2#-"));
+            // Symbols outside the BMP, unpaired surrogates and combining marks are still trimmed.
+            Assert.Equal("650 253 0000", PhoneNumberUtil.ExtractPossibleNumber("650 253 0000\uD83D\uDE00"));
+            Assert.Equal("650 253 0000", PhoneNumberUtil.ExtractPossibleNumber("650 253 0000\uD835"));
+            Assert.Equal("650 253 0000", PhoneNumberUtil.ExtractPossibleNumber("650 253 0000\uDC00\uD835"));
+            Assert.Equal("650 253 0000", PhoneNumberUtil.ExtractPossibleNumber("650 253 0000\u0301"));
+
+            // The kept character is not part of a viable phone number, so parsing fails as in Java.
+            Assert.Equal(ErrorType.NOT_A_NUMBER,
+                Assert.Throws<NumberParseException>(() => phoneUtil.Parse("+1 650 253 0000\u00B2", RegionCode.US)).ErrorType);
+            Assert.Equal(ErrorType.NOT_A_NUMBER,
+                Assert.Throws<NumberParseException>(() => phoneUtil.Parse("650 253 0000 \u2163", RegionCode.US)).ErrorType);
+            Assert.Equal(PhoneNumberUtil.MatchType.NOT_A_NUMBER,
+                phoneUtil.IsNumberMatch("+1 650 253 0000", "650 253 0000\u00B2"));
+        }
+
+        [Fact]
         public void TestMaybeStripNationalPrefix()
         {
             var metadata = new PhoneMetadata.Builder()

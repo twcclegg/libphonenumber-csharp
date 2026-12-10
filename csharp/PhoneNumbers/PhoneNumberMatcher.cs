@@ -258,23 +258,44 @@ namespace PhoneNumbers
             return character == '%' || CharUnicodeInfo.GetUnicodeCategory(character) == UnicodeCategory.CurrencySymbol;
         }
 
+        // Mirrors Java's UNWANTED_END_CHARS, "[[\\P{N}&&\\P{L}]&&[^#]]+$": the trailing run of
+        // characters that are neither a letter, nor a number of any kind (decimal digit, letter
+        // number or other number, so "\u00B2" and "\u2163" stay), nor '#'. Java's regex works on
+        // code points, so a surrogate pair is classified as the character it encodes.
         public static string TrimAfterUnwantedChars(string str)
         {
-            var found = -1;
-            for (var i = 0; i != str.Length; ++i)
+            var end = str.Length;
+            while (end > 0)
             {
-                var character = str[i];
-                if (character != '#' && !char.IsLetterOrDigit(character))
+                var start = end - 1;
+                var character = str[start];
+                if (character < '\u0080')
                 {
-                    if (found < 0)
-                        found = i;
+                    if (character == '#' || (uint)(character - '0') <= 9 || (uint)((character | 0x20) - 'a') <= 'z' - 'a')
+                        break;
                 }
                 else
                 {
-                    found = -1;
+                    if (char.IsLowSurrogate(character) && start > 0 && char.IsHighSurrogate(str[start - 1]))
+                        start--;
+                    if (IsLetterOrNumber(CharUnicodeInfo.GetUnicodeCategory(str, start)))
+                        break;
                 }
+                end = start;
             }
-            return found >= 0 ? str.Substring(0, found) : str;
+            return end < str.Length ? str.Substring(0, end) : str;
+        }
+
+        private static bool IsLetterOrNumber(UnicodeCategory category)
+        {
+            return category is UnicodeCategory.UppercaseLetter
+                or UnicodeCategory.LowercaseLetter
+                or UnicodeCategory.TitlecaseLetter
+                or UnicodeCategory.ModifierLetter
+                or UnicodeCategory.OtherLetter
+                or UnicodeCategory.DecimalDigitNumber
+                or UnicodeCategory.LetterNumber
+                or UnicodeCategory.OtherNumber;
         }
 
         // Regular expression of characters typically used to start a second phone number for the purposes
