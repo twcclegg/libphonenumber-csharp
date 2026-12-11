@@ -344,6 +344,14 @@ namespace PhoneNumbers
                 {
                     // For NANPA regions, return the national format for these regions but prefix it with the
                     // country calling code.
+                    if (number.NationalNumber == 0)
+                    {
+                        // Java uses format(number, NATIONAL) here, which returns the raw input of a number
+                        // whose national number is zero. The span formatter below skips that rule.
+                        return countryCallingCode.ToString(CultureInfo.InvariantCulture) + " "
+                            + Format(number, PhoneNumberFormat.NATIONAL);
+                    }
+
                     Span<char> innerResultSpan = stackalloc char[90];
                     var innerResultLength = 0;
 

@@ -742,6 +742,24 @@ namespace PhoneNumbers.Test
         }
 
         [Fact]
+        public void TestFormatOutOfCountryCallingNumberWithinNanpaKeepsRawInputOfZeroNationalNumber()
+        {
+            // Java formats a call between NANPA regions as the calling code followed by format(number,
+            // NATIONAL), and format() returns the raw input of a number whose national number is zero.
+            var zeroNumberWithRawInput = new PhoneNumber.Builder()
+                .SetCountryCode(1).SetNationalNumber(0L).SetRawInput("+1 00").Build();
+            Assert.Equal("+1 00", phoneUtil.Format(zeroNumberWithRawInput, PhoneNumberFormat.NATIONAL));
+            Assert.Equal("1 +1 00",
+                phoneUtil.FormatOutOfCountryCallingNumber(zeroNumberWithRawInput, RegionCode.BS));
+            Assert.Equal("1 +1 00",
+                phoneUtil.FormatOutOfCountryCallingNumber(zeroNumberWithRawInput, RegionCode.US));
+
+            // Without raw input there is nothing to fall back to, so the number is formatted as usual.
+            var zeroNumber = new PhoneNumber.Builder().SetCountryCode(1).SetNationalNumber(0L).Build();
+            Assert.Equal("1 0", phoneUtil.FormatOutOfCountryCallingNumber(zeroNumber, RegionCode.BS));
+        }
+
+        [Fact]
         public void TestFormatOutOfCountryWithPreferredIntlPrefix()
         {
             // This should use 0011, since that is the preferred international prefix (both 0011 and 0012
