@@ -180,6 +180,38 @@ namespace PhoneNumbers.Test
             }
         }
 
+        [Theory]
+        [InlineData("2012-01-02  08:00")]
+        [InlineData("2012-01-02   12:30")]
+        [InlineData("2012-01-02    08:59")]
+        [InlineData("20120102  08:00")]
+        public void TestFindTimestampWithSeveralSpacesBeforeTheHour(string text)
+        {
+            // Java's TIME_STAMPS pattern allows one or more spaces between the date and the hour
+            // (" +"), so these are skipped as timestamps at every leniency.
+            foreach (var leniency in new[]
+                     {
+                         PhoneNumberUtil.Leniency.POSSIBLE, PhoneNumberUtil.Leniency.VALID,
+                         PhoneNumberUtil.Leniency.STRICT_GROUPING, PhoneNumberUtil.Leniency.EXACT_GROUPING,
+                     })
+            {
+                Assert.Empty(phoneUtil.FindNumbers(text, RegionCode.US, leniency, long.MaxValue));
+            }
+        }
+
+        [Fact]
+        public void TestFindTimestampWithSeveralSpacesWithoutMinutesIsStillReturned()
+        {
+            // As in TestFindMalformedTimestampSuffix: without a valid ":mm" after it, Java does not
+            // skip the candidate.
+            foreach (var leniency in new[] { PhoneNumberUtil.Leniency.POSSIBLE, PhoneNumberUtil.Leniency.VALID })
+            {
+                var match = Assert.Single(phoneUtil.FindNumbers("2012-01-02  08", RegionCode.US, leniency, long.MaxValue));
+                Assert.Equal("2012-01-02  08", match.RawString);
+                Assert.Equal(0, match.Start);
+            }
+        }
+
         /// <summary>
         /// Ported from upstream PhoneNumberMatcherTest#testTimeStampsSuffixAndLargeInput(): a real
         /// number after one or many timestamps is still found, and the timestamps themselves are
