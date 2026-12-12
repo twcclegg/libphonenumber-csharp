@@ -75,11 +75,11 @@ namespace PhoneNumbers
         /// trailing ":\d\d" -- that is covered by TIME_STAMPS_SUFFIX.
         /// </summary>
 #if NET7_0_OR_GREATER
-        [GeneratedRegex("[12][0-9]{3}[-/]?[01][0-9][-/]?[0-3][0-9] [0-2][0-9]$", InternalRegexOptions.Default)]
+        [GeneratedRegex("[12][0-9]{3}[-/]?[01][0-9][-/]?[0-3][0-9] +[0-2][0-9]$", InternalRegexOptions.Default)]
         private static partial Regex TimeStamps();
 #else
         private static Regex TimeStamps() => _timeStamps;
-        private static readonly Regex _timeStamps = new("[12][0-9]{3}[-/]?[01][0-9][-/]?[0-3][0-9] [0-2][0-9]$", InternalRegexOptions.Default);
+        private static readonly Regex _timeStamps = new("[12][0-9]{3}[-/]?[01][0-9][-/]?[0-3][0-9] +[0-2][0-9]$", InternalRegexOptions.Default);
 #endif
 
         const string openingParens = "(\\[\uFF08\uFF3B";
