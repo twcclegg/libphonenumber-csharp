@@ -442,6 +442,40 @@ namespace PhoneNumbers.Test
         }
 
         [Fact]
+        public void TestAlphaNumbersWithJavaCaseFolding()
+        {
+            // Java looks letters up by Character.toUpperCase, which turns the dotless i (U+0131) into I
+            // and the long s (U+017F) into S, and its viable-number pattern matches letters with
+            // UNICODE_CASE | CASE_INSENSITIVE, which also accepts the capital dotted I (U+0130).
+            Assert.Equal("1800-749-3524", PhoneNumberUtil.ConvertAlphaCharactersInNumber("1800-\u017F\u0131x-flag"));
+            Assert.True(PhoneNumberUtil.IsViablePhoneNumber("1800 \u017F\u0131x-flag"));
+            Assert.True(PhoneNumberUtil.IsViablePhoneNumber("1800 \u0130x-flag"));
+
+            var sixFlag = new PhoneNumber.Builder().SetCountryCode(1).SetNationalNumber(8007493524L).Build();
+            Assert.Equal(sixFlag, phoneUtil.Parse("1800 \u017F\u0131x-flag", RegionCode.US));
+            // Character.toUpperCase leaves the capital dotted I as it is, so it has no keypad digit.
+            Assert.Equal(new PhoneNumber.Builder().SetCountryCode(1).SetNationalNumber(180093524L).Build(),
+                phoneUtil.Parse("1800 \u0130X-FLAG", RegionCode.US));
+
+            var withRawInput = phoneUtil.ParseAndKeepRawInput("1800 \u017F\u0131x-flag", RegionCode.US);
+            Assert.Equal("0011 1 800 SIX-FLAG", phoneUtil.FormatOutOfCountryKeepingAlphaChars(withRawInput, RegionCode.AU));
+            Assert.Equal("1 800 SIX-FLAG", phoneUtil.FormatOutOfCountryKeepingAlphaChars(withRawInput, RegionCode.US));
+        }
+
+        [Fact]
+        public void TestParseExtensionLabelsWithJavaCaseFolding()
+        {
+            // Java matches extension labels with UNICODE_CASE | CASE_INSENSITIVE; see
+            // TestAlphaNumbersWithJavaCaseFolding. The long-legged de and narrow o (U+1C81, U+1C82) fold
+            // to the Cyrillic 'д' and 'о' of "доб".
+            var expected = new PhoneNumber.Builder().SetCountryCode(1).SetNationalNumber(6502530000L).SetExtension("1234").Build();
+            foreach (var label in new[] { "exten\u017F\u0131on", "EXTEN\u017F\u0130ON", "\u0131nt", "\u0130nt", "\u1C81\u1C82\u0431", "\u0434\u1C82\u0431" })
+            {
+                Assert.Equal(expected, phoneUtil.Parse("+1 650 253 0000 " + label + " 1234", RegionCode.NZ));
+            }
+        }
+
+        [Fact]
         public void TestConvertAlphaCharactersInNumberHandlesNull()
         {
             Assert.Equal(string.Empty, PhoneNumberUtil.ConvertAlphaCharactersInNumber(null));

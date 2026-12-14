@@ -124,7 +124,14 @@ namespace PhoneNumbers
             if (c is >= '0' and <= '9')
                 return c;
 
-            c = (char)(c & ~' '); // convert ASCII lowercase to uppercase
+            // Java looks the letter up by Character.toUpperCase, which also turns the dotless i (U+0131)
+            // into I and the long s (U+017F) into S.
+            c = c switch
+            {
+                '\u0131' => 'I',
+                '\u017F' => 'S',
+                _ => (char)(c & ~' '), // convert ASCII lowercase to uppercase
+            };
             return c switch
             {
                 'A' or 'B' or 'C' => '2',
@@ -151,6 +158,9 @@ namespace PhoneNumbers
 
             return c switch
             {
+                // Java looks the character up by Character.toUpperCase, as in MapAlphaPhone.
+                '\u0131' => 'I',
+                '\u017F' => 'S',
                 '-' or '\uFF0D' or '\u2010' or '\u2011' or '\u2012' or '\u2013' or '\u2014' or '\u2015' or '\u2212' => '-',
                 '/' or '\uFF0F' => '/',
                 ' ' or '\u3000' or '\u2060' => ' ',
@@ -186,6 +196,16 @@ namespace PhoneNumbers
 
         // We accept alpha characters in phone numbers, ASCII only, upper and lower case.
         private const string VALID_ALPHA = "A-Za-z";
+
+        // Java compiles its viable-number and extension patterns with UNICODE_CASE | CASE_INSENSITIVE,
+        // which matches a letter against any character with the same Character.toUpperCase or
+        // toLowerCase. For the letters in those patterns that also covers the capital dotted I and
+        // dotless i (U+0130, U+0131) for 'i', the long s (U+017F) for 's', and the Cyrillic small letters
+        // long-legged de and narrow o (U+1C81, U+1C82) for 'д' and 'о'. .NET's invariant IgnoreCase does
+        // not fold these (it already folds the Kelvin sign into 'k'), so the patterns list them.
+        private const string VALID_ALPHA_CASE_INSENSITIVE = VALID_ALPHA + "\u0130\u0131\u017F";
+        private const string CaseInsensitiveI = "[i\u0130\u0131]";
+        private const string CaseInsensitiveS = "[s\u017F]";
 
         internal const string PLUS_CHARS = "+\uFF0B";
         internal static bool IsPlusChar(char c) => c is '+' or '\uFF0B';
@@ -275,11 +295,13 @@ namespace PhoneNumbers
         // like "ext.". Canonical-equivalence doesn't seem to be an option with Android java, so we
         // allow two options for representing the accented o - the character itself, and one in the
         // unicode decomposed form with the combining acute accent.
+        // The letters with extra case folds in Java (see VALID_ALPHA_CASE_INSENSITIVE) are written as
+        // classes.
         private const string explicitExtLabels =
-            "(?>e?xt(?:ensi(?>o\u0301?|\u00F3))?n?|\uFF45?\uFF58\uFF54\uFF4E?|\u0434\u043E\u0431|anexo)";
+            "(?>e?xt(?:en" + CaseInsensitiveS + CaseInsensitiveI + "(?>o\u0301?|\u00F3))?n?|\uFF45?\uFF58\uFF54\uFF4E?|[\u0434\u1C81][\u043E\u1C82]\u0431|anexo)";
         // One-character symbols that can be used to indicate an extension, and less commonly used
         // or more ambiguous extension labels.
-        private const string ambiguousExtLabels = "(?>[x\uFF58#\uFF03~\uFF5E]|int|\uFF49\uFF4E\uFF54)";
+        private const string ambiguousExtLabels = "(?>[x\uFF58#\uFF03~\uFF5E]|" + CaseInsensitiveI + "nt|\uFF49\uFF4E\uFF54)";
         // When extension is not separated clearly.
         private const string ambiguousSeparator = "[- ]+";
 
@@ -369,7 +391,7 @@ namespace PhoneNumbers
         // Java uses Matcher.matches(); require the true end of input rather than matching before a final LF.
         private const string ValidPhoneNumberPattern = "^(\\d{2}$|" +
             "[" + PLUS_CHARS + "]*([" + VALID_PUNCTUATION + STAR_SIGN + "]*\\d){3}[" +
-            VALID_PUNCTUATION + STAR_SIGN + VALID_ALPHA + "\\d]*($|" + ExtnPatternsForParsing + "))\\z";
+            VALID_PUNCTUATION + STAR_SIGN + VALID_ALPHA_CASE_INSENSITIVE + "\\d]*($|" + ExtnPatternsForParsing + "))\\z";
 #if NET7_0_OR_GREATER
         [GeneratedRegex(ValidPhoneNumberPattern, InternalRegexOptions.Default | RegexOptions.IgnoreCase | RegexOptions.ExplicitCapture)]
         internal static partial Regex ValidPhoneNumber();

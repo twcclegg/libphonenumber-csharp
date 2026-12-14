@@ -369,6 +369,21 @@ namespace PhoneNumbers.Test
         }
 
         [Fact]
+        public void TestFindExtensionLabelsWithJavaCaseFolding()
+        {
+            // Java matches extension labels with UNICODE_CASE | CASE_INSENSITIVE, so the dotless i and
+            // the capital dotted I stand for 'i', the long s for 's', and the long-legged de and narrow o
+            // for the Cyrillic 'д' and 'о'.
+            foreach (var label in new[] { "exten\u017F\u0131on", "EXTEN\u017F\u0130ON", "\u0131nt", "\u0130nt", "\u1C81\u1C82\u0431" })
+            {
+                var text = "Call +1 650 253 0000 " + label + " 1234 now";
+                var match = Assert.Single(phoneUtil.FindNumbers(text, RegionCode.US));
+                Assert.Equal("+1 650 253 0000 " + label + " 1234", match.RawString);
+                Assert.Equal("1234", match.Number.Extension);
+            }
+        }
+
+        [Fact]
         public void TestFindInterspersedWithSpace()
         {
             DoTestFindInContext("0 3   3 3 1   6 0 0 5", "NZ");
