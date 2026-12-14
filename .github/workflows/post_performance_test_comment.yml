@@ -7,8 +7,7 @@ name: post_performance_test_comment
 # a fork PR both its code and its workflow file are the fork's, and it can upload any artifact it
 # likes under that name. Hence:
 #   - which PR to comment on comes only from the workflow_run event payload (its head SHA and head
-#     repository/branch, set by GitHub), never from the artifact. The artifact's pr-info.json is
-#     ignored;
+#     repository/branch, set by GitHub), never from the artifact;
 #   - significant-changes.json is validated field by field, the benchmark name is allow-listed to
 #     characters that cannot break out of a Markdown code span or mention anyone, and the numbers
 #     shown are recomputed from its numeric fields rather than copied from its display strings.
@@ -36,10 +35,10 @@ jobs:
     permissions:
       # Download the artifact from the triggering run.
       actions: read
-      # Find the PR for the run's head SHA, and create/update/delete the benchmark comment on it
-      # (PR comments go through the issue-comment endpoints).
+      # Find the PR for the run's head SHA, and create/update/delete the benchmark comment on it.
+      # PR comments go through the issue-comment endpoints, which accept this permission for a
+      # pull request, so issues: write is not needed.
       pull-requests: write
-      issues: write
     steps:
       - name: Download benchmark artifact
         id: download
@@ -65,6 +64,8 @@ jobs:
             const MARKER = '<!-- benchmark-results-marker -->';
             const BOT_LOGIN = 'github-actions[bot]';
             const MAX_ROWS = 20;
+            // run_performance_tests only runs for pull requests into this branch.
+            const BASE_BRANCH = 'main';
             // BenchmarkDotNet full names: Namespace.Type.Method(Param: value, ...), possibly with
             // generic arguments or quoted string parameters. No backtick, pipe, newline, '@', '&',
             // '/' or '\' can get through, so a name cannot leave the code span it is placed in,
@@ -78,6 +79,8 @@ jobs:
             // workflow_run.pull_requests is empty for fork PRs, so look the PR up by its head
             // repository and branch, and accept it only if its current head is exactly the SHA
             // this run benchmarked. If the branch has moved on since, a newer run will handle it.
+            // The same head branch can also have a PR open into another base; that one was not
+            // benchmarked, so only PRs into BASE_BRANCH count.
             const run = context.payload.workflow_run;
             const headSha = run.head_sha;
             const headRepo = run.head_repository;
@@ -92,15 +95,17 @@ jobs:
               repo,
               state: 'open',
               head: `${headRepo.owner.login}:${run.head_branch}`,
+              base: BASE_BRANCH,
               per_page: 100,
             });
             const matches = openPrs.filter(pr =>
               pr.head?.sha === headSha
               && pr.head?.repo?.full_name === headRepo.full_name
-              && pr.base?.repo?.full_name === `${owner}/${repo}`);
+              && pr.base?.repo?.full_name === `${owner}/${repo}`
+              && pr.base?.ref === BASE_BRANCH);
             if (matches.length !== 1) {
               core.info(`Found ${matches.length} open PRs from ${headRepo.full_name}:${run.head_branch} `
-                + `whose head is ${headSha} (expected exactly 1) - nothing to do.`);
+                + `into ${BASE_BRANCH} whose head is ${headSha} (expected exactly 1) - nothing to do.`);
               return;
             }
             const prNumber = matches[0].number;
@@ -154,6 +159,12 @@ jobs:
               core.warning(`Skipped ${skipped} improvement entr${skipped === 1 ? 'y' : 'ies'} that failed validation.`);
             }
             improvements.sort((a, b) => a.deltaPct - b.deltaPct);
+            // Entries were reported but none survived validation: that is not the same as "no
+            // improvement", so leave any existing comment alone rather than deleting it.
+            if (improvements.length === 0 && skipped > 0) {
+              core.warning('Every improvement entry failed validation - leaving any existing comment as it is.');
+              return;
+            }
 
             // --- The marker comment: only ever our own ------------------------------------------
             const comments = await github.paginate(github.rest.issues.listComments, {
