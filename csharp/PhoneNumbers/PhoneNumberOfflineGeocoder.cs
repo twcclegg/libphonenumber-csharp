@@ -16,7 +16,6 @@
  */
 
 using System;
-using System.Globalization;
 using System.Linq;
 using System.Reflection;
 
@@ -47,15 +46,10 @@ namespace PhoneNumbers
             var name = GetCountryName(Country, language);
             if (name != null)
                 return name;
-            var lang = CultureInfo.CurrentCulture.TwoLetterISOLanguageName;
-            if (lang != language)
-            {
-                name = GetCountryName(Country, lang);
-                if (name != null)
-                    return name;
-            }
 
-            if (language != "en" && lang != "en")
+            // Like java.util.Locale.getDisplayCountry(Locale), fall back to the English names and
+            // never to the current culture, so the result doesn't depend on the machine or thread.
+            if (language != "en")
             {
                 name = GetCountryName(Country, "en");
                 if (name != null)

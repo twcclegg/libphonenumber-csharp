@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+using System.Globalization;
 using Xunit;
 
 namespace PhoneNumbers.Test
@@ -58,6 +59,63 @@ namespace PhoneNumbers.Test
         public void GetDisplayCountry_WhenUnknownLanguage_ShouldReturnADefaultDisplayCountry()
         {
             Assert.Equal("United States", new Locale("unknown-language", "US").GetDisplayCountry("unknown-language"));
+        }
+
+        [Theory]
+        // java.util.Locale.getDisplayCountry(Locale) falls back to the English name for a language
+        // it has no names in, whatever the default locale is: new Locale("", "DE")
+        // .getDisplayCountry(new Locale(language)) is "Germany" for each of these on JDK 21 with
+        // -Duser.language/-Duser.country set to the culture below.
+        [InlineData("en-US", "")]
+        [InlineData("de-DE", "")]
+        [InlineData("de-DE", "xx")]
+        [InlineData("fr-FR", "tlh")]
+        [InlineData("ja-JP", "unknown-language")]
+        public void GetDisplayCountry_WhenLanguageHasNoNames_ShouldNotUseTheCurrentCulture(
+            string cultureName, string language)
+        {
+            var originalCulture = CultureInfo.CurrentCulture;
+            try
+            {
+                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(cultureName);
+                Assert.Equal("Germany", new Locale("", "DE").GetDisplayCountry(language));
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = originalCulture;
+            }
+        }
+    }
+
+    /// <summary>
+    /// GetDescriptionForNumber with the real geocoding data in a language that has no country names.
+    /// A German mobile number is not geographical, so the description is the country name. Expected
+    /// values come from Java libphonenumber at google/libphonenumber 733ac30 on JDK 21, run with the
+    /// default locale set to each culture below:
+    /// <c>PhoneNumberOfflineGeocoder.getInstance().getDescriptionForNumber(n, new Locale(lang, ""))</c>.
+    /// </summary>
+    public class TestGeocoderLanguageWithoutCountryNames
+    {
+        [Theory]
+        [InlineData("en-US", "")]
+        [InlineData("de-DE", "")]
+        [InlineData("fr-FR", "xx")]
+        [InlineData("ja-JP", "tlh")]
+        public void GetDescriptionForNumber_ShouldReturnTheEnglishCountryNameWhateverTheCurrentCulture(
+            string cultureName, string language)
+        {
+            var phoneNumber = PhoneNumberUtil.GetInstance().Parse("+49 1512 3456789", "ZZ");
+            var originalCulture = CultureInfo.CurrentCulture;
+            try
+            {
+                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(cultureName);
+                Assert.Equal("Germany",
+                    PhoneNumberOfflineGeocoder.GetInstance().GetDescriptionForNumber(phoneNumber, new Locale(language, "")));
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = originalCulture;
+            }
         }
     }
 
