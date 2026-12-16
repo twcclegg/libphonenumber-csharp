@@ -16,6 +16,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using Xunit;
 
@@ -944,6 +945,30 @@ namespace PhoneNumbers.Test
 
             Assert.True(filter.Equals(same));
             Assert.Equal(filter.GetHashCode(), same.GetHashCode());
+        }
+
+        [Fact]
+        public void TestParseFieldMapFromString_RejectsExtraLeftParenthesisUnderThaiCulture()
+        {
+            var originalCulture = CultureInfo.CurrentCulture;
+            try
+            {
+                // Under th-TH linguistic collation, leading '(' can be ignored when comparing strings,
+                // so culture-sensitive SortedSet<string> lookups would treat "(exampleNumber" as
+                // "exampleNumber" and fail to reject the malformed input.
+                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("th-TH");
+
+                Assert.Throws<Exception>(() => MetadataFilter.ParseFieldMapFromString("fixedLine((exampleNumber)"));
+                Assert.Throws<Exception>(() => MetadataFilter.ParseFieldMapFromString("fixedLine(exampleNumber,(possibleLength)"));
+
+                var filter = new MetadataFilter(MetadataFilter.ParseFieldMapFromString("fixedLine(exampleNumber)"));
+                Assert.True(filter.ShouldDrop("fixedLine", "exampleNumber"));
+                Assert.Throws<Exception>(() => filter.ShouldDrop("fixedLine", "(exampleNumber"));
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = originalCulture;
+            }
         }
 
         private static PhoneMetadata.Builder FakeArmeniaPhoneMetadata()

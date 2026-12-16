@@ -45,7 +45,7 @@ namespace PhoneNumbers
         // Currently we support only one non-primitive type and the depth of the "family tree" is 2,
         // meaning a field may have only direct descendants, who may not have descendants of their own. If
         // this changes, the blacklist handling in this class should also change.
-        internal static readonly SortedSet<string> ExcludableParentFields = new()
+        internal static readonly SortedSet<string> ExcludableParentFields = new(StringComparer.Ordinal)
         {
             "fixedLine",
             "mobile",
@@ -69,7 +69,7 @@ namespace PhoneNumbers
         // The current implementation assumes that all PhoneNumberDesc fields are present here, since it
         // "clears" a PhoneNumberDesc field by simply clearing all of the fields under it. See the comment
         // above, about all 3 sets, for more about these fields.
-        internal static readonly SortedSet<string> ExcludableChildFields = new()
+        internal static readonly SortedSet<string> ExcludableChildFields = new(StringComparer.Ordinal)
         {
             "nationalNumberPattern",
             "possibleLength",
@@ -77,7 +77,7 @@ namespace PhoneNumbers
             "exampleNumber"
         };
 
-        internal static readonly SortedSet<string> ExcludableChildlessFields = new()
+        internal static readonly SortedSet<string> ExcludableChildlessFields = new(StringComparer.Ordinal)
         {
             "preferredInternationalPrefix",
             "nationalPrefix",
@@ -104,7 +104,7 @@ namespace PhoneNumbers
         internal static MetadataFilter ForSpecialBuild() => new(ComputeComplement(ParseFieldMapFromString("mobile")));
 
         // Empty blacklist, meaning we filter nothing.
-        internal static MetadataFilter EmptyFilter() => new(new Dictionary<string, SortedSet<string>>());
+        internal static MetadataFilter EmptyFilter() => new(new Dictionary<string, SortedSet<string>>(StringComparer.Ordinal));
 
 #if !NETSTANDARD2_0
         public override bool Equals(object? obj)
@@ -233,8 +233,8 @@ namespace PhoneNumbers
             if (string.IsNullOrWhiteSpace(str))
                 throw new Exception("Null nor empty string should not be passed to ParseFieldMapFromString");
 
-            var fieldMap = new Dictionary<string, SortedSet<string>>();
-            var wildcardChildren = new SortedSet<string>();
+            var fieldMap = new Dictionary<string, SortedSet<string>>(StringComparer.Ordinal);
+            var wildcardChildren = new SortedSet<string>(StringComparer.Ordinal);
             foreach (var group in str.Split(':').Select(s => s.Trim()))
             {
                 var leftParenIndex = group.IndexOf('(');
@@ -245,13 +245,13 @@ namespace PhoneNumbers
                     {
                         if (fieldMap.ContainsKey(group))
                             throw new Exception(group + " given more than once in " + str);
-                        fieldMap.Add(group, new SortedSet<string>(ExcludableChildFields));
+                        fieldMap.Add(group, new SortedSet<string>(ExcludableChildFields, StringComparer.Ordinal));
                     }
                     else if (ExcludableChildlessFields.Contains(group))
                     {
                         if (fieldMap.ContainsKey(group))
                             throw new Exception(group + " given more than once in " + str);
-                        fieldMap.Add(group, new SortedSet<string>());
+                        fieldMap.Add(group, new SortedSet<string>(StringComparer.Ordinal));
                     }
                     else if (ExcludableChildFields.Contains(group))
                     {
@@ -273,7 +273,7 @@ namespace PhoneNumbers
                         throw new Exception(parent + " is not a valid parent token");
                     if (fieldMap.ContainsKey(parent))
                         throw new Exception(parent + " given more than once in " + str);
-                    var children = new SortedSet<string>();
+                    var children = new SortedSet<string>(StringComparer.Ordinal);
                     foreach (var child in group.Substring(leftParenIndex + 1, rightParenIndex - leftParenIndex - 1)
                         .Split(',').Select(s => s.Trim()))
                     {
@@ -296,7 +296,7 @@ namespace PhoneNumbers
                 {
                     if (!fieldMap.TryGetValue(parent, out var children))
                     {
-                        children = new SortedSet<string>();
+                        children = new SortedSet<string>(StringComparer.Ordinal);
                         fieldMap.Add(parent, children);
                     }
                     if (!children.Add(wildcardChild)
@@ -315,11 +315,11 @@ namespace PhoneNumbers
         internal static Dictionary<string, SortedSet<string>> ComputeComplement(
             Dictionary<string, SortedSet<string>> fieldMap)
         {
-            var complement = new Dictionary<string, SortedSet<string>>();
+            var complement = new Dictionary<string, SortedSet<string>>(StringComparer.Ordinal);
             foreach (var parent in ExcludableParentFields)
                 if (!fieldMap.TryGetValue(parent, out var otherChildren))
                 {
-                    complement.Add(parent, new SortedSet<string>(ExcludableChildFields));
+                    complement.Add(parent, new SortedSet<string>(ExcludableChildFields, StringComparer.Ordinal));
                 }
                 else
                 {
@@ -327,12 +327,12 @@ namespace PhoneNumbers
                     // parent as a key.
                     if (otherChildren.Count != ExcludableChildFields.Count)
                     {
-                        var children = new SortedSet<string>(ExcludableChildFields.Where(child => !otherChildren.Contains(child)));
+                        var children = new SortedSet<string>(ExcludableChildFields.Where(child => !otherChildren.Contains(child)), StringComparer.Ordinal);
                         complement.Add(parent, children);
                     }
                 }
             foreach (var childlessField in ExcludableChildlessFields.Where(f => !fieldMap.ContainsKey(f)))
-                complement.Add(childlessField, new SortedSet<string>());
+                complement.Add(childlessField, new SortedSet<string>(StringComparer.Ordinal));
             return complement;
         }
 
