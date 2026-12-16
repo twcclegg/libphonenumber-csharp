@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+using System.Globalization;
 using Xunit;
 
 namespace PhoneNumbers.Test
@@ -58,6 +59,32 @@ namespace PhoneNumbers.Test
         public void GetDisplayCountry_WhenUnknownLanguage_ShouldReturnADefaultDisplayCountry()
         {
             Assert.Equal("United States", new Locale("unknown-language", "US").GetDisplayCountry("unknown-language"));
+        }
+
+        [Theory]
+        // java.util.Locale.getDisplayCountry on JDK 25 with -Duser.language/-Duser.country set to
+        // each of these: a language with no names falls back to the root locale, never to the
+        // default locale, and the root locale has no name for AC so it returns the code.
+        [InlineData("ar-SA", "US", "United States")]
+        [InlineData("ar-SA", "AC", "AC")]
+        [InlineData("fr-FR", "US", "United States")]
+        [InlineData("fr-FR", "XK", "XK")]
+        [InlineData("en-US", "TA", "TA")]
+        public void GetDisplayCountry_WhenUnknownLanguage_ShouldIgnoreTheCurrentCulture(
+            string cultureName, string regionCode, string expected)
+        {
+            var originalCulture = CultureInfo.CurrentCulture;
+            try
+            {
+                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(cultureName);
+                Assert.Equal(expected, new Locale("", regionCode).GetDisplayCountry("unknown-language"));
+                // Nor does Java fall back to the language of the Locale being named.
+                Assert.Equal(expected, new Locale("de", regionCode).GetDisplayCountry("xx"));
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = originalCulture;
+            }
         }
     }
 
