@@ -16,6 +16,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 using Xunit;
 
@@ -1092,6 +1093,29 @@ namespace PhoneNumbers.Test
             Assert.Equal("123", phoneUtil.Format(number, PhoneNumberFormat.NATIONAL));
             Assert.Equal("123", phoneUtil.Format(number, PhoneNumberFormat.INTERNATIONAL));
             Assert.Equal("123", phoneUtil.Format(number, PhoneNumberFormat.RFC3966));
+        }
+
+        [Theory]
+        // Each of these writes a negative number with something other than a bare ASCII
+        // hyphen-minus: ar-SA prefixes U+061C ARABIC LETTER MARK, fa-IR uses U+200E and U+2212,
+        // sv-SE uses U+2212 MINUS SIGN.
+        [InlineData("ar-SA")]
+        [InlineData("fa-IR")]
+        [InlineData("sv-SE")]
+        public void TestFormatE164NumberWithNegativeCountryCodeIgnoresCurrentCulture(string cultureName)
+        {
+            var originalCulture = CultureInfo.CurrentCulture;
+            try
+            {
+                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(cultureName);
+                // Java's StringBuilder.append(int) does not depend on the default locale.
+                TestFormatE164NumberWithInvalidCountryCode(-1, "+-1123");
+                TestFormatE164NumberWithInvalidCountryCode(int.MinValue, "+-2147483648123");
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = originalCulture;
+            }
         }
 
         [Fact]

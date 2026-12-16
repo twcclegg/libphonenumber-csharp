@@ -1210,7 +1210,7 @@ namespace PhoneNumbers
             {
                 // Early exit for E164 case since no formatting of the national number needs to be applied.
                 // Extensions are not formatted.
-                formattedNumber.Append(PLUS_SIGN).Append(countryCallingCode).Append(nationalSignificantNumber);
+                formattedNumber.Append(PLUS_SIGN).AppendInvariant(countryCallingCode).Append(nationalSignificantNumber);
                 return;
             }
             // Note getRegionCodeForCountryCode() is used because formatting information for regions which
@@ -1547,13 +1547,13 @@ namespace PhoneNumbers
             switch (numberFormat)
             {
                 case PhoneNumberFormat.E164:
-                    formattedNumber.Append(PLUS_SIGN).Append(countryCallingCode);
+                    formattedNumber.Append(PLUS_SIGN).AppendInvariant(countryCallingCode);
                     return;
                 case PhoneNumberFormat.INTERNATIONAL:
-                    formattedNumber.Append(PLUS_SIGN).Append(countryCallingCode).Append(' ');
+                    formattedNumber.Append(PLUS_SIGN).AppendInvariant(countryCallingCode).Append(' ');
                     return;
                 case PhoneNumberFormat.RFC3966:
-                    formattedNumber.Append(RFC3966_PREFIX + PLUS_SIGN).Append(countryCallingCode).Append('-');
+                    formattedNumber.Append(RFC3966_PREFIX + PLUS_SIGN).AppendInvariant(countryCallingCode).Append('-');
                     return;
             }
         }
