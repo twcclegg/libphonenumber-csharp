@@ -1125,6 +1125,8 @@ namespace PhoneNumbers.Test
                 Assert.Equal("+1 650 253 0000", formattedNumber.ToString());
                 phoneUtil.Format(USNumber, PhoneNumberFormat.RFC3966, formattedNumber);
                 Assert.Equal("tel:+1-650-253-0000", formattedNumber.ToString());
+                phoneUtil.Format(USNumber, PhoneNumberFormat.NATIONAL, formattedNumber);
+                Assert.Equal("650 253 0000", formattedNumber.ToString());
             }
             finally
             {
