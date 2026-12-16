@@ -36,6 +36,7 @@
         public const string PL = "PL";
         public const string RE = "RE";
         public const string RU = "RU";
+        public const string SB = "SB";
         public const string SE = "SE";
         public const string SG = "SG";
         public const string US = "US";
