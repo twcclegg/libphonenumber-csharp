@@ -1111,6 +1111,20 @@ namespace PhoneNumbers.Test
                 // Java's StringBuilder.append(int) does not depend on the default locale.
                 TestFormatE164NumberWithInvalidCountryCode(-1, "+-1123");
                 TestFormatE164NumberWithInvalidCountryCode(int.MinValue, "+-2147483648123");
+
+                // An unparseable number keeps its raw input, prefixed with the country calling code
+                // for E164 when that code came from the default country.
+                var rawInputOnly = new PhoneNumber.Builder().SetCountryCode(-1).SetNationalNumber(0)
+                    .SetRawInput("1234")
+                    .SetCountryCodeSource(PhoneNumber.Types.CountryCodeSource.FROM_DEFAULT_COUNTRY)
+                    .Build();
+                Assert.Equal("+-11234", phoneUtil.Format(rawInputOnly, PhoneNumberFormat.E164));
+
+                var formattedNumber = new StringBuilder();
+                phoneUtil.Format(USNumber, PhoneNumberFormat.INTERNATIONAL, formattedNumber);
+                Assert.Equal("+1 650 253 0000", formattedNumber.ToString());
+                phoneUtil.Format(USNumber, PhoneNumberFormat.RFC3966, formattedNumber);
+                Assert.Equal("tel:+1-650-253-0000", formattedNumber.ToString());
             }
             finally
             {
