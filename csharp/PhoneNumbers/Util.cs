@@ -17,7 +17,9 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Runtime.CompilerServices;
+using System.Text;
 
 [assembly: InternalsVisibleTo("PhoneNumbers.Test")]
 [assembly: InternalsVisibleTo("PhoneNumbers.MetadataBuilder")]
@@ -43,5 +45,19 @@ namespace PhoneNumbers
         {
             return fn();
         }
+    }
+
+    internal static class StringBuilderExtensions
+    {
+        // StringBuilder.Append(int) formats with the current culture, so a negative value picks up
+        // that culture's minus sign: U+061C U+002D under ar-SA, U+2212 under sv-SE. Java's
+        // StringBuilder.append(int) is locale-independent, and the country calling code of a
+        // number that was never validated can be negative.
+        internal static StringBuilder AppendInvariant(this StringBuilder builder, int value)
+#if !NETSTANDARD2_0
+            => builder.Append(CultureInfo.InvariantCulture, $"{value}");
+#else
+            => builder.Append(value.ToString(CultureInfo.InvariantCulture));
+#endif
     }
 }
