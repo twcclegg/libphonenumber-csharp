@@ -55,6 +55,21 @@ public class MainLayoutTests : BunitContext
         Assert.Equal(true, saved.Arguments.Single());
     }
 
+    // Blazor renders a bool attribute as present-and-empty or absent, which is not a valid
+    // aria-expanded value: a screen reader announced neither "collapsed" nor "expanded".
+    [Fact]
+    public void menu_button_announces_whether_the_navigation_is_expanded()
+    {
+        var cut = Render<MainLayout>();
+        var menu = () => cut.Find("button[aria-label='Open navigation']");
+
+        Assert.Equal("false", menu().GetAttribute("aria-expanded"));
+
+        menu().Click();
+
+        Assert.Equal("true", menu().GetAttribute("aria-expanded"));
+    }
+
     [Fact]
     public void collapsed_sidebar_still_names_every_link()
     {
