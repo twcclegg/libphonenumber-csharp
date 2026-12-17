@@ -1,18 +1,12 @@
 name: build_and_run_demo_tests
 
+# Runs on every pull request; the `changes` job decides whether the demo is affected. The path
+# filter lives in a job rather than in `on.pull_request.paths` so both demo jobs can be required
+# checks: a workflow skipped by `paths` never reports and leaves an unrelated PR waiting forever,
+# while a job skipped by `if:` reports "Skipped", which satisfies a required check.
 on:
   pull_request:
     branches: [ "main" ]
-    paths:
-      - 'csharp/PhoneNumbers.Demo/**'
-      - 'csharp/PhoneNumbers.Demo.Tests/**'
-      - 'csharp/PhoneNumbers/**'
-      - 'csharp/PhoneNumbers.Extensions/**'
-      # Shared build settings and package versions apply to the demo projects too.
-      - 'csharp/Directory.Build.props'
-      - 'csharp/Directory.Packages.props'
-      - 'resources/**'
-      - '.github/workflows/build_and_run_demo_tests.yml'
   workflow_dispatch:
 
 concurrency:
@@ -23,7 +17,42 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    outputs:
+      demo: ${{ steps.filter.outputs.demo }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The merge base with the target branch is needed to list the PR's own changes.
+          fetch-depth: 0
+          filter: blob:none
+      - name: Does this change affect the demo?
+        id: filter
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          # A manual run always tests.
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            echo "demo=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Keep in step with the push paths in deploy-demo.yml. Shared build settings and package
+          # versions apply to the demo projects too.
+          demo_paths='^(csharp/PhoneNumbers(\.Demo|\.Demo\.Tests|\.Demo\.E2E|\.Extensions)?/|csharp/Directory\.(Build|Packages)\.props$|resources/|\.github/workflows/build_and_run_demo_tests\.yml$)'
+          if git diff --name-only "origin/${BASE_REF}...HEAD" | grep -qE "$demo_paths"; then
+            echo "demo=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "demo=false" >> "$GITHUB_OUTPUT"
+          fi
+
   build_and_run_demo_tests:
+    needs: changes
+    if: needs.changes.outputs.demo == 'true'
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 20
     steps:
@@ -43,3 +72,43 @@ jobs:
       - name: Test demo project
         run: dotnet test PhoneNumbers.Demo.Tests/PhoneNumbers.Demo.Tests.csproj --no-build --verbosity normal
         working-directory: ./csharp
+
+  # Browser tests against the published, trimmed WebAssembly build, served the way GitHub Pages
+  # serves it. See csharp/PhoneNumbers.Demo.E2E/AGENTS.md. The timeout doubles as the suite's
+  # runtime budget.
+  demo_e2e:
+    needs: changes
+    if: needs.changes.outputs.demo == 'true'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup .NET
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v5
+        with:
+          dotnet-version: 10.x
+      # The same publish deploy-demo.yml runs, so a trimming or publish failure fails the PR rather
+      # than the deploy (TreatWarningsAsErrors also covers the trimmer's warnings).
+      - name: Publish the demo
+        run: dotnet publish PhoneNumbers.Demo/PhoneNumbers.Demo.csproj -c Release -o "$RUNNER_TEMP/site" -p:PathBase=/libphonenumber-csharp/
+        working-directory: ./csharp
+      - name: Build E2E tests
+        run: dotnet build PhoneNumbers.Demo.E2E/PhoneNumbers.Demo.E2E.csproj -c Release
+        working-directory: ./csharp
+      - name: Install Chromium
+        run: pwsh PhoneNumbers.Demo.E2E/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
+        working-directory: ./csharp
+      - name: Run E2E tests
+        run: dotnet test PhoneNumbers.Demo.E2E/PhoneNumbers.Demo.E2E.csproj -c Release --no-build --verbosity normal
+        working-directory: ./csharp
+        env:
+          DEMO_SITE_DIR: ${{ runner.temp }}/site
+      - name: Upload Playwright traces
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: demo-e2e-traces
+          path: artifacts/demo-e2e/traces/
+          retention-days: 7
