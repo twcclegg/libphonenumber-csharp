@@ -144,14 +144,17 @@ namespace PhoneNumbers
         ];
 
         /* Phone number pattern allowing optional punctuation. */
+        // The leading "([lead][punctuation]{0,4}){0,2}" must stay backtrackable, as in Java: punctuation
+        // includes the opening brackets, so the first iteration can swallow the bracket the second one
+        // needs (e.g. "+   (  44) ..."). It is bounded to two short iterations, so this costs little.
 #if NET7_0_OR_GREATER
-        [GeneratedRegex("(?>([" + PhoneNumberUtil.PLUS_CHARS + openingParens + "](?>[" + PhoneNumberUtil.VALID_PUNCTUATION + "]{0,4})){0,2})" +
+        [GeneratedRegex("([" + PhoneNumberUtil.PLUS_CHARS + openingParens + "][" + PhoneNumberUtil.VALID_PUNCTUATION + "]{0,4}){0,2}" +
             "(?>\\d{1,20})([" + PhoneNumberUtil.VALID_PUNCTUATION + "]{0,4}(?>\\d{1,20})){0,20}" +
             "(" + PhoneNumberUtil.ExtnPatternsForMatching + ")?", InternalRegexOptions.Default | RegexOptions.IgnoreCase | RegexOptions.ExplicitCapture)]
         private static partial Regex Pattern();
 #else
         private static Regex Pattern() => _pattern;
-        private static readonly Regex _pattern = new("(?>([" + PhoneNumberUtil.PLUS_CHARS + openingParens + "](?>[" + PhoneNumberUtil.VALID_PUNCTUATION + "]{0,4})){0,2})" +
+        private static readonly Regex _pattern = new("([" + PhoneNumberUtil.PLUS_CHARS + openingParens + "][" + PhoneNumberUtil.VALID_PUNCTUATION + "]{0,4}){0,2}" +
             "(?>\\d{1,20})([" + PhoneNumberUtil.VALID_PUNCTUATION + "]{0,4}(?>\\d{1,20})){0,20}" +
             "(" + PhoneNumberUtil.ExtnPatternsForMatching + ")?", InternalRegexOptions.Default | RegexOptions.IgnoreCase | RegexOptions.ExplicitCapture);
 #endif
