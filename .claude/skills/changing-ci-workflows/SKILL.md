@@ -75,9 +75,18 @@ Actions has no YAML anchors. If you add a directory that should trigger CI, upda
 
 - `run_performance_tests.yml` — duplicated across its `pull_request` and `push` triggers.
 - `build_and_run_demo_tests.yml` and `deploy-demo.yml` — both include the library, Extensions,
-  `resources/**` and both `Directory.*.props`.
+  `resources/**`, both `Directory.*.props` and `assets/brand/**` (the demo ships those SVGs as its
+  favicon and logos). Only `deploy-demo.yml` lists `docs/**` and `docfx/**`, which feed the docs
+  site alone. The demo tests' list is a regex in the `changes` job, not in
+  `on.pull_request.paths`.
 
 A new source directory that nothing lists is a directory CI silently ignores.
+
+**A job that may be a required check filters in a job, not in `on:`.** A workflow skipped by
+`on.pull_request.paths` never reports, so a required check from it leaves every unrelated PR
+waiting forever. `build_and_run_demo_tests.yml` shows the pattern: a `changes` job runs `git diff
+--name-only` against the merge base and outputs a flag, and each real job has `needs: changes` and
+an `if:` on that flag. A job skipped by `if:` reports "Skipped", which satisfies a required check.
 
 ## Before you push
 

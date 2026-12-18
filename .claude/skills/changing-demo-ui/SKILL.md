@@ -15,6 +15,7 @@ Demo change:
 - [ ] 1. Make the change (Razor + CSS rules below)
 - [ ] 2. Add or update a bUnit test in PhoneNumbers.Demo.Tests (Pages/, Layout/ or Components/)
 - [ ] 3. dotnet test csharp/PhoneNumbers.Demo.Tests — confirm a non-zero test count
+         (and csharp/PhoneNumbers.Demo.E2E for anything in index.html, deployment or styling)
 - [ ] 4. Run the "demo" preview and verify visually, at desktop and mobile width
 - [ ] 5. Accessibility pass (contrast, keyboard, labels, reduced motion)
 ```
@@ -83,6 +84,13 @@ own suite, the demo tests only that it *uses* the library and displays the resul
 A test is worth adding when it covers a branch, interaction or regression not already covered;
 name a regression test after the symptom.
 
+**bUnit or E2E?** Default to bUnit. A Playwright test in `csharp/PhoneNumbers.Demo.E2E/` is only
+for a failure bUnit cannot see: the trimmed WebAssembly build, the deployment wiring (base href,
+`404.html`, fingerprinted assets), the `window.phoneDemo` JavaScript in `index.html`, real focus,
+clipboard, storage across a reload or viewport, and the axe audit. That suite has a budget (about
+15 test methods); its `AGENTS.md` has the rules. A change to `index.html`'s script or to anything
+deployment-related needs an E2E test, not a bUnit one.
+
 **Keep it deterministic.** Anything timed runs on the injected `TimeProvider`, as the copy-button
 confirmation does (`Task.Delay(ConfirmationTime, Time)` in `Home.razor` and `MainLayout.razor`). A
 test advances its `FakeTimeProvider` instead of waiting. Wait for
@@ -134,8 +142,10 @@ if a library change trips it, that is a library bug (see `changing-public-api`),
 - Keyboard: everything focusable and operable with Enter/Space, focus always visible (no
   `outline: none` without a replacement), touch targets ≥ 44×44px.
 - Non-essential animation inside `@media (prefers-reduced-motion: no-preference)`.
-- Run an axe or Lighthouse audit before calling a UI change done; check that dynamic results are
-  announced.
+- Run the axe audit before calling a UI change done: `dotnet test csharp/PhoneNumbers.Demo.E2E
+  --filter FullyQualifiedName~AccessibilityTests` audits every page in both themes with results on
+  screen, and CI runs it on every demo PR. A new page or result panel joins its case list. Check
+  by hand that dynamic results are announced; axe can't.
 
 ## Don'ts
 
