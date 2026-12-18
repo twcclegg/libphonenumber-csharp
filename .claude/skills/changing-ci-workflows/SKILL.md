@@ -75,8 +75,10 @@ Actions has no YAML anchors. If you add a directory that should trigger CI, upda
 
 - `run_performance_tests.yml` — duplicated across its `pull_request` and `push` triggers.
 - `build_and_run_demo_tests.yml` and `deploy-demo.yml` — both include the library, Extensions,
-  `resources/**` and both `Directory.*.props`. The demo tests' list is a regex in the `changes`
-  job, not in `on.pull_request.paths`.
+  `resources/**`, both `Directory.*.props` and `assets/brand/**` (the demo ships those SVGs as its
+  favicon and logos). Only `deploy-demo.yml` lists `docs/**` and `docfx/**`, which feed the docs
+  site alone. The demo tests' list is a regex in the `changes` job, not in
+  `on.pull_request.paths`.
 
 A new source directory that nothing lists is a directory CI silently ignores.
 

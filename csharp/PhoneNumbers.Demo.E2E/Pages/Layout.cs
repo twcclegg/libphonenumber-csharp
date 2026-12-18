@@ -13,6 +13,9 @@ public sealed partial class Layout(IPage page)
 
     public ILocator Main => page.GetByRole(AriaRole.Main);
 
+    /// <summary>The tab icon, which index.html's script swaps with the theme.</summary>
+    public ILocator Favicon => page.Locator("link[rel='icon']");
+
     public ILocator Heading => page.GetByRole(AriaRole.Heading, new PageGetByRoleOptions { Level = 1 });
 
     /// <summary>Blazor's own "An unhandled error has occurred" banner (index.html).</summary>

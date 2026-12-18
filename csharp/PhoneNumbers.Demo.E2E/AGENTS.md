@@ -50,7 +50,7 @@ hard stop. Adding past the budget needs a reason in the PR description.
 
 ```bash
 pwsh csharp/PhoneNumbers.Demo.E2E/bin/Debug/net10.0/playwright.ps1 install chromium   # once, after a build
-dotnet test csharp/PhoneNumbers.Demo.E2E                                               # must report ~28 tests, never 0
+dotnet test csharp/PhoneNumbers.Demo.E2E                                               # must report ~30 tests, never 0
 ```
 
 Locally the fixture publishes the demo itself (Release, `PathBase=/libphonenumber-csharp/`) into

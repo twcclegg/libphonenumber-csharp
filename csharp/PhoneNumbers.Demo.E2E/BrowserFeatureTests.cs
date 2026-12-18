@@ -34,6 +34,28 @@ public sealed class BrowserFeatureTests(SiteFixture site)
         session.AssertNoProblems();
     }
 
+    // The icons come from assets/brand/, linked into wwwroot by the demo's csproj. Headless Chromium
+    // never fetches a favicon by itself, so nothing else here would notice one missing.
+    [Fact]
+    public async Task favicon_follows_the_theme_and_every_icon_is_served()
+    {
+        await using var session = await site.OpenAsync(new SessionOptions { ColorScheme = ColorScheme.Light });
+        var layout = await session.GoToAsync(HomePage.Route);
+        await Expect(layout.Favicon).ToHaveAttributeAsync("href", "logo.svg");
+
+        await layout.ThemeToggle.ClickAsync();
+
+        await Expect(layout.Favicon).ToHaveAttributeAsync("href", "logo-dark.svg");
+        foreach (var icon in new[] { "favicon.svg", "logo.svg", "logo-dark.svg" })
+        {
+            var response = await session.Page.APIRequest.GetAsync(icon);
+            Assert.True(response.Ok, $"{icon}: HTTP {response.Status}");
+            Assert.Contains("svg", response.Headers["content-type"], StringComparison.Ordinal);
+        }
+
+        session.AssertNoProblems();
+    }
+
     [Fact]
     public async Task collapsed_sidebar_stays_collapsed_after_a_reload()
     {

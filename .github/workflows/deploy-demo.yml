@@ -3,7 +3,9 @@ name: Deploy Demo & Docs to GitHub Pages
 on:
   push:
     branches: [main]
-    # Keep in step with the `changes` job in build_and_run_demo_tests.yml.
+    # Keep in step with the `changes` job in build_and_run_demo_tests.yml: every path that goes
+    # into the published demo belongs in both lists. docs/ and docfx/ feed only the docs site and
+    # are listed here alone.
     paths:
       - 'csharp/PhoneNumbers.Demo/**'
       - 'csharp/PhoneNumbers/**'
