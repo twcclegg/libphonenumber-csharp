@@ -111,6 +111,34 @@ namespace PhoneNumbers.Test
         }
 
         [Theory]
+        [InlineData("\uFF16/\uFF15/\uFF10\uFF12\uFF15\uFF13\uFF10\uFF10\uFF10\uFF10")]
+        [InlineData("\u0666/\u0665/\u0660\u0662\u0665\u0663\u0660\u0660\u0660\u0660")]
+        [InlineData("6/5/\u0660\u0662\u0665\u0663\u0660\u0660\u0660\u0660")]
+        [InlineData("6/5/\uFF10\uFF12\uFF15\uFF13\uFF10\uFF10\uFF10\uFF10")]
+        public void SlashSeparatedDateFilterUsesJavaAsciiDigits(string raw)
+        {
+            // Java's slash-separated date pattern uses ASCII \d, so these are not dates there even
+            // though phone-number parsing accepts the digits. The ASCII form is still a date.
+            Assert.Empty(phoneUtil.FindNumbers("Call 6/5/02530000", RegionCode.US,
+                PhoneNumberUtil.Leniency.POSSIBLE, long.MaxValue));
+            foreach (var leniency in Enum.GetValues<PhoneNumberUtil.Leniency>())
+            {
+                var matches = phoneUtil.FindNumbers("Call " + raw, RegionCode.US, leniency, long.MaxValue).ToArray();
+                if (leniency >= PhoneNumberUtil.Leniency.STRICT_GROUPING)
+                {
+                    // More than one slash in the national number fails grouping validation.
+                    Assert.Empty(matches);
+                    continue;
+                }
+
+                var match = Assert.Single(matches);
+                Assert.Equal(raw, match.RawString);
+                Assert.Equal(5, match.Start);
+                Assert.Equal(phoneUtil.Parse("6502530000", RegionCode.US), match.Number);
+            }
+        }
+
+        [Theory]
         [InlineData("Call 650-253(45) 61", null)]
         [InlineData("Call 650-253 (45) 61", null)]
         [InlineData("Call 650-253    (45) 61", null)]

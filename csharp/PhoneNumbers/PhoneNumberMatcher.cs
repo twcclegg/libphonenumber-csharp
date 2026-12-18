@@ -67,7 +67,8 @@ namespace PhoneNumbers
         private static partial Regex SlashSeparatedDates();
 #else
         private static Regex SlashSeparatedDates() => _slashSeparatedDates;
-        private static readonly Regex _slashSeparatedDates = new(@"(?:(?:[0-3]?\d/[01]?\d)|(?:[01]?\d/[0-3]?\d))/(?:[12]\d)?\d{2}", InternalRegexOptions.Default);
+        // [0-9], not \d: Java's \d is ASCII-only, while .NET's also matches other scripts' digits.
+        private static readonly Regex _slashSeparatedDates = new(@"(?:(?:[0-3]?[0-9]/[01]?[0-9])|(?:[01]?[0-9]/[0-3]?[0-9]))/(?:[12][0-9])?[0-9]{2}", InternalRegexOptions.Default);
 #endif
 
         /// <summary>
