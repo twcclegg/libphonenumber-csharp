@@ -374,6 +374,21 @@ namespace PhoneNumbers.Test
         }
 
         [Fact]
+        public void GetLengthOfNationalDestinationCodeIgnoresTrailingNonDigits()
+        {
+            // A zero national number with raw input formats as that raw input. Java splits it with
+            // Pattern.split(), which drops the empty group after a trailing non-digit, so these give 0.
+            var endsInPunctuation = new PhoneNumber.Builder().SetCountryCode(64).SetNationalNumber(0L)
+                .SetRawInput("(0)00;").Build();
+            Assert.Equal("(0)00;", phoneUtil.Format(endsInPunctuation, PhoneNumberFormat.INTERNATIONAL));
+            Assert.Equal(0, phoneUtil.GetLengthOfNationalDestinationCode(endsInPunctuation));
+
+            var endsInBracket = new PhoneNumber.Builder().SetCountryCode(64).SetNationalNumber(0L)
+                .SetRawInput("0(0)(0)").Build();
+            Assert.Equal(0, phoneUtil.GetLengthOfNationalDestinationCode(endsInBracket));
+        }
+
+        [Fact]
         public void TestGetCountryMobileToken()
         {
             Assert.Equal("9", PhoneNumberUtil.GetCountryMobileToken(phoneUtil.GetCountryCodeForRegion(

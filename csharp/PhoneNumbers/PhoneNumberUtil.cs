@@ -887,10 +887,15 @@ namespace PhoneNumbers
             }
             var nationalSignificantNumber = Format(copiedProto, PhoneNumberFormat.INTERNATIONAL);
             var numberGroups = NonDigitsPattern().Split(nationalSignificantNumber, 5);
+            // Java's Pattern.split() drops a trailing empty group, but Regex.Split() keeps it. Formatting
+            // returns the raw input for a zero national number, and that may end in a non-digit.
+            var numberGroupCount = numberGroups.Length;
+            if (numberGroupCount > 0 && numberGroups[numberGroupCount - 1].Length == 0)
+                numberGroupCount--;
             // The pattern will start with "+COUNTRY_CODE " so the first group will always be the empty
             // string (before the + symbol) and the second group will be the country calling code. The third
             // group will be area code if it is not the last group.
-            if (numberGroups.Length <= 3)
+            if (numberGroupCount <= 3)
                 return 0;
 
             if (GetNumberType(number) == PhoneNumberType.MOBILE)
