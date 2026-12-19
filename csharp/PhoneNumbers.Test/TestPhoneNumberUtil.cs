@@ -1228,6 +1228,33 @@ namespace PhoneNumbers.Test
         }
 
         [Fact]
+        public void TestFormatInOriginalFormatWithoutRawInput()
+        {
+            // A number that has a country code source but no raw input (for example one built by hand, or
+            // stored without its raw input) is formatted from the source alone, as in Java: with no raw
+            // input there is nothing to compare the formatted digits against.
+            var plusSign = new PhoneNumber.Builder().SetCountryCode(44).SetNationalNumber(2087654321L)
+                .SetCountryCodeSource(PhoneNumber.Types.CountryCodeSource.FROM_NUMBER_WITH_PLUS_SIGN).Build();
+            Assert.Equal("+44 20 8765 4321", phoneUtil.FormatInOriginalFormat(plusSign, RegionCode.US));
+
+            var idd = new PhoneNumber.Builder().SetCountryCode(44).SetNationalNumber(2087654321L)
+                .SetCountryCodeSource(PhoneNumber.Types.CountryCodeSource.FROM_NUMBER_WITH_IDD).Build();
+            Assert.Equal("011 44 20 8765 4321", phoneUtil.FormatInOriginalFormat(idd, RegionCode.US));
+
+            var withoutPlusSign = new PhoneNumber.Builder().SetCountryCode(44).SetNationalNumber(2087654321L)
+                .SetCountryCodeSource(PhoneNumber.Types.CountryCodeSource.FROM_NUMBER_WITHOUT_PLUS_SIGN).Build();
+            Assert.Equal("44 20 8765 4321", phoneUtil.FormatInOriginalFormat(withoutPlusSign, RegionCode.US));
+
+            var defaultCountryGB = new PhoneNumber.Builder().SetCountryCode(44).SetNationalNumber(2087654321L)
+                .SetCountryCodeSource(PhoneNumber.Types.CountryCodeSource.FROM_DEFAULT_COUNTRY).Build();
+            Assert.Equal("20 8765 4321", phoneUtil.FormatInOriginalFormat(defaultCountryGB, RegionCode.US));
+
+            var defaultCountryUS = new PhoneNumber.Builder().SetCountryCode(1).SetNationalNumber(6502530000L)
+                .SetCountryCodeSource(PhoneNumber.Types.CountryCodeSource.FROM_DEFAULT_COUNTRY).Build();
+            Assert.Equal("650 253 0000", phoneUtil.FormatInOriginalFormat(defaultCountryUS, RegionCode.US));
+        }
+
+        [Fact]
         public void TestIsPremiumRate()
         {
             Assert.Equal(PhoneNumberType.PREMIUM_RATE, phoneUtil.GetNumberType(USPremium));
