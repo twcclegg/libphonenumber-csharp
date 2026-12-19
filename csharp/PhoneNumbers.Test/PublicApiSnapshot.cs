@@ -93,7 +93,11 @@ namespace PhoneNumbers.Test
             return string.Join("\n", lines).TrimEnd('\n') + "\n";
         }
 
-        private static string DescribeMismatch(
+        /// <summary>
+        /// The failure message. Internal so <c>TestPublicApiSnapshot</c> can check what it shows for
+        /// changes that are easy to miss, such as indentation or line order.
+        /// </summary>
+        internal static string DescribeMismatch(
             string name, string approvedPath, string receivedPath, string? approved, string received)
         {
             var message = new StringBuilder();
@@ -105,7 +109,7 @@ namespace PhoneNumbers.Test
             {
                 message.AppendLine("The public API of " + name + " no longer matches " + approvedPath + ".");
                 message.AppendLine();
-                AppendDiff(message, Lines(approved), Lines(received));
+                AppendDiff(message, approvedPath, receivedPath, Lines(approved), Lines(received));
             }
 
             message.AppendLine();
@@ -117,17 +121,28 @@ namespace PhoneNumbers.Test
         }
 
         /// <summary>
-        /// The lines only one side has, in order. Not a real diff - a brace that moved does not show -
-        /// but it names the members that changed, which is what someone reading a test failure needs;
-        /// <c>git diff --no-index</c> on the two files gives the full picture.
+        /// The lines only one side has, in order, indentation included. Not a real diff - a line that
+        /// only moved, or a repeated line added or removed, is on both sides - but it names the members
+        /// that changed, which is what someone reading a test failure needs. When no line is on one
+        /// side only, it says so and points at <c>git diff --no-index</c> instead of listing nothing.
         /// </summary>
-        private static void AppendDiff(StringBuilder message, IReadOnlyList<string> approved, IReadOnlyList<string> received)
+        private static void AppendDiff(
+            StringBuilder message, string approvedPath, string receivedPath,
+            IReadOnlyList<string> approved, IReadOnlyList<string> received)
         {
             var approvedSet = new HashSet<string>(approved, StringComparer.Ordinal);
             var receivedSet = new HashSet<string>(received, StringComparer.Ordinal);
             var changes = approved.Where(line => !receivedSet.Contains(line)).Select(line => "- " + line)
                 .Concat(received.Where(line => !approvedSet.Contains(line)).Select(line => "+ " + line))
                 .ToList();
+
+            if (changes.Count == 0)
+            {
+                message.AppendLine("No line was added or removed: the snapshots differ only in line order, blank lines");
+                message.AppendLine("or how often a line repeats. Compare the two files to see where:");
+                message.AppendLine("  git diff --no-index \"" + approvedPath + "\" \"" + receivedPath + "\"");
+                return;
+            }
 
             foreach (var change in changes.Take(MaxDiffLines))
             {
@@ -140,7 +155,11 @@ namespace PhoneNumbers.Test
             }
         }
 
+        /// <summary>
+        /// The non-blank lines of a normalized snapshot. Leading whitespace is kept: the comparison
+        /// counts it, so the diff has to show it, or an indentation-only change fails with nothing listed.
+        /// </summary>
         private static List<string> Lines(string text) =>
-            text.Split('\n').Select(line => line.Trim()).Where(line => line.Length > 0).ToList();
+            text.Split('\n').Where(line => line.Length > 0).ToList();
     }
 }
