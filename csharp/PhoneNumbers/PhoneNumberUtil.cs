@@ -1832,7 +1832,10 @@ namespace PhoneNumbers
 
         public PhoneMetadata GetMetadataForRegion(string regionCode)
         {
-            if (regionCode is null) return null;
+            // As in Java, only a supported region reaches the metadata source. Anything else, such as
+            // a calling code like "800" that would otherwise load that entity's metadata, or an
+            // arbitrary string that would be cached as a miss for good, returns null.
+            if (!IsValidRegionCode(regionCode)) return null;
             return phoneMetadataSource.GetMetadataForRegion(regionCode);
         }
 

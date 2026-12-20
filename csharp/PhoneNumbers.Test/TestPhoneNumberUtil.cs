@@ -160,6 +160,9 @@ namespace PhoneNumbers.Test
         {
             Assert.Null(phoneUtil.GetMetadataForRegion("No Such Region"));
             Assert.Null(phoneUtil.GetMetadataForNonGeographicalRegion(-1));
+            // A calling code is not a region code, even for a non-geographical entity with metadata.
+            Assert.Null(phoneUtil.GetMetadataForRegion("800"));
+            Assert.NotNull(phoneUtil.GetMetadataForNonGeographicalRegion(800));
         }
 
         [Fact]
@@ -1393,6 +1396,8 @@ namespace PhoneNumbers.Test
             Assert.False(phoneUtil.IsValidNumberForRegion(InternationalTollFree, RegionCode.US));
 
             Assert.False(phoneUtil.IsValidNumberForRegion(InternationalTollFree, RegionCode.ZZ));
+            // Not a region code: Java's isValidNumberForRegion returns false here too.
+            Assert.False(phoneUtil.IsValidNumberForRegion(InternationalTollFree, "800"));
 
             // Invalid country calling codes.
             var invalidNumber = new PhoneNumber.Builder().SetCountryCode(3923).SetNationalNumber(2366L).Build();
