@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 
 namespace PhoneNumbers
 {
@@ -47,12 +48,10 @@ namespace PhoneNumbers
             // keeps every region's metadata, only to read the calling code this map already has.
             foreach (var callingCode in Util.GetSupportedCallingCodes())
             {
-                foreach (var regionCode in Util.GetRegionCodesForCountryCode(callingCode))
+                foreach (var regionCode in Util.GetRegionCodesForCountryCode(callingCode)
+                    .Where(code => code != PhoneNumberUtil.REGION_CODE_FOR_NON_GEO_ENTITY))
                 {
-                    if (regionCode != PhoneNumberUtil.REGION_CODE_FOR_NON_GEO_ENTITY)
-                    {
-                        regions.Add(new PhoneNumberRegion(regionCode, callingCode, GetDisplayName(regionCode, language)));
-                    }
+                    regions.Add(new PhoneNumberRegion(regionCode, callingCode, GetDisplayName(regionCode, language)));
                 }
             }
 
