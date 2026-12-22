@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
+using System.Text;
 using Xunit;
 
 namespace PhoneNumbers.Extensions.Test
@@ -252,13 +252,14 @@ namespace PhoneNumbers.Extensions.Test
             {
                 for (var n = 0; n < 40; n++)
                 {
-                    var text = n % 2 == 0 ? "+" : "";
+                    var builder = new StringBuilder(n % 2 == 0 ? "+" : "");
                     for (var length = random.Next(1, 25); length > 0; length--)
                     {
                         if (random.Next(4) == 0)
-                            text += separators[random.Next(separators.Length)];
-                        text += (char)('0' + random.Next(10));
+                            builder.Append(separators[random.Next(separators.Length)]);
+                        builder.Append((char)('0' + random.Next(10)));
                     }
+                    var text = builder.ToString();
                     var cursor = random.Next(text.Length + 1);
 
                     var (formatted, newCursor) = PhoneNumberInputFormatter.Format(text, cursor, region);
