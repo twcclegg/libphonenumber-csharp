@@ -1,5 +1,6 @@
 # Country names by language, generated from java.util.Locale by lib/DumpLocale.java.
 # Format: <region code>|<ISO 639-1 language>|<name>
+# A language may carry a region (zh_TW); listed only where its name differs from the bare language's.
 # Region codes are the ISO 3166-1 codes from Locale.getISOCountries(), plus AC, TA and XK.
 # A name of *xx means 'the name for language xx in this country', stored once.
 #
@@ -194,6 +195,34 @@ AC|yo|Erékùsù Ascension
 AC|za|*aa
 AC|zh|阿森松岛
 AC|zu|i-Ascension Island
+AC|ar_SA|جزيرة أسينشين
+AC|es_AR|Isla Ascensión
+AC|es_BO|*es_AR
+AC|es_BR|*es_AR
+AC|es_BZ|*es_AR
+AC|es_CL|*es_AR
+AC|es_CO|*es_AR
+AC|es_CR|*es_AR
+AC|es_CU|*es_AR
+AC|es_DO|*es_AR
+AC|es_EC|*es_AR
+AC|es_GT|*es_AR
+AC|es_HN|*es_AR
+AC|es_MX|*es_AR
+AC|es_NI|*es_AR
+AC|es_PA|*es_AR
+AC|es_PE|*es_AR
+AC|es_PR|*es_AR
+AC|es_PY|*es_AR
+AC|es_SV|*es_AR
+AC|es_UY|*es_AR
+AC|es_VE|*es_AR
+AC|fr_CA|île de l’Ascension
+AC|ru_UA|О-в Вознесения
+AC|ur_IN|جزیرہ اسینشن
+AC|zh_HK|阿森松島
+AC|zh_MO|*zh_HK
+AC|zh_TW|*zh_HK
 AD|aa|Andorra
 AD|ab|*aa
 AD|ae|*aa
@@ -382,6 +411,10 @@ AD|yo|Ààndórà
 AD|za|*aa
 AD|zh|安道尔
 AD|zu|i-Andorra
+AD|fa_AF|*ps
+AD|zh_HK|安道爾
+AD|zh_MO|*zh_HK
+AD|zh_TW|*zh_HK
 AE|aa|United Arab Emirates
 AE|ab|*aa
 AE|ae|*aa
@@ -570,6 +603,11 @@ AE|yo|Ẹmirate ti Awọn Arabu
 AE|za|*aa
 AE|zh|阿拉伯联合酋长国
 AE|zu|i-United Arab Emirates
+AE|ru_UA|Объединенные Арабские Эмираты
+AE|yo_BJ|Ɛmirate ti Awɔn Arabu
+AE|zh_HK|阿拉伯聯合酋長國
+AE|zh_MO|*zh_HK
+AE|zh_TW|阿拉伯聯合大公國
 AF|aa|Afghanistan
 AF|ab|*aa
 AF|ae|*aa
@@ -758,6 +796,8 @@ AF|yo|Àfùgànístánì
 AF|za|*aa
 AF|zh|阿富汗
 AF|zu|i-Afghanistan
+AF|sw_CD|*ki
+AF|sw_KE|Afghanistani
 AG|aa|Antigua & Barbuda
 AG|ab|*aa
 AG|ae|*aa
@@ -946,6 +986,12 @@ AG|yo|Ààntígúà àti Báríbúdà
 AG|za|*aa
 AG|zh|安提瓜和巴布达
 AG|zu|i-Antigua ne-Barbuda
+AG|en_CA|Antigua and Barbuda
+AG|fa_AF|انتیگوا و باربودا
+AG|sw_KE|Antigua na Babuda
+AG|zh_HK|安提瓜和巴布達
+AG|zh_MO|*zh_HK
+AG|zh_TW|安地卡及巴布達
 AI|aa|Anguilla
 AI|ab|*aa
 AI|ae|*aa
@@ -1134,6 +1180,10 @@ AI|yo|Ààngúlílà
 AI|za|*aa
 AI|zh|安圭拉
 AI|zu|i-Anguilla
+AI|sw_KE|*ak
+AI|zh_HK|安奎拉
+AI|zh_MO|*zh_HK
+AI|zh_TW|*zh_HK
 AL|aa|Albania
 AL|ab|*aa
 AL|ae|*aa
@@ -1322,6 +1372,10 @@ AL|yo|Àlùbàníánì
 AL|za|*aa
 AL|zh|阿尔巴尼亚
 AL|zu|i-Albania
+AL|fa_AF|*ks
+AL|zh_HK|阿爾巴尼亞
+AL|zh_MO|*zh_HK
+AL|zh_TW|*zh_HK
 AM|aa|Armenia
 AM|ab|*aa
 AM|ae|*aa
@@ -1510,6 +1564,20 @@ AM|yo|Améníà
 AM|za|*aa
 AM|zh|亚美尼亚
 AM|zu|i-Armenia
+AM|pt_AO|*jv
+AM|pt_CH|*jv
+AM|pt_CV|*jv
+AM|pt_GQ|*jv
+AM|pt_GW|*jv
+AM|pt_LU|*jv
+AM|pt_MO|*jv
+AM|pt_MZ|*jv
+AM|pt_PT|*jv
+AM|pt_ST|*jv
+AM|pt_TL|*jv
+AM|zh_HK|亞美尼亞
+AM|zh_MO|*zh_HK
+AM|zh_TW|*zh_HK
 AO|aa|Angola
 AO|ab|*aa
 AO|ae|*aa
@@ -1698,6 +1766,7 @@ AO|yo|Ààngólà
 AO|za|*aa
 AO|zh|安哥拉
 AO|zu|i-Angola
+AO|fa_AF|*ks
 AQ|aa|Antarctica
 AQ|ab|*aa
 AQ|ae|*aa
@@ -1886,6 +1955,11 @@ AQ|yo|Antakítíkà
 AQ|za|*aa
 AQ|zh|南极洲
 AQ|zu|i-Antarctica
+AQ|fa_AF|انترکتیکا
+AQ|sw_KE|Antaktika
+AQ|zh_HK|南極洲
+AQ|zh_MO|*zh_HK
+AQ|zh_TW|*zh_HK
 AR|aa|Argentina
 AR|ab|*aa
 AR|ae|*aa
@@ -2074,6 +2148,7 @@ AR|yo|Agentínà
 AR|za|*aa
 AR|zh|阿根廷
 AR|zu|i-Argentina
+AR|fa_AF|ارجنتاین
 AS|aa|American Samoa
 AS|ab|*aa
 AS|ae|*aa
@@ -2262,6 +2337,10 @@ AS|yo|Sámóánì ti Orílẹ́ède Àméríkà
 AS|za|*aa
 AS|zh|美属萨摩亚
 AS|zu|i-American Samoa
+AS|yo_BJ|Sámóánì ti Orílɛ́ède Àméríkà
+AS|zh_HK|美屬薩摩亞
+AS|zh_MO|*zh_HK
+AS|zh_TW|*zh_HK
 AT|aa|Austria
 AT|ab|*aa
 AT|ae|*aa
@@ -2450,6 +2529,9 @@ AT|yo|Asítíríà
 AT|za|*aa
 AT|zh|奥地利
 AT|zu|i-Austria
+AT|zh_HK|奧地利
+AT|zh_MO|*zh_HK
+AT|zh_TW|*zh_HK
 AU|aa|Australia
 AU|ab|*aa
 AU|ae|*aa
@@ -2638,6 +2720,9 @@ AU|yo|Austrálíà
 AU|za|*aa
 AU|zh|澳大利亚
 AU|zu|i-Australia
+AU|zh_HK|澳洲
+AU|zh_MO|*zh_HK
+AU|zh_TW|*zh_HK
 AW|aa|Aruba
 AW|ab|*aa
 AW|ae|*aa
@@ -2826,6 +2911,9 @@ AW|yo|Árúbà
 AW|za|*aa
 AW|zh|阿鲁巴
 AW|zu|i-Aruba
+AW|zh_HK|阿魯巴
+AW|zh_MO|*zh_HK
+AW|zh_TW|荷屬阿魯巴
 AX|aa|Åland Islands
 AX|ab|*aa
 AX|ae|*aa
@@ -3014,6 +3102,45 @@ AX|yo|Àwọn Erékùsù ti Aland
 AX|za|*aa
 AX|zh|奥兰群岛
 AX|zu|i-Åland Islands
+AX|es_AR|*qu
+AX|es_BO|*qu
+AX|es_BR|*qu
+AX|es_BZ|*qu
+AX|es_CL|*qu
+AX|es_CO|*qu
+AX|es_CR|*qu
+AX|es_CU|*qu
+AX|es_DO|*qu
+AX|es_EC|*qu
+AX|es_GT|*qu
+AX|es_HN|*qu
+AX|es_MX|*qu
+AX|es_NI|*qu
+AX|es_PA|*qu
+AX|es_PE|*qu
+AX|es_PR|*qu
+AX|es_PY|*qu
+AX|es_SV|*qu
+AX|es_US|*qu
+AX|es_UY|*qu
+AX|es_VE|*qu
+AX|fr_CA|îles d’Åland
+AX|pt_AO|Alanda
+AX|pt_CH|*pt_AO
+AX|pt_CV|*pt_AO
+AX|pt_GQ|*pt_AO
+AX|pt_GW|*pt_AO
+AX|pt_LU|*pt_AO
+AX|pt_MO|*pt_AO
+AX|pt_MZ|*pt_AO
+AX|pt_PT|*pt_AO
+AX|pt_ST|*pt_AO
+AX|pt_TL|*pt_AO
+AX|ur_IN|جزائر آلینڈ
+AX|yo_BJ|Àwɔn Erékùsù ti Aland
+AX|zh_HK|奧蘭群島
+AX|zh_MO|*zh_HK
+AX|zh_TW|*zh_HK
 AZ|aa|Azerbaijan
 AZ|ab|*aa
 AZ|ae|*aa
@@ -3202,6 +3329,12 @@ AZ|yo|Asẹ́bájánì
 AZ|za|*aa
 AZ|zh|阿塞拜疆
 AZ|zu|i-Azerbaijan
+AZ|sw_CD|*ki
+AZ|sw_KE|*ki
+AZ|yo_BJ|Asɛ́bájánì
+AZ|zh_HK|亞塞拜疆
+AZ|zh_MO|*zh_HK
+AZ|zh_TW|亞塞拜然
 BA|aa|Bosnia & Herzegovina
 BA|ab|*aa
 BA|ae|*aa
@@ -3390,6 +3523,19 @@ BA|yo|Bọ̀síníà àti Ẹtisẹgófínà
 BA|za|*aa
 BA|zh|波斯尼亚和黑塞哥维那
 BA|zu|i-Bosnia ne-Herzegovina
+BA|en_CA|*tl
+BA|es_BR|*eu
+BA|es_BZ|*eu
+BA|es_CU|*eu
+BA|es_PR|*eu
+BA|es_SV|*eu
+BA|es_UY|*eu
+BA|fa_AF|بوسنیا و هرزه‌گوینا
+BA|se_FI|Bosnia ja Hercegovina
+BA|yo_BJ|Bɔ̀síníà àti Ɛtisɛgófínà
+BA|zh_HK|波斯尼亞和黑塞哥維那
+BA|zh_MO|*zh_HK
+BA|zh_TW|波士尼亞與赫塞哥維納
 BB|aa|Barbados
 BB|ab|*aa
 BB|ae|*aa
@@ -3578,6 +3724,8 @@ BB|yo|Bábádósì
 BB|za|*aa
 BB|zh|巴巴多斯
 BB|zu|i-Barbados
+BB|sw_KE|Babados
+BB|zh_TW|巴貝多
 BD|aa|Bangladesh
 BD|ab|*aa
 BD|ae|*aa
@@ -3766,6 +3914,21 @@ BD|yo|Bángáládésì
 BD|za|*aa
 BD|zh|孟加拉国
 BD|zu|i-Bangladesh
+BD|fa_AF|بنگله‌دیش
+BD|pt_AO|Bangladeche
+BD|pt_CH|*pt_AO
+BD|pt_CV|*pt_AO
+BD|pt_GQ|*pt_AO
+BD|pt_GW|*pt_AO
+BD|pt_LU|*pt_AO
+BD|pt_MO|*pt_AO
+BD|pt_MZ|*pt_AO
+BD|pt_PT|*pt_AO
+BD|pt_ST|*pt_AO
+BD|pt_TL|*pt_AO
+BD|zh_HK|孟加拉
+BD|zh_MO|*zh_HK
+BD|zh_TW|*zh_HK
 BE|aa|Belgium
 BE|ab|*aa
 BE|ae|*aa
@@ -3954,6 +4117,11 @@ BE|yo|Bégíọ́mù
 BE|za|*aa
 BE|zh|比利时
 BE|zu|i-Belgium
+BE|fa_AF|بلجیم
+BE|yo_BJ|Bégíɔ́mù
+BE|zh_HK|比利時
+BE|zh_MO|*zh_HK
+BE|zh_TW|*zh_HK
 BF|aa|Burkina Faso
 BF|ab|*aa
 BF|ae|*aa
@@ -4142,6 +4310,9 @@ BF|yo|Bùùkíná Fasò
 BF|za|*aa
 BF|zh|布基纳法索
 BF|zu|i-Burkina Faso
+BF|zh_HK|布基納法索
+BF|zh_MO|*zh_HK
+BF|zh_TW|布吉納法索
 BG|aa|Bulgaria
 BG|ab|*aa
 BG|ae|*aa
@@ -4330,6 +4501,10 @@ BG|yo|Bùùgáríà
 BG|za|*aa
 BG|zh|保加利亚
 BG|zu|i-Bulgaria
+BG|fa_AF|بلغاریا
+BG|zh_HK|保加利亞
+BG|zh_MO|*zh_HK
+BG|zh_TW|*zh_HK
 BH|aa|Bahrain
 BH|ab|*aa
 BH|ae|*aa
@@ -4518,6 +4693,17 @@ BH|yo|Báránì
 BH|za|*aa
 BH|zh|巴林
 BH|zu|i-Bahrain
+BH|pt_AO|Barém
+BH|pt_CH|*pt_AO
+BH|pt_CV|*pt_AO
+BH|pt_GQ|*pt_AO
+BH|pt_GW|*pt_AO
+BH|pt_LU|*pt_AO
+BH|pt_MO|*pt_AO
+BH|pt_MZ|*pt_AO
+BH|pt_PT|*pt_AO
+BH|pt_ST|*pt_AO
+BH|pt_TL|*pt_AO
 BI|aa|Burundi
 BI|ab|*aa
 BI|ae|*aa
@@ -4706,6 +4892,7 @@ BI|yo|Bùùrúndì
 BI|za|*aa
 BI|zh|布隆迪
 BI|zu|i-Burundi
+BI|zh_TW|蒲隆地
 BJ|aa|Benin
 BJ|ab|*aa
 BJ|ae|*aa
@@ -4894,6 +5081,23 @@ BJ|yo|Bẹ̀nẹ̀
 BJ|za|*aa
 BJ|zh|贝宁
 BJ|zu|i-Benin
+BJ|pt_AO|Benim
+BJ|pt_CH|*pt_AO
+BJ|pt_CV|*pt_AO
+BJ|pt_GQ|*pt_AO
+BJ|pt_GW|*pt_AO
+BJ|pt_LU|*pt_AO
+BJ|pt_MO|*pt_AO
+BJ|pt_MZ|*pt_AO
+BJ|pt_PT|*pt_AO
+BJ|pt_ST|*pt_AO
+BJ|pt_TL|*pt_AO
+BJ|sw_CD|*ki
+BJ|sw_KE|*ki
+BJ|yo_BJ|Bɛ̀nɛ̀
+BJ|zh_HK|貝寧
+BJ|zh_MO|*zh_HK
+BJ|zh_TW|貝南
 BL|aa|St. Barthélemy
 BL|ab|*aa
 BL|ae|*aa
@@ -5082,6 +5286,114 @@ BL|yo|Ìlú Bátílẹ́mì
 BL|za|*aa
 BL|zh|圣巴泰勒米
 BL|zu|i-Saint Barthélemy
+BL|en_AG|St Barthélemy
+BL|en_AI|*en_AG
+BL|en_AT|*en_AG
+BL|en_BB|*en_AG
+BL|en_BE|*en_AG
+BL|en_BM|*en_AG
+BL|en_BS|*en_AG
+BL|en_BW|*en_AG
+BL|en_BZ|*en_AG
+BL|en_CA|*ca
+BL|en_CC|*en_AG
+BL|en_CH|*en_AG
+BL|en_CK|*en_AG
+BL|en_CM|*en_AG
+BL|en_CX|*en_AG
+BL|en_CY|*en_AG
+BL|en_CZ|*en_AG
+BL|en_DE|*en_AG
+BL|en_DG|*en_AG
+BL|en_DK|*en_AG
+BL|en_DM|*en_AG
+BL|en_ER|*en_AG
+BL|en_ES|*en_AG
+BL|en_FI|*en_AG
+BL|en_FJ|*en_AG
+BL|en_FK|*en_AG
+BL|en_FM|*en_AG
+BL|en_FR|*en_AG
+BL|en_GB|*en_AG
+BL|en_GD|*en_AG
+BL|en_GG|*en_AG
+BL|en_GH|*en_AG
+BL|en_GI|*en_AG
+BL|en_GM|*en_AG
+BL|en_GS|*en_AG
+BL|en_GY|*en_AG
+BL|en_HK|*en_AG
+BL|en_HU|*en_AG
+BL|en_ID|*en_AG
+BL|en_IE|*en_AG
+BL|en_IL|*en_AG
+BL|en_IM|*en_AG
+BL|en_IN|*en_AG
+BL|en_IO|*en_AG
+BL|en_IT|*en_AG
+BL|en_JE|*en_AG
+BL|en_JM|*en_AG
+BL|en_KE|*en_AG
+BL|en_KI|*en_AG
+BL|en_KN|*en_AG
+BL|en_KY|*en_AG
+BL|en_LC|*en_AG
+BL|en_LR|*en_AG
+BL|en_LS|*en_AG
+BL|en_MG|*en_AG
+BL|en_MO|*en_AG
+BL|en_MS|*en_AG
+BL|en_MT|*en_AG
+BL|en_MU|*en_AG
+BL|en_MV|*en_AG
+BL|en_MW|*en_AG
+BL|en_MY|*en_AG
+BL|en_NA|*en_AG
+BL|en_NF|*en_AG
+BL|en_NG|*en_AG
+BL|en_NL|*en_AG
+BL|en_NO|*en_AG
+BL|en_NR|*en_AG
+BL|en_NU|*en_AG
+BL|en_NZ|*en_AG
+BL|en_PG|*en_AG
+BL|en_PK|*en_AG
+BL|en_PL|*en_AG
+BL|en_PN|*en_AG
+BL|en_PT|*en_AG
+BL|en_PW|*en_AG
+BL|en_RO|*en_AG
+BL|en_RW|*en_AG
+BL|en_SB|*en_AG
+BL|en_SC|*en_AG
+BL|en_SD|*en_AG
+BL|en_SE|*en_AG
+BL|en_SG|*en_AG
+BL|en_SH|*en_AG
+BL|en_SI|*en_AG
+BL|en_SK|*en_AG
+BL|en_SL|*en_AG
+BL|en_SS|*en_AG
+BL|en_SX|*en_AG
+BL|en_SZ|*en_AG
+BL|en_TC|*en_AG
+BL|en_TK|*en_AG
+BL|en_TO|*en_AG
+BL|en_TT|*en_AG
+BL|en_TV|*en_AG
+BL|en_TZ|*en_AG
+BL|en_UG|*en_AG
+BL|en_VC|*en_AG
+BL|en_VG|*en_AG
+BL|en_VU|*en_AG
+BL|en_WS|*en_AG
+BL|en_ZA|*en_AG
+BL|en_ZM|*en_AG
+BL|en_ZW|*en_AG
+BL|yo_BJ|Ìlú Bátílɛ́mì
+BL|zh_HK|聖巴泰勒米
+BL|zh_MO|*zh_HK
+BL|zh_TW|聖巴瑟米
 BM|aa|Bermuda
 BM|ab|*aa
 BM|ae|*aa
@@ -5270,6 +5582,9 @@ BM|yo|Bémúdà
 BM|za|*aa
 BM|zh|百慕大
 BM|zu|i-Bermuda
+BM|zh_HK|百慕達
+BM|zh_MO|*zh_HK
+BM|zh_TW|*zh_HK
 BN|aa|Brunei
 BN|ab|*aa
 BN|ae|*aa
@@ -5458,6 +5773,13 @@ BN|yo|Búrúnẹ́lì
 BN|za|*aa
 BN|zh|文莱
 BN|zu|i-Brunei
+BN|de_CH|*aa
+BN|fa_AF|برونی
+BN|fr_CA|*es
+BN|yo_BJ|Búrúnɛ́lì
+BN|zh_HK|汶萊
+BN|zh_MO|*zh_HK
+BN|zh_TW|*zh_HK
 BO|aa|Bolivia
 BO|ab|*aa
 BO|ae|*aa
@@ -5646,6 +5968,11 @@ BO|yo|Bọ̀lífíyà
 BO|za|*aa
 BO|zh|玻利维亚
 BO|zu|i-Bolivia
+BO|fa_AF|*ps
+BO|yo_BJ|Bɔ̀lífíyà
+BO|zh_HK|玻利維亞
+BO|zh_MO|*zh_HK
+BO|zh_TW|*zh_HK
 BQ|aa|Caribbean Netherlands
 BQ|ab|*aa
 BQ|ae|*aa
@@ -5834,6 +6161,10 @@ BQ|yo|Kàríbíánì ti Nẹ́dálándì
 BQ|za|*aa
 BQ|zh|荷属加勒比区
 BQ|zu|i-Caribbean Netherlands
+BQ|yo_BJ|Kàríbíánì ti Nɛ́dálándì
+BQ|zh_HK|荷蘭加勒比區
+BQ|zh_MO|*zh_HK
+BQ|zh_TW|*zh_HK
 BR|aa|Brazil
 BR|ab|*aa
 BR|ae|*aa
@@ -6022,6 +6353,7 @@ BR|yo|Bàràsílì
 BR|za|*aa
 BR|zh|巴西
 BR|zu|i-Brazil
+BR|fa_AF|*ps
 BS|aa|Bahamas
 BS|ab|*aa
 BS|ae|*aa
@@ -6210,6 +6542,22 @@ BS|yo|Bàhámásì
 BS|za|*aa
 BS|zh|巴哈马
 BS|zu|i-Bahamas
+BS|fa_AF|بهاماس
+BS|pt_AO|Baamas
+BS|pt_CH|*pt_AO
+BS|pt_CV|*pt_AO
+BS|pt_GQ|*pt_AO
+BS|pt_GW|*pt_AO
+BS|pt_LU|*pt_AO
+BS|pt_MO|*pt_AO
+BS|pt_MZ|*pt_AO
+BS|pt_PT|*pt_AO
+BS|pt_ST|*pt_AO
+BS|pt_TL|*pt_AO
+BS|sw_KE|*aa
+BS|zh_HK|巴哈馬
+BS|zh_MO|*zh_HK
+BS|zh_TW|*zh_HK
 BT|aa|Bhutan
 BT|ab|*aa
 BT|ae|*aa
@@ -6398,6 +6746,7 @@ BT|yo|Bútánì
 BT|za|*aa
 BT|zh|不丹
 BT|zu|i-Bhutan
+BT|sw_KE|*nd
 BV|aa|Bouvet Island
 BV|ab|*aa
 BV|ae|*aa
@@ -6586,6 +6935,12 @@ BV|yo|Erékùsù Bouvet
 BV|za|*aa
 BV|zh|布韦岛
 BV|zu|i-Bouvet Island
+BV|fr_CA|île Bouvet
+BV|ru_UA|О-в Буве
+BV|ur_IN|جزیرہ بوویت
+BV|zh_HK|鮑威特島
+BV|zh_MO|*zh_HK
+BV|zh_TW|布威島
 BW|aa|Botswana
 BW|ab|*aa
 BW|ae|*aa
@@ -6774,6 +7129,11 @@ BW|yo|Bọ̀tìsúwánà
 BW|za|*aa
 BW|zh|博茨瓦纳
 BW|zu|iBotswana
+BW|de_CH|*aa
+BW|yo_BJ|Bɔ̀tìsúwánà
+BW|zh_HK|博茨瓦納
+BW|zh_MO|*zh_HK
+BW|zh_TW|波札那
 BY|aa|Belarus
 BY|ab|*aa
 BY|ae|*aa
@@ -6962,6 +7322,11 @@ BY|yo|Bélárúsì
 BY|za|*aa
 BY|zh|白俄罗斯
 BY|zu|i-Belarus
+BY|fr_CA|*jv
+BY|sw_KE|*bm
+BY|zh_HK|白俄羅斯
+BY|zh_MO|*zh_HK
+BY|zh_TW|*zh_HK
 BZ|aa|Belize
 BZ|ab|*aa
 BZ|ae|*aa
@@ -7150,6 +7515,11 @@ BZ|yo|Bèlísẹ̀
 BZ|za|*aa
 BZ|zh|伯利兹
 BZ|zu|i-Belize
+BZ|fr_CA|Bélize
+BZ|yo_BJ|Bèlísɛ̀
+BZ|zh_HK|伯利茲
+BZ|zh_MO|*zh_HK
+BZ|zh_TW|貝里斯
 CA|aa|Canada
 CA|ab|*aa
 CA|ae|*aa
@@ -7526,6 +7896,23 @@ CC|yo|Erékùsù Cocos (Keeling)
 CC|za|*aa
 CC|zh|科科斯（基林）群岛
 CC|zu|i-Cocos (Keeling) Islands
+CC|fr_CA|îles Cocos (Keeling)
+CC|pt_AO|Ilhas dos Cocos (Keeling)
+CC|pt_CH|*pt_AO
+CC|pt_CV|*pt_AO
+CC|pt_GQ|*pt_AO
+CC|pt_GW|*pt_AO
+CC|pt_LU|*pt_AO
+CC|pt_MO|*pt_AO
+CC|pt_MZ|*pt_AO
+CC|pt_PT|*pt_AO
+CC|pt_ST|*pt_AO
+CC|pt_TL|*pt_AO
+CC|sw_KE|Visiwa vya Kokos (Keeling)
+CC|ur_IN|جزائر (کیلنگ) کوکوس
+CC|zh_HK|科科斯 (基林) 群島
+CC|zh_MO|*zh_HK
+CC|zh_TW|科克斯（基靈）群島
 CD|aa|Congo - Kinshasa
 CD|ab|*aa
 CD|ae|*aa
@@ -7714,6 +8101,22 @@ CD|yo|Kóńgò – Kinshasa
 CD|za|*aa
 CD|zh|刚果（金）
 CD|zu|i-Congo - Kinshasa
+CD|fa_AF|کانگو - کینشاسا
+CD|pt_AO|*da
+CD|pt_CH|*da
+CD|pt_CV|*da
+CD|pt_GQ|*da
+CD|pt_GW|*da
+CD|pt_LU|*da
+CD|pt_MO|*da
+CD|pt_MZ|*da
+CD|pt_PT|*da
+CD|pt_ST|*da
+CD|pt_TL|*da
+CD|sw_KE|*br
+CD|zh_HK|剛果（金夏沙）
+CD|zh_MO|*zh_HK
+CD|zh_TW|*zh_HK
 CF|aa|Central African Republic
 CF|ab|*aa
 CF|ae|*aa
@@ -7902,6 +8305,9 @@ CF|yo|Àrin gùngun Áfíríkà
 CF|za|*aa
 CF|zh|中非共和国
 CF|zu|i-Central African Republic
+CF|zh_HK|中非共和國
+CF|zh_MO|*zh_HK
+CF|zh_TW|*zh_HK
 CG|aa|Congo - Brazzaville
 CG|ab|*aa
 CG|ae|*aa
@@ -8090,6 +8496,43 @@ CG|yo|Kóńgò – Brazaville
 CG|za|*aa
 CG|zh|刚果（布）
 CG|zu|i-Congo - Brazzaville
+CG|es_AR|República del Congo
+CG|es_BO|*es_AR
+CG|es_BR|*es_AR
+CG|es_BZ|*es_AR
+CG|es_CL|*es_AR
+CG|es_CO|*es_AR
+CG|es_CR|*es_AR
+CG|es_CU|*es_AR
+CG|es_DO|*es_AR
+CG|es_EC|*es_AR
+CG|es_GT|*es_AR
+CG|es_HN|*es_AR
+CG|es_MX|*es_AR
+CG|es_NI|*es_AR
+CG|es_PA|*es_AR
+CG|es_PE|*es_AR
+CG|es_PR|*es_AR
+CG|es_PY|*es_AR
+CG|es_SV|*es_AR
+CG|es_US|*es_AR
+CG|es_UY|*es_AR
+CG|es_VE|*es_AR
+CG|fa_AF|کانگو - برازویل
+CG|pt_AO|*da
+CG|pt_CH|*da
+CG|pt_CV|*da
+CG|pt_GQ|*da
+CG|pt_GW|*da
+CG|pt_LU|*da
+CG|pt_MO|*da
+CG|pt_MZ|*da
+CG|pt_PT|*da
+CG|pt_ST|*da
+CG|pt_TL|*da
+CG|zh_HK|剛果（布拉薩）
+CG|zh_MO|*zh_HK
+CG|zh_TW|*zh_HK
 CH|aa|Switzerland
 CH|ab|*aa
 CH|ae|*aa
@@ -8278,6 +8721,8 @@ CH|yo|switiṣilandi
 CH|za|*aa
 CH|zh|瑞士
 CH|zu|i-Switzerland
+CH|fa_AF|*ps
+CH|yo_BJ|switishilandi
 CI|aa|Côte d’Ivoire
 CI|ab|*aa
 CI|ae|*aa
@@ -8466,6 +8911,40 @@ CI|yo|Kóútè forà
 CI|za|*aa
 CI|zh|科特迪瓦
 CI|zu|i-Côte d’Ivoire
+CI|es_AR|Costa de Marfil
+CI|es_BO|*es_AR
+CI|es_BR|*es_AR
+CI|es_BZ|*es_AR
+CI|es_CL|*es_AR
+CI|es_CO|*es_AR
+CI|es_CR|*es_AR
+CI|es_CU|*es_AR
+CI|es_DO|*es_AR
+CI|es_EC|*es_AR
+CI|es_GT|*es_AR
+CI|es_HN|*es_AR
+CI|es_NI|*es_AR
+CI|es_PA|*es_AR
+CI|es_PE|*es_AR
+CI|es_PR|*es_AR
+CI|es_PY|*es_AR
+CI|es_SV|*es_AR
+CI|es_US|*es_AR
+CI|es_UY|*es_AR
+CI|es_VE|*es_AR
+CI|pt_AO|Côte d’Ivoire (Costa do Marfim)
+CI|pt_CH|*pt_AO
+CI|pt_CV|*pt_AO
+CI|pt_GQ|*pt_AO
+CI|pt_GW|*pt_AO
+CI|pt_LU|*pt_AO
+CI|pt_MO|*pt_AO
+CI|pt_MZ|*pt_AO
+CI|pt_PT|*pt_AO
+CI|pt_ST|*pt_AO
+CI|pt_TL|*pt_AO
+CI|sw_CD|*ki
+CI|zh_TW|象牙海岸
 CK|aa|Cook Islands
 CK|ab|*aa
 CK|ae|*aa
@@ -8654,6 +9133,12 @@ CK|yo|Etíokun Kùúkù
 CK|za|*aa
 CK|zh|库克群岛
 CK|zu|i-Cook Islands
+CK|fr_CA|îles Cook
+CK|ru_UA|О-ва Кука
+CK|ur_IN|جزائر کک
+CK|zh_HK|庫克群島
+CK|zh_MO|*zh_HK
+CK|zh_TW|*zh_HK
 CL|aa|Chile
 CL|ab|*aa
 CL|ae|*aa
@@ -8842,6 +9327,8 @@ CL|yo|Ṣílè
 CL|za|*aa
 CL|zh|智利
 CL|zu|i-Chile
+CL|fa_AF|*ur
+CL|yo_BJ|Shílè
 CM|aa|Cameroon
 CM|ab|*aa
 CM|ae|*aa
@@ -9030,6 +9517,9 @@ CM|yo|Kamerúúnì
 CM|za|*aa
 CM|zh|喀麦隆
 CM|zu|i-Cameroon
+CM|zh_HK|喀麥隆
+CM|zh_MO|*zh_HK
+CM|zh_TW|*zh_HK
 CN|aa|China
 CN|ab|*aa
 CN|ae|*aa
@@ -9218,6 +9708,10 @@ CN|yo|Ṣáínà
 CN|za|Cunghgoz
 CN|zh|*ja
 CN|zu|i-China
+CN|yo_BJ|Sháínà
+CN|zh_HK|中國
+CN|zh_MO|*zh_HK
+CN|zh_TW|*zh_HK
 CO|aa|Colombia
 CO|ab|*aa
 CO|ae|*aa
@@ -9406,6 +9900,10 @@ CO|yo|Kòlómíbìa
 CO|za|*aa
 CO|zh|哥伦比亚
 CO|zu|i-Colombia
+CO|fa_AF|*ps
+CO|zh_HK|哥倫比亞
+CO|zh_MO|*zh_HK
+CO|zh_TW|*zh_HK
 CR|aa|Costa Rica
 CR|ab|*aa
 CR|ae|*aa
@@ -9594,6 +10092,10 @@ CR|yo|Kuusita Ríkà
 CR|za|*aa
 CR|zh|哥斯达黎加
 CR|zu|i-Costa Rica
+CR|fa_AF|کاستریکا
+CR|zh_HK|哥斯達黎加
+CR|zh_MO|*zh_HK
+CR|zh_TW|哥斯大黎加
 CU|aa|Cuba
 CU|ab|*aa
 CU|ae|*aa
@@ -9782,6 +10284,7 @@ CU|yo|Kúbà
 CU|za|*aa
 CU|zh|古巴
 CU|zu|i-Cuba
+CU|fa_AF|*ps
 CV|aa|Cape Verde
 CV|ab|*aa
 CV|ae|*aa
@@ -9970,6 +10473,9 @@ CV|yo|Etíokun Kápé féndè
 CV|za|*aa
 CV|zh|佛得角
 CV|zu|i-Cape Verde
+CV|de_CH|Kapverden
+CV|sw_KE|*ki
+CV|zh_TW|維德角
 CW|aa|Curaçao
 CW|ab|*aa
 CW|ae|*aa
@@ -10158,6 +10664,21 @@ CW|yo|*aa
 CW|za|*aa
 CW|zh|库拉索
 CW|zu|i-Curaçao
+CW|pt_AO|Curaçau
+CW|pt_CH|*pt_AO
+CW|pt_CV|*pt_AO
+CW|pt_GQ|*pt_AO
+CW|pt_GW|*pt_AO
+CW|pt_LU|*pt_AO
+CW|pt_MO|*pt_AO
+CW|pt_MZ|*pt_AO
+CW|pt_PT|*pt_AO
+CW|pt_ST|*pt_AO
+CW|pt_TL|*pt_AO
+CW|sw_KE|*ig
+CW|zh_HK|庫拉索
+CW|zh_MO|*zh_HK
+CW|zh_TW|*zh_HK
 CX|aa|Christmas Island
 CX|ab|*aa
 CX|ae|*aa
@@ -10346,6 +10867,23 @@ CX|yo|Erékùsù Christmas
 CX|za|*aa
 CX|zh|圣诞岛
 CX|zu|i-Christmas Island
+CX|fr_CA|île Christmas
+CX|pt_AO|Ilha do Natal
+CX|pt_CH|*pt_AO
+CX|pt_CV|*pt_AO
+CX|pt_GQ|*pt_AO
+CX|pt_GW|*pt_AO
+CX|pt_LU|*pt_AO
+CX|pt_MO|*pt_AO
+CX|pt_MZ|*pt_AO
+CX|pt_PT|*pt_AO
+CX|pt_ST|*pt_AO
+CX|pt_TL|*pt_AO
+CX|ru_UA|О-в Рождества
+CX|sw_CD|Kisiwa cha Christmas
+CX|zh_HK|聖誕島
+CX|zh_MO|*zh_HK
+CX|zh_TW|*zh_HK
 CY|aa|Cyprus
 CY|ab|*aa
 CY|ae|*aa
@@ -10534,6 +11072,7 @@ CY|yo|Kúrúsì
 CY|za|*aa
 CY|zh|塞浦路斯
 CY|zu|i-Cyprus
+CY|zh_TW|賽普勒斯
 CZ|aa|Czechia
 CZ|ab|*aa
 CZ|ae|*aa
@@ -10722,6 +11261,18 @@ CZ|yo|Ṣẹ́ẹ́kì
 CZ|za|*aa
 CZ|zh|捷克
 CZ|zu|i-Czechia
+CZ|pt_AO|Chéquia
+CZ|pt_CH|*pt_AO
+CZ|pt_CV|*pt_AO
+CZ|pt_GQ|*pt_AO
+CZ|pt_GW|*pt_AO
+CZ|pt_LU|*pt_AO
+CZ|pt_MO|*pt_AO
+CZ|pt_MZ|*pt_AO
+CZ|pt_PT|*pt_AO
+CZ|pt_ST|*pt_AO
+CZ|pt_TL|*pt_AO
+CZ|yo_BJ|Shɛ́ɛ́kì
 DE|aa|Germany
 DE|ab|*aa
 DE|ae|*aa
@@ -10910,6 +11461,9 @@ DE|yo|Jámánì
 DE|za|*aa
 DE|zh|德国
 DE|zu|i-Germany
+DE|zh_HK|德國
+DE|zh_MO|*zh_HK
+DE|zh_TW|*zh_HK
 DJ|aa|Djibouti
 DJ|ab|*aa
 DJ|ae|*aa
@@ -11098,6 +11652,19 @@ DJ|yo|Díbọ́ótì
 DJ|za|*aa
 DJ|zh|吉布提
 DJ|zu|i-Djibouti
+DJ|pt_AO|*bm
+DJ|pt_CH|*bm
+DJ|pt_CV|*bm
+DJ|pt_GQ|*bm
+DJ|pt_GW|*bm
+DJ|pt_LU|*bm
+DJ|pt_MO|*bm
+DJ|pt_MZ|*bm
+DJ|pt_PT|*bm
+DJ|pt_ST|*bm
+DJ|pt_TL|*bm
+DJ|yo_BJ|Díbɔ́ótì
+DJ|zh_TW|吉布地
 DK|aa|Denmark
 DK|ab|*aa
 DK|ae|*aa
@@ -11286,6 +11853,11 @@ DK|yo|Dẹ́mákì
 DK|za|*aa
 DK|zh|丹麦
 DK|zu|i-Denmark
+DK|fa_AF|دنمارک
+DK|yo_BJ|Dɛ́mákì
+DK|zh_HK|丹麥
+DK|zh_MO|*zh_HK
+DK|zh_TW|*zh_HK
 DM|aa|Dominica
 DM|ab|*aa
 DM|ae|*aa
@@ -11474,6 +12046,17 @@ DM|yo|Dòmíníkà
 DM|za|*aa
 DM|zh|多米尼克
 DM|zu|i-Dominica
+DM|pt_AO|Domínica
+DM|pt_CH|*pt_AO
+DM|pt_CV|*pt_AO
+DM|pt_GQ|*pt_AO
+DM|pt_GW|*pt_AO
+DM|pt_LU|*pt_AO
+DM|pt_MO|*pt_AO
+DM|pt_MZ|*pt_AO
+DM|pt_PT|*pt_AO
+DM|pt_ST|*pt_AO
+DM|pt_TL|*pt_AO
 DO|aa|Dominican Republic
 DO|ab|*aa
 DO|ae|*aa
@@ -11662,6 +12245,9 @@ DO|yo|Dòmíníkánì
 DO|za|*aa
 DO|zh|多米尼加共和国
 DO|zu|i-Dominican Republic
+DO|zh_HK|多米尼加共和國
+DO|zh_MO|*zh_HK
+DO|zh_TW|多明尼加共和國
 DZ|aa|Algeria
 DZ|ab|*aa
 DZ|ae|*aa
@@ -11850,6 +12436,9 @@ DZ|yo|Àlùgèríánì
 DZ|za|*aa
 DZ|zh|阿尔及利亚
 DZ|zu|i-Algeria
+DZ|zh_HK|阿爾及利亞
+DZ|zh_MO|*zh_HK
+DZ|zh_TW|*zh_HK
 EC|aa|Ecuador
 EC|ab|*aa
 EC|ae|*aa
@@ -12038,6 +12627,10 @@ EC|yo|Ekuádò
 EC|za|*aa
 EC|zh|厄瓜多尔
 EC|zu|i-Ecuador
+EC|sw_KE|*ki
+EC|zh_HK|厄瓜多爾
+EC|zh_MO|*zh_HK
+EC|zh_TW|厄瓜多
 EE|aa|Estonia
 EE|ab|*aa
 EE|ae|*aa
@@ -12226,6 +12819,21 @@ EE|yo|Esitonia
 EE|za|*aa
 EE|zh|爱沙尼亚
 EE|zu|i-Estonia
+EE|fa_AF|*ps
+EE|pt_AO|Estónia
+EE|pt_CH|*pt_AO
+EE|pt_CV|*pt_AO
+EE|pt_GQ|*pt_AO
+EE|pt_GW|*pt_AO
+EE|pt_LU|*pt_AO
+EE|pt_MO|*pt_AO
+EE|pt_MZ|*pt_AO
+EE|pt_PT|*pt_AO
+EE|pt_ST|*pt_AO
+EE|pt_TL|*pt_AO
+EE|zh_HK|愛沙尼亞
+EE|zh_MO|*zh_HK
+EE|zh_TW|*zh_HK
 EG|aa|Egypt
 EG|ab|*aa
 EG|ae|*aa
@@ -12602,6 +13210,20 @@ EH|yo|Ìwọ̀òòrùn Sàhárà
 EH|za|*aa
 EH|zh|西撒哈拉
 EH|zu|i-Western Sahara
+EH|es_CL|*qu
+EH|es_US|*qu
+EH|pt_AO|Sara Ocidental
+EH|pt_CH|*pt_AO
+EH|pt_CV|*pt_AO
+EH|pt_GQ|*pt_AO
+EH|pt_GW|*pt_AO
+EH|pt_LU|*pt_AO
+EH|pt_MO|*pt_AO
+EH|pt_MZ|*pt_AO
+EH|pt_PT|*pt_AO
+EH|pt_ST|*pt_AO
+EH|pt_TL|*pt_AO
+EH|yo_BJ|Ìwɔ̀òòrùn Sàhárà
 ER|aa|Eritrea
 ER|ab|*aa
 ER|ae|*aa
@@ -12790,6 +13412,10 @@ ER|yo|Eritira
 ER|za|*aa
 ER|zh|厄立特里亚
 ER|zu|i-Eritrea
+ER|fa_AF|اریتریا
+ER|zh_HK|厄立特里亞
+ER|zh_MO|*zh_HK
+ER|zh_TW|厄利垂亞
 ES|aa|Spain
 ES|ab|*aa
 ES|ae|*aa
@@ -12978,6 +13604,7 @@ ES|yo|Sípéìnì
 ES|za|*aa
 ES|zh|西班牙
 ES|zu|i-Spain
+ES|fa_AF|*ps
 ET|aa|Ethiopia
 ET|ab|*aa
 ET|ae|*aa
@@ -13166,6 +13793,10 @@ ET|yo|Etopia
 ET|za|*aa
 ET|zh|埃塞俄比亚
 ET|zu|i-Ethiopia
+ET|fa_AF|ایتوپیا
+ET|zh_HK|埃塞俄比亞
+ET|zh_MO|*zh_HK
+ET|zh_TW|衣索比亞
 FI|aa|Finland
 FI|ab|*aa
 FI|ae|*aa
@@ -13354,6 +13985,10 @@ FI|yo|Filandi
 FI|za|*aa
 FI|zh|芬兰
 FI|zu|i-Finland
+FI|fa_AF|فنلند
+FI|zh_HK|芬蘭
+FI|zh_MO|*zh_HK
+FI|zh_TW|*zh_HK
 FJ|aa|Fiji
 FJ|ab|*aa
 FJ|ae|*aa
@@ -13542,6 +14177,9 @@ FJ|yo|Fíjì
 FJ|za|*aa
 FJ|zh|斐济
 FJ|zu|i-Fiji
+FJ|zh_HK|斐濟
+FJ|zh_MO|*zh_HK
+FJ|zh_TW|*zh_HK
 FK|aa|Falkland Islands
 FK|ab|*aa
 FK|ae|*aa
@@ -13730,6 +14368,22 @@ FK|yo|Etikun Fakalandi
 FK|za|*aa
 FK|zh|福克兰群岛
 FK|zu|i-Falkland Islands
+FK|fr_CA|îles Malouines
+FK|pt_AO|Ilhas Falkland
+FK|pt_CH|*pt_AO
+FK|pt_CV|*pt_AO
+FK|pt_GQ|*pt_AO
+FK|pt_GW|*pt_AO
+FK|pt_LU|*pt_AO
+FK|pt_MO|*pt_AO
+FK|pt_MZ|*pt_AO
+FK|pt_PT|*pt_AO
+FK|pt_ST|*pt_AO
+FK|pt_TL|*pt_AO
+FK|ur_IN|جزائر فاکلینڈ
+FK|zh_HK|福克蘭群島
+FK|zh_MO|*zh_HK
+FK|zh_TW|*zh_HK
 FM|aa|Micronesia
 FM|ab|*aa
 FM|ae|*aa
@@ -13918,6 +14572,10 @@ FM|yo|Makoronesia
 FM|za|*aa
 FM|zh|密克罗尼西亚
 FM|zu|i-Micronesia
+FM|fa_AF|میکرونزیا
+FM|zh_HK|密克羅尼西亞
+FM|zh_MO|*zh_HK
+FM|zh_TW|*zh_HK
 FO|aa|Faroe Islands
 FO|ab|*aa
 FO|ae|*aa
@@ -14106,6 +14764,12 @@ FO|yo|Àwọn Erékùsù ti Faroe
 FO|za|*aa
 FO|zh|法罗群岛
 FO|zu|i-Faroe Islands
+FO|fr_CA|îles Féroé
+FO|ur_IN|جزائر فیرو
+FO|yo_BJ|Àwɔn Erékùsù ti Faroe
+FO|zh_HK|法羅群島
+FO|zh_MO|*zh_HK
+FO|zh_TW|*zh_HK
 FR|aa|France
 FR|ab|*aa
 FR|ae|*aa
@@ -14294,6 +14958,9 @@ FR|yo|Faranse
 FR|za|*aa
 FR|zh|法国
 FR|zu|i-France
+FR|zh_HK|法國
+FR|zh_MO|*zh_HK
+FR|zh_TW|*zh_HK
 GA|aa|Gabon
 GA|ab|*aa
 GA|ae|*aa
@@ -14482,6 +15149,8 @@ GA|yo|*aa
 GA|za|*aa
 GA|zh|加蓬
 GA|zu|i-Gabon
+GA|sw_KE|*ki
+GA|zh_TW|加彭
 GB|aa|United Kingdom
 GB|ab|*aa
 GB|ae|*aa
@@ -14670,6 +15339,10 @@ GB|yo|Gẹ̀ẹ́sì
 GB|za|*aa
 GB|zh|英国
 GB|zu|i-United Kingdom
+GB|yo_BJ|Gɛ̀ɛ́sì
+GB|zh_HK|英國
+GB|zh_MO|*zh_HK
+GB|zh_TW|*zh_HK
 GD|aa|Grenada
 GD|ab|*aa
 GD|ae|*aa
@@ -14858,6 +15531,10 @@ GD|yo|Genada
 GD|za|*aa
 GD|zh|格林纳达
 GD|zu|i-Grenada
+GD|fa_AF|گرینادا
+GD|zh_HK|格林納達
+GD|zh_MO|*zh_HK
+GD|zh_TW|格瑞那達
 GE|aa|Georgia
 GE|ab|*aa
 GE|ae|*aa
@@ -15046,6 +15723,10 @@ GE|yo|Gọgia
 GE|za|*aa
 GE|zh|格鲁吉亚
 GE|zu|i-Georgia
+GE|yo_BJ|Gɔgia
+GE|zh_HK|格魯吉亞
+GE|zh_MO|*zh_HK
+GE|zh_TW|喬治亞
 GF|aa|French Guiana
 GF|ab|*aa
 GF|ae|*aa
@@ -15234,6 +15915,11 @@ GF|yo|Firenṣi Guana
 GF|za|*aa
 GF|zh|法属圭亚那
 GF|zu|i-French Guiana
+GF|ur_IN|فرانسیسی گیانا
+GF|yo_BJ|Firenshi Guana
+GF|zh_HK|法屬圭亞那
+GF|zh_MO|*zh_HK
+GF|zh_TW|*zh_HK
 GG|aa|Guernsey
 GG|ab|*aa
 GG|ae|*aa
@@ -15422,6 +16108,22 @@ GG|yo|*aa
 GG|za|*aa
 GG|zh|根西岛
 GG|zu|i-Guernsey
+GG|es_MX|*aa
+GG|es_US|*aa
+GG|pt_AO|*es
+GG|pt_CH|*es
+GG|pt_CV|*es
+GG|pt_GQ|*es
+GG|pt_GW|*es
+GG|pt_LU|*es
+GG|pt_MO|*es
+GG|pt_MZ|*es
+GG|pt_PT|*es
+GG|pt_ST|*es
+GG|pt_TL|*es
+GG|zh_HK|根息
+GG|zh_MO|*zh_HK
+GG|zh_TW|*zh_HK
 GH|aa|Ghana
 GH|ab|*aa
 GH|ae|*aa
@@ -15610,6 +16312,10 @@ GH|yo|*bm
 GH|za|*aa
 GH|zh|加纳
 GH|zu|i-Ghana
+GH|fa_AF|*ks
+GH|zh_HK|加納
+GH|zh_MO|*zh_HK
+GH|zh_TW|迦納
 GI|aa|Gibraltar
 GI|ab|*aa
 GI|ae|*aa
@@ -15798,6 +16504,9 @@ GI|yo|Gibaratara
 GI|za|*aa
 GI|zh|直布罗陀
 GI|zu|i-Gibraltar
+GI|zh_HK|直布羅陀
+GI|zh_MO|*zh_HK
+GI|zh_TW|*zh_HK
 GL|aa|Greenland
 GL|ab|*aa
 GL|ae|*aa
@@ -15986,6 +16695,20 @@ GL|yo|Gerelandi
 GL|za|*aa
 GL|zh|格陵兰
 GL|zu|i-Greenland
+GL|pt_AO|Gronelândia
+GL|pt_CH|*pt_AO
+GL|pt_CV|*pt_AO
+GL|pt_GQ|*pt_AO
+GL|pt_GW|*pt_AO
+GL|pt_LU|*pt_AO
+GL|pt_MO|*pt_AO
+GL|pt_MZ|*pt_AO
+GL|pt_PT|*pt_AO
+GL|pt_ST|*pt_AO
+GL|pt_TL|*pt_AO
+GL|zh_HK|格陵蘭
+GL|zh_MO|*zh_HK
+GL|zh_TW|*zh_HK
 GM|aa|Gambia
 GM|ab|*aa
 GM|ae|*aa
@@ -16174,6 +16897,9 @@ GM|yo|*aa
 GM|za|*aa
 GM|zh|冈比亚
 GM|zu|i-Gambia
+GM|zh_HK|岡比亞
+GM|zh_MO|*zh_HK
+GM|zh_TW|甘比亞
 GN|aa|Guinea
 GN|ab|*aa
 GN|ae|*aa
@@ -16362,6 +17088,10 @@ GN|yo|Gene
 GN|za|*aa
 GN|zh|几内亚
 GN|zu|i-Guinea
+GN|fa_AF|گینیا
+GN|zh_HK|幾內亞
+GN|zh_MO|*zh_HK
+GN|zh_TW|*zh_HK
 GP|aa|Guadeloupe
 GP|ab|*aa
 GP|ae|*aa
@@ -16550,6 +17280,10 @@ GP|yo|Gadelope
 GP|za|*aa
 GP|zh|瓜德罗普
 GP|zu|i-Guadeloupe
+GP|sw_KE|*ki
+GP|zh_HK|瓜地洛普
+GP|zh_MO|*zh_HK
+GP|zh_TW|*zh_HK
 GQ|aa|Equatorial Guinea
 GQ|ab|*aa
 GQ|ae|*aa
@@ -16738,6 +17472,10 @@ GQ|yo|Ekutoria Gini
 GQ|za|*aa
 GQ|zh|赤道几内亚
 GQ|zu|i-Equatorial Guinea
+GQ|fa_AF|گینیا استوایی
+GQ|zh_HK|赤道幾內亞
+GQ|zh_MO|*zh_HK
+GQ|zh_TW|*zh_HK
 GR|aa|Greece
 GR|ab|*aa
 GR|ae|*aa
@@ -16926,6 +17664,9 @@ GR|yo|Gíríìsì
 GR|za|*aa
 GR|zh|希腊
 GR|zu|i-Greece
+GR|zh_HK|希臘
+GR|zh_MO|*zh_HK
+GR|zh_TW|*zh_HK
 GS|aa|South Georgia & South Sandwich Islands
 GS|ab|*aa
 GS|ae|*aa
@@ -17114,6 +17855,35 @@ GS|yo|Gúúsù Georgia àti Gúúsù Àwọn Erékùsù Sandwich
 GS|za|*aa
 GS|zh|南乔治亚和南桑威奇群岛
 GS|zu|i-South Georgia ne-South Sandwich Islands
+GS|en_CA|South Georgia and South Sandwich Islands
+GS|es_AR|Islas Georgia del Sur y Sándwich del Sur
+GS|es_BO|*es_AR
+GS|es_BR|*es_AR
+GS|es_BZ|*es_AR
+GS|es_CL|*es_AR
+GS|es_CO|*es_AR
+GS|es_CR|*es_AR
+GS|es_CU|*es_AR
+GS|es_DO|*es_AR
+GS|es_EC|*es_AR
+GS|es_GT|*es_AR
+GS|es_HN|*es_AR
+GS|es_MX|*es_AR
+GS|es_NI|*es_AR
+GS|es_PA|*es_AR
+GS|es_PE|*es_AR
+GS|es_PR|*es_AR
+GS|es_PY|*es_AR
+GS|es_SV|*es_AR
+GS|es_US|*es_AR
+GS|es_UY|*es_AR
+GS|es_VE|*es_AR
+GS|fr_BE|Îles Géorgie du Sud et Sandwich du Sud
+GS|sw_KE|Visiwa vya Jojia Kusini na Sandwich Kusini
+GS|yo_BJ|Gúúsù Georgia àti Gúúsù Àwɔn Erékùsù Sandwich
+GS|zh_HK|南佐治亞島與南桑威奇群島
+GS|zh_MO|*zh_HK
+GS|zh_TW|南喬治亞與南三明治群島
 GT|aa|Guatemala
 GT|ab|*aa
 GT|ae|*aa
@@ -17302,6 +18072,11 @@ GT|yo|Guatemálà
 GT|za|*aa
 GT|zh|危地马拉
 GT|zu|i-Guatemala
+GT|fa_AF|گواتیمالا
+GT|sw_KE|*bm
+GT|zh_HK|危地馬拉
+GT|zh_MO|*zh_HK
+GT|zh_TW|瓜地馬拉
 GU|aa|Guam
 GU|ab|*aa
 GU|ae|*aa
@@ -17490,6 +18265,21 @@ GU|yo|Guamu
 GU|za|*aa
 GU|zh|关岛
 GU|zu|i-Guam
+GU|pt_AO|Guame
+GU|pt_CH|*pt_AO
+GU|pt_CV|*pt_AO
+GU|pt_GQ|*pt_AO
+GU|pt_GW|*pt_AO
+GU|pt_LU|*pt_AO
+GU|pt_MO|*pt_AO
+GU|pt_MZ|*pt_AO
+GU|pt_PT|*pt_AO
+GU|pt_ST|*pt_AO
+GU|pt_TL|*pt_AO
+GU|sw_KE|Guami
+GU|zh_HK|關島
+GU|zh_MO|*zh_HK
+GU|zh_TW|*zh_HK
 GW|aa|Guinea-Bissau
 GW|ab|*aa
 GW|ae|*aa
@@ -17678,6 +18468,10 @@ GW|yo|Gene-Busau
 GW|za|*aa
 GW|zh|几内亚比绍
 GW|zu|i-Guinea-Bissau
+GW|fa_AF|گینیا بیسائو
+GW|zh_HK|幾內亞比紹
+GW|zh_MO|*zh_HK
+GW|zh_TW|幾內亞比索
 GY|aa|Guyana
 GY|ab|*aa
 GY|ae|*aa
@@ -17866,6 +18660,10 @@ GY|yo|*aa
 GY|za|*aa
 GY|zh|圭亚那
 GY|zu|i-Guyana
+GY|fa_AF|*ur
+GY|zh_HK|圭亞那
+GY|zh_MO|*zh_HK
+GY|zh_TW|蓋亞那
 HK|aa|Hong Kong SAR China
 HK|ab|*aa
 HK|ae|*aa
@@ -18054,6 +18852,11 @@ HK|yo|Agbègbè Ìṣàkóso Ìṣúná Hong Kong Tí Ṣánà Ń Darí
 HK|za|*aa
 HK|zh|中国香港特别行政区
 HK|zu|i-Hong Kong SAR China
+HK|fa_AF|هانگ کانگ، ناحیهٔ ویژهٔ حکومتی چین
+HK|yo_BJ|Agbègbè Ìshàkóso Ìshúná Hong Kong Tí Shánà Ń Darí
+HK|zh_HK|中國香港特別行政區
+HK|zh_MO|*zh_HK
+HK|zh_TW|*zh_HK
 HM|aa|Heard & McDonald Islands
 HM|ab|*aa
 HM|ae|*aa
@@ -18242,6 +19045,13 @@ HM|yo|Erékùsù Heard àti Erékùsù McDonald
 HM|za|*aa
 HM|zh|赫德岛和麦克唐纳群岛
 HM|zu|I-Heard & McDonald Island
+HM|en_CA|Heard and McDonald Islands
+HM|fr_CA|îles Heard et McDonald
+HM|ru_UA|О-ва Херд и Макдональд
+HM|ur_IN|جزائر ہرڈ و مکڈونلڈ
+HM|zh_HK|赫德島及麥唐納群島
+HM|zh_MO|*zh_HK
+HM|zh_TW|*zh_HK
 HN|aa|Honduras
 HN|ab|*aa
 HN|ae|*aa
@@ -18430,6 +19240,8 @@ HN|yo|*ki
 HN|za|*aa
 HN|zh|洪都拉斯
 HN|zu|i-Honduras
+HN|fa_AF|هاندوراس
+HN|zh_TW|宏都拉斯
 HR|aa|Croatia
 HR|ab|*aa
 HR|ae|*aa
@@ -18618,6 +19430,12 @@ HR|yo|Kòróátíà
 HR|za|*aa
 HR|zh|克罗地亚
 HR|zu|i-Croatia
+HR|fa_AF|*ur
+HR|sw_CD|Kroeshia
+HR|sw_KE|Kroashia
+HR|zh_HK|克羅地亞
+HR|zh_MO|*zh_HK
+HR|zh_TW|克羅埃西亞
 HT|aa|Haiti
 HT|ab|*aa
 HT|ae|*aa
@@ -18806,6 +19624,7 @@ HT|yo|Haati
 HT|za|*aa
 HT|zh|海地
 HT|zu|i-Haiti
+HT|fa_AF|هایتی
 HU|aa|Hungary
 HU|ab|*aa
 HU|ae|*aa
@@ -19182,6 +20001,11 @@ ID|yo|Indonéṣíà
 ID|za|*aa
 ID|zh|印度尼西亚
 ID|zu|i-Indonesia
+ID|fa_AF|*ps
+ID|yo_BJ|Indonéshíà
+ID|zh_HK|印尼
+ID|zh_MO|*zh_HK
+ID|zh_TW|*zh_HK
 IE|aa|Ireland
 IE|ab|*aa
 IE|ae|*aa
@@ -19370,6 +20194,10 @@ IE|yo|Ailandi
 IE|za|*aa
 IE|zh|爱尔兰
 IE|zu|i-Ireland
+IE|fa_AF|آیرلند
+IE|zh_HK|愛爾蘭
+IE|zh_MO|*zh_HK
+IE|zh_TW|*zh_HK
 IL|aa|Israel
 IL|ab|*aa
 IL|ae|*aa
@@ -19558,6 +20386,7 @@ IL|yo|Iserẹli
 IL|za|*aa
 IL|zh|以色列
 IL|zu|kwa-Israel
+IL|yo_BJ|Iserɛli
 IM|aa|Isle of Man
 IM|ab|*aa
 IM|ae|*aa
@@ -19746,6 +20575,11 @@ IM|yo|Erékùṣù ilẹ̀ Man
 IM|za|*aa
 IM|zh|马恩岛
 IM|zu|i-Isle of Man
+IM|fr_CA|île de Man
+IM|yo_BJ|Erékùshù ilɛ̀ Man
+IM|zh_HK|馬恩島
+IM|zh_MO|*zh_HK
+IM|zh_TW|曼島
 IN|aa|India
 IN|ab|*aa
 IN|ae|*aa
@@ -20122,6 +20956,9 @@ IO|yo|Etíkun Índíánì ti Ìlú Bírítísì
 IO|za|*aa
 IO|zh|英属印度洋领地
 IO|zu|i-British Indian Ocean Territory
+IO|zh_HK|英屬印度洋領地
+IO|zh_MO|*zh_HK
+IO|zh_TW|*zh_HK
 IQ|aa|Iraq
 IQ|ab|*aa
 IQ|ae|*aa
@@ -20498,6 +21335,17 @@ IR|yo|*rn
 IR|za|*aa
 IR|zh|伊朗
 IR|zu|i-Iran
+IR|pt_AO|Irão
+IR|pt_CH|*pt_AO
+IR|pt_CV|*pt_AO
+IR|pt_GQ|*pt_AO
+IR|pt_GW|*pt_AO
+IR|pt_LU|*pt_AO
+IR|pt_MO|*pt_AO
+IR|pt_MZ|*pt_AO
+IR|pt_PT|*pt_AO
+IR|pt_ST|*pt_AO
+IR|pt_TL|*pt_AO
 IS|aa|Iceland
 IS|ab|*aa
 IS|ae|*aa
@@ -20686,6 +21534,11 @@ IS|yo|Aṣilandi
 IS|za|*aa
 IS|zh|冰岛
 IS|zu|i-Iceland
+IS|fa_AF|آیسلند
+IS|yo_BJ|Ashilandi
+IS|zh_HK|冰島
+IS|zh_MO|*zh_HK
+IS|zh_TW|*zh_HK
 IT|aa|Italy
 IT|ab|*aa
 IT|ae|*aa
@@ -20874,6 +21727,7 @@ IT|yo|Itáli
 IT|za|*aa
 IT|zh|意大利
 IT|zu|i-Italy
+IT|zh_TW|義大利
 JE|aa|Jersey
 JE|ab|*aa
 JE|ae|*aa
@@ -21062,6 +21916,10 @@ JE|yo|Jẹsì
 JE|za|*aa
 JE|zh|泽西岛
 JE|zu|i-Jersey
+JE|yo_BJ|Jɛsì
+JE|zh_HK|澤西島
+JE|zh_MO|*zh_HK
+JE|zh_TW|*zh_HK
 JM|aa|Jamaica
 JM|ab|*aa
 JM|ae|*aa
@@ -21250,6 +22108,9 @@ JM|yo|*af
 JM|za|*aa
 JM|zh|牙买加
 JM|zu|i-Jamaica
+JM|zh_HK|牙買加
+JM|zh_MO|*zh_HK
+JM|zh_TW|*zh_HK
 JO|aa|Jordan
 JO|ab|*aa
 JO|ae|*aa
@@ -21438,6 +22299,12 @@ JO|yo|Jọdani
 JO|za|*aa
 JO|zh|约旦
 JO|zu|i-Jordan
+JO|sw_CD|Yordani
+JO|sw_KE|*sw_CD
+JO|yo_BJ|Jɔdani
+JO|zh_HK|約旦
+JO|zh_MO|*zh_HK
+JO|zh_TW|*zh_HK
 JP|aa|Japan
 JP|ab|*aa
 JP|ae|*aa
@@ -21626,6 +22493,7 @@ JP|yo|*fi
 JP|za|*aa
 JP|zh|*ja
 JP|zu|i-Japan
+JP|fa_AF|*ks
 KE|aa|Kenya
 KE|ab|*aa
 KE|ae|*aa
@@ -21814,6 +22682,21 @@ KE|yo|*aa
 KE|za|*aa
 KE|zh|肯尼亚
 KE|zu|i-Kenya
+KE|fa_AF|*ps
+KE|pt_AO|Quénia
+KE|pt_CH|*pt_AO
+KE|pt_CV|*pt_AO
+KE|pt_GQ|*pt_AO
+KE|pt_GW|*pt_AO
+KE|pt_LU|*pt_AO
+KE|pt_MO|*pt_AO
+KE|pt_MZ|*pt_AO
+KE|pt_PT|*pt_AO
+KE|pt_ST|*pt_AO
+KE|pt_TL|*pt_AO
+KE|zh_HK|肯尼亞
+KE|zh_MO|*zh_HK
+KE|zh_TW|肯亞
 KG|aa|Kyrgyzstan
 KG|ab|*aa
 KG|ae|*aa
@@ -22002,6 +22885,11 @@ KG|yo|Kuriṣisitani
 KG|za|*aa
 KG|zh|吉尔吉斯斯坦
 KG|zu|i-Kyrgyzstan
+KG|fr_CA|*ia
+KG|yo_BJ|Kurishisitani
+KG|zh_HK|吉爾吉斯
+KG|zh_MO|*zh_HK
+KG|zh_TW|*zh_HK
 KH|aa|Cambodia
 KH|ab|*aa
 KH|ae|*aa
@@ -22190,6 +23078,8 @@ KH|yo|Kàmùbódíà
 KH|za|*aa
 KH|zh|柬埔寨
 KH|zu|i-Cambodia
+KH|fa_AF|کمپوچیا
+KH|se_FI|Kamboža
 KI|aa|Kiribati
 KI|ab|*aa
 KI|ae|*aa
@@ -22378,6 +23268,20 @@ KI|yo|*aa
 KI|za|*aa
 KI|zh|基里巴斯
 KI|zu|i-Kiribati
+KI|pt_AO|Quiribáti
+KI|pt_CH|*pt_AO
+KI|pt_CV|*pt_AO
+KI|pt_GQ|*pt_AO
+KI|pt_GW|*pt_AO
+KI|pt_LU|*pt_AO
+KI|pt_MO|*pt_AO
+KI|pt_MZ|*pt_AO
+KI|pt_PT|*pt_AO
+KI|pt_ST|*pt_AO
+KI|pt_TL|*pt_AO
+KI|zh_HK|吉里巴斯
+KI|zh_MO|*zh_HK
+KI|zh_TW|*zh_HK
 KM|aa|Comoros
 KM|ab|*aa
 KM|ae|*aa
@@ -22566,6 +23470,9 @@ KM|yo|Kòmòrósì
 KM|za|*aa
 KM|zh|科摩罗
 KM|zu|i-Comoros
+KM|zh_HK|科摩羅
+KM|zh_MO|*zh_HK
+KM|zh_TW|葛摩
 KN|aa|St. Kitts & Nevis
 KN|ab|*aa
 KN|ae|*aa
@@ -22754,6 +23661,125 @@ KN|yo|Kiiti ati Neefi
 KN|za|*aa
 KN|zh|圣基茨和尼维斯
 KN|zu|i-Saint Kitts ne-Nevis
+KN|en_AG|St Kitts & Nevis
+KN|en_AI|*en_AG
+KN|en_AT|*en_AG
+KN|en_BB|*en_AG
+KN|en_BE|*en_AG
+KN|en_BM|*en_AG
+KN|en_BS|*en_AG
+KN|en_BW|*en_AG
+KN|en_BZ|*en_AG
+KN|en_CA|*nd
+KN|en_CC|*en_AG
+KN|en_CH|*en_AG
+KN|en_CK|*en_AG
+KN|en_CM|*en_AG
+KN|en_CX|*en_AG
+KN|en_CY|*en_AG
+KN|en_CZ|*en_AG
+KN|en_DE|*en_AG
+KN|en_DG|*en_AG
+KN|en_DK|*en_AG
+KN|en_DM|*en_AG
+KN|en_ER|*en_AG
+KN|en_ES|*en_AG
+KN|en_FI|*en_AG
+KN|en_FJ|*en_AG
+KN|en_FK|*en_AG
+KN|en_FM|*en_AG
+KN|en_FR|*en_AG
+KN|en_GB|*en_AG
+KN|en_GD|*en_AG
+KN|en_GG|*en_AG
+KN|en_GH|*en_AG
+KN|en_GI|*en_AG
+KN|en_GM|*en_AG
+KN|en_GS|*en_AG
+KN|en_GY|*en_AG
+KN|en_HK|*en_AG
+KN|en_HU|*en_AG
+KN|en_ID|*en_AG
+KN|en_IE|*en_AG
+KN|en_IL|*en_AG
+KN|en_IM|*en_AG
+KN|en_IN|*en_AG
+KN|en_IO|*en_AG
+KN|en_IT|*en_AG
+KN|en_JE|*en_AG
+KN|en_JM|*en_AG
+KN|en_KE|*en_AG
+KN|en_KI|*en_AG
+KN|en_KN|*en_AG
+KN|en_KY|*en_AG
+KN|en_LC|*en_AG
+KN|en_LR|*en_AG
+KN|en_LS|*en_AG
+KN|en_MG|*en_AG
+KN|en_MO|*en_AG
+KN|en_MS|*en_AG
+KN|en_MT|*en_AG
+KN|en_MU|*en_AG
+KN|en_MV|*en_AG
+KN|en_MW|*en_AG
+KN|en_MY|*en_AG
+KN|en_NA|*en_AG
+KN|en_NF|*en_AG
+KN|en_NG|*en_AG
+KN|en_NL|*en_AG
+KN|en_NO|*en_AG
+KN|en_NR|*en_AG
+KN|en_NU|*en_AG
+KN|en_NZ|*en_AG
+KN|en_PG|*en_AG
+KN|en_PK|*en_AG
+KN|en_PL|*en_AG
+KN|en_PN|*en_AG
+KN|en_PT|*en_AG
+KN|en_PW|*en_AG
+KN|en_RO|*en_AG
+KN|en_RW|*en_AG
+KN|en_SB|*en_AG
+KN|en_SC|*en_AG
+KN|en_SD|*en_AG
+KN|en_SE|*en_AG
+KN|en_SG|*en_AG
+KN|en_SH|*en_AG
+KN|en_SI|*en_AG
+KN|en_SK|*en_AG
+KN|en_SL|*en_AG
+KN|en_SS|*en_AG
+KN|en_SX|*en_AG
+KN|en_SZ|*en_AG
+KN|en_TC|*en_AG
+KN|en_TK|*en_AG
+KN|en_TO|*en_AG
+KN|en_TT|*en_AG
+KN|en_TV|*en_AG
+KN|en_TZ|*en_AG
+KN|en_UG|*en_AG
+KN|en_VC|*en_AG
+KN|en_VG|*en_AG
+KN|en_VU|*en_AG
+KN|en_WS|*en_AG
+KN|en_ZA|*en_AG
+KN|en_ZM|*en_AG
+KN|en_ZW|*en_AG
+KN|fr_CA|Saint‑Kitts‑et‑Nevis
+KN|pt_AO|São Cristóvão e Neves
+KN|pt_CH|*pt_AO
+KN|pt_CV|*pt_AO
+KN|pt_GQ|*pt_AO
+KN|pt_GW|*pt_AO
+KN|pt_LU|*pt_AO
+KN|pt_MO|*pt_AO
+KN|pt_MZ|*pt_AO
+KN|pt_PT|*pt_AO
+KN|pt_ST|*pt_AO
+KN|pt_TL|*pt_AO
+KN|zh_HK|聖基茨和尼維斯
+KN|zh_MO|*zh_HK
+KN|zh_TW|聖克里斯多福及尼維斯
 KP|aa|North Korea
 KP|ab|*aa
 KP|ae|*aa
@@ -22942,6 +23968,12 @@ KP|yo|Guusu Kọria
 KP|za|*aa
 KP|zh|朝鲜
 KP|zu|i-North Korea
+KP|fa_AF|کوریای شمالی
+KP|ko_KP|조선민주주의인민공화국
+KP|yo_BJ|Guusu Kɔria
+KP|zh_HK|北韓
+KP|zh_MO|*zh_HK
+KP|zh_TW|*zh_HK
 KR|aa|South Korea
 KR|ab|*aa
 KR|ae|*aa
@@ -23130,6 +24162,11 @@ KR|yo|Ariwa Kọria
 KR|za|*aa
 KR|zh|韩国
 KR|zu|i-South Korea
+KR|fa_AF|کوریای جنوبی
+KR|yo_BJ|Ariwa Kɔria
+KR|zh_HK|南韓
+KR|zh_MO|*zh_HK
+KR|zh_TW|*zh_HK
 KW|aa|Kuwait
 KW|ab|*aa
 KW|ae|*aa
@@ -23318,6 +24355,17 @@ KW|yo|*ak
 KW|za|*aa
 KW|zh|科威特
 KW|zu|i-Kuwait
+KW|pt_AO|*br
+KW|pt_CH|*br
+KW|pt_CV|*br
+KW|pt_GQ|*br
+KW|pt_GW|*br
+KW|pt_LU|*br
+KW|pt_MO|*br
+KW|pt_MZ|*br
+KW|pt_PT|*br
+KW|pt_ST|*br
+KW|pt_TL|*br
 KY|aa|Cayman Islands
 KY|ab|*aa
 KY|ae|*aa
@@ -23506,6 +24554,20 @@ KY|yo|Etíokun Kámánì
 KY|za|*aa
 KY|zh|开曼群岛
 KY|zu|i-Cayman Islands
+KY|pt_AO|Ilhas Caimão
+KY|pt_CH|*pt_AO
+KY|pt_CV|*pt_AO
+KY|pt_GQ|*pt_AO
+KY|pt_GW|*pt_AO
+KY|pt_LU|*pt_AO
+KY|pt_MO|*pt_AO
+KY|pt_MZ|*pt_AO
+KY|pt_PT|*pt_AO
+KY|pt_ST|*pt_AO
+KY|pt_TL|*pt_AO
+KY|zh_HK|開曼群島
+KY|zh_MO|*zh_HK
+KY|zh_TW|*zh_HK
 KZ|aa|Kazakhstan
 KZ|ab|*aa
 KZ|ae|*aa
@@ -23694,6 +24756,10 @@ KZ|yo|Kaṣaṣatani
 KZ|za|*aa
 KZ|zh|哈萨克斯坦
 KZ|zu|i-Kazakhstan
+KZ|yo_BJ|Kashashatani
+KZ|zh_HK|哈薩克
+KZ|zh_MO|*zh_HK
+KZ|zh_TW|*zh_HK
 LA|aa|Laos
 LA|ab|*aa
 LA|ae|*aa
@@ -23882,6 +24948,10 @@ LA|yo|*ki
 LA|za|*aa
 LA|zh|老挝
 LA|zu|i-Laos
+LA|sw_KE|*ki
+LA|zh_HK|老撾
+LA|zh_MO|*zh_HK
+LA|zh_TW|寮國
 LB|aa|Lebanon
 LB|ab|*aa
 LB|ae|*aa
@@ -24070,6 +25140,8 @@ LB|yo|*ki
 LB|za|*aa
 LB|zh|黎巴嫩
 LB|zu|i-Lebanon
+LB|sw_CD|*ki
+LB|sw_KE|*ki
 LC|aa|St. Lucia
 LC|ab|*aa
 LC|ae|*aa
@@ -24258,6 +25330,114 @@ LC|yo|Luṣia
 LC|za|*aa
 LC|zh|圣卢西亚
 LC|zu|i-Saint Lucia
+LC|en_AG|St Lucia
+LC|en_AI|*en_AG
+LC|en_AT|*en_AG
+LC|en_BB|*en_AG
+LC|en_BE|*en_AG
+LC|en_BM|*en_AG
+LC|en_BS|*en_AG
+LC|en_BW|*en_AG
+LC|en_BZ|*en_AG
+LC|en_CA|*ak
+LC|en_CC|*en_AG
+LC|en_CH|*en_AG
+LC|en_CK|*en_AG
+LC|en_CM|*en_AG
+LC|en_CX|*en_AG
+LC|en_CY|*en_AG
+LC|en_CZ|*en_AG
+LC|en_DE|*en_AG
+LC|en_DG|*en_AG
+LC|en_DK|*en_AG
+LC|en_DM|*en_AG
+LC|en_ER|*en_AG
+LC|en_ES|*en_AG
+LC|en_FI|*en_AG
+LC|en_FJ|*en_AG
+LC|en_FK|*en_AG
+LC|en_FM|*en_AG
+LC|en_FR|*en_AG
+LC|en_GB|*en_AG
+LC|en_GD|*en_AG
+LC|en_GG|*en_AG
+LC|en_GH|*en_AG
+LC|en_GI|*en_AG
+LC|en_GM|*en_AG
+LC|en_GS|*en_AG
+LC|en_GY|*en_AG
+LC|en_HK|*en_AG
+LC|en_HU|*en_AG
+LC|en_ID|*en_AG
+LC|en_IE|*en_AG
+LC|en_IL|*en_AG
+LC|en_IM|*en_AG
+LC|en_IN|*en_AG
+LC|en_IO|*en_AG
+LC|en_IT|*en_AG
+LC|en_JE|*en_AG
+LC|en_JM|*en_AG
+LC|en_KE|*en_AG
+LC|en_KI|*en_AG
+LC|en_KN|*en_AG
+LC|en_KY|*en_AG
+LC|en_LC|*en_AG
+LC|en_LR|*en_AG
+LC|en_LS|*en_AG
+LC|en_MG|*en_AG
+LC|en_MO|*en_AG
+LC|en_MS|*en_AG
+LC|en_MT|*en_AG
+LC|en_MU|*en_AG
+LC|en_MV|*en_AG
+LC|en_MW|*en_AG
+LC|en_MY|*en_AG
+LC|en_NA|*en_AG
+LC|en_NF|*en_AG
+LC|en_NG|*en_AG
+LC|en_NL|*en_AG
+LC|en_NO|*en_AG
+LC|en_NR|*en_AG
+LC|en_NU|*en_AG
+LC|en_NZ|*en_AG
+LC|en_PG|*en_AG
+LC|en_PK|*en_AG
+LC|en_PL|*en_AG
+LC|en_PN|*en_AG
+LC|en_PT|*en_AG
+LC|en_PW|*en_AG
+LC|en_RO|*en_AG
+LC|en_RW|*en_AG
+LC|en_SB|*en_AG
+LC|en_SC|*en_AG
+LC|en_SD|*en_AG
+LC|en_SE|*en_AG
+LC|en_SG|*en_AG
+LC|en_SH|*en_AG
+LC|en_SI|*en_AG
+LC|en_SK|*en_AG
+LC|en_SL|*en_AG
+LC|en_SS|*en_AG
+LC|en_SX|*en_AG
+LC|en_SZ|*en_AG
+LC|en_TC|*en_AG
+LC|en_TK|*en_AG
+LC|en_TO|*en_AG
+LC|en_TT|*en_AG
+LC|en_TV|*en_AG
+LC|en_TZ|*en_AG
+LC|en_UG|*en_AG
+LC|en_VC|*en_AG
+LC|en_VG|*en_AG
+LC|en_VU|*en_AG
+LC|en_WS|*en_AG
+LC|en_ZA|*en_AG
+LC|en_ZM|*en_AG
+LC|en_ZW|*en_AG
+LC|yo_BJ|Lushia
+LC|zh_HK|聖盧西亞
+LC|zh_MO|*zh_HK
+LC|zh_TW|聖露西亞
 LI|aa|Liechtenstein
 LI|ab|*aa
 LI|ae|*aa
@@ -24446,6 +25626,21 @@ LI|yo|Lẹṣitẹnisiteni
 LI|za|*aa
 LI|zh|列支敦士登
 LI|zu|i-Liechtenstein
+LI|pt_AO|Listenstaine
+LI|pt_CH|*pt_AO
+LI|pt_CV|*pt_AO
+LI|pt_GQ|*pt_AO
+LI|pt_GW|*pt_AO
+LI|pt_LU|*pt_AO
+LI|pt_MO|*pt_AO
+LI|pt_MZ|*pt_AO
+LI|pt_PT|*pt_AO
+LI|pt_ST|*pt_AO
+LI|pt_TL|*pt_AO
+LI|sw_CD|*ki
+LI|sw_KE|*ki
+LI|yo_BJ|Lɛshitɛnisiteni
+LI|zh_TW|列支敦斯登
 LK|aa|Sri Lanka
 LK|ab|*aa
 LK|ae|*aa
@@ -24634,6 +25829,21 @@ LK|yo|*ff
 LK|za|*aa
 LK|zh|斯里兰卡
 LK|zu|i-Sri Lanka
+LK|fa_AF|سریلانکا
+LK|pt_AO|*gd
+LK|pt_CH|*gd
+LK|pt_CV|*gd
+LK|pt_GQ|*gd
+LK|pt_GW|*gd
+LK|pt_LU|*gd
+LK|pt_MO|*gd
+LK|pt_MZ|*gd
+LK|pt_PT|*gd
+LK|pt_ST|*gd
+LK|pt_TL|*gd
+LK|zh_HK|斯里蘭卡
+LK|zh_MO|*zh_HK
+LK|zh_TW|*zh_HK
 LR|aa|Liberia
 LR|ab|*aa
 LR|ae|*aa
@@ -24822,6 +26032,10 @@ LR|yo|Laberia
 LR|za|*aa
 LR|zh|利比里亚
 LR|zu|i-Liberia
+LR|fr_CA|*hu
+LR|zh_HK|利比里亞
+LR|zh_MO|*zh_HK
+LR|zh_TW|賴比瑞亞
 LS|aa|Lesotho
 LS|ab|*aa
 LS|ae|*aa
@@ -25010,6 +26224,11 @@ LS|yo|*ak
 LS|za|*aa
 LS|zh|莱索托
 LS|zu|iLesotho
+LS|fa_AF|لیسوتو
+LS|sw_KE|*aa
+LS|zh_HK|萊索托
+LS|zh_MO|*zh_HK
+LS|zh_TW|賴索托
 LT|aa|Lithuania
 LT|ab|*aa
 LT|ae|*aa
@@ -25198,6 +26417,7 @@ LT|yo|*br
 LT|za|*aa
 LT|zh|立陶宛
 LT|zu|i-Lithuania
+LT|fa_AF|لتوانیا
 LU|aa|Luxembourg
 LU|ab|*aa
 LU|ae|*aa
@@ -25386,6 +26606,11 @@ LU|yo|Lusemogi
 LU|za|*aa
 LU|zh|卢森堡
 LU|zu|i-Luxembourg
+LU|sw_CD|*ki
+LU|sw_KE|*ki
+LU|zh_HK|盧森堡
+LU|zh_MO|*zh_HK
+LU|zh_TW|*zh_HK
 LV|aa|Latvia
 LV|ab|*aa
 LV|ae|*aa
@@ -25574,6 +26799,23 @@ LV|yo|Latifia
 LV|za|*aa
 LV|zh|拉脱维亚
 LV|zu|i-Latvia
+LV|fa_AF|لاتویا
+LV|pt_AO|Letónia
+LV|pt_CH|*pt_AO
+LV|pt_CV|*pt_AO
+LV|pt_GQ|*pt_AO
+LV|pt_GW|*pt_AO
+LV|pt_LU|*pt_AO
+LV|pt_MO|*pt_AO
+LV|pt_MZ|*pt_AO
+LV|pt_PT|*pt_AO
+LV|pt_ST|*pt_AO
+LV|pt_TL|*pt_AO
+LV|sw_CD|*ki
+LV|sw_KE|*ki
+LV|zh_HK|拉脫維亞
+LV|zh_MO|*zh_HK
+LV|zh_TW|*zh_HK
 LY|aa|Libya
 LY|ab|*aa
 LY|ae|*aa
@@ -25762,6 +27004,10 @@ LY|yo|*ha
 LY|za|*aa
 LY|zh|利比亚
 LY|zu|i-Libya
+LY|fa_AF|*ps
+LY|zh_HK|利比亞
+LY|zh_MO|*zh_HK
+LY|zh_TW|*zh_HK
 MA|aa|Morocco
 MA|ab|*aa
 MA|ae|*aa
@@ -25950,6 +27196,8 @@ MA|yo|*ak
 MA|za|*aa
 MA|zh|摩洛哥
 MA|zu|i-Morocco
+MA|sw_CD|*ak
+MA|sw_KE|*ak
 MC|aa|Monaco
 MC|ab|*aa
 MC|ae|*aa
@@ -26138,6 +27386,21 @@ MC|yo|*ak
 MC|za|*aa
 MC|zh|摩纳哥
 MC|zu|i-Monaco
+MC|pt_AO|*es
+MC|pt_CH|*es
+MC|pt_CV|*es
+MC|pt_GQ|*es
+MC|pt_GW|*es
+MC|pt_LU|*es
+MC|pt_MO|*es
+MC|pt_MZ|*es
+MC|pt_PT|*es
+MC|pt_ST|*es
+MC|pt_TL|*es
+MC|sw_KE|*ak
+MC|zh_HK|摩納哥
+MC|zh_MO|*zh_HK
+MC|zh_TW|*zh_HK
 MD|aa|Moldova
 MD|ab|*aa
 MD|ae|*aa
@@ -26326,6 +27589,9 @@ MD|yo|Modofia
 MD|za|*aa
 MD|zh|摩尔多瓦
 MD|zu|i-Moldova
+MD|zh_HK|摩爾多瓦
+MD|zh_MO|*zh_HK
+MD|zh_TW|*zh_HK
 ME|aa|Montenegro
 ME|ab|*aa
 ME|ae|*aa
@@ -26514,6 +27780,7 @@ ME|yo|Montenégrò
 ME|za|*aa
 ME|zh|黑山
 ME|zu|i-Montenegro
+ME|zh_TW|蒙特內哥羅
 MF|aa|St. Martin
 MF|ab|*aa
 MF|ae|*aa
@@ -26702,6 +27969,125 @@ MF|yo|Ìlú Màtìnì
 MF|za|*aa
 MF|zh|法属圣马丁
 MF|zu|i-Saint Martin
+MF|en_AG|St Martin
+MF|en_AI|*en_AG
+MF|en_AT|*en_AG
+MF|en_BB|*en_AG
+MF|en_BE|*en_AG
+MF|en_BM|*en_AG
+MF|en_BS|*en_AG
+MF|en_BW|*en_AG
+MF|en_BZ|*en_AG
+MF|en_CA|*br
+MF|en_CC|*en_AG
+MF|en_CH|*en_AG
+MF|en_CK|*en_AG
+MF|en_CM|*en_AG
+MF|en_CX|*en_AG
+MF|en_CY|*en_AG
+MF|en_CZ|*en_AG
+MF|en_DE|*en_AG
+MF|en_DG|*en_AG
+MF|en_DK|*en_AG
+MF|en_DM|*en_AG
+MF|en_ER|*en_AG
+MF|en_ES|*en_AG
+MF|en_FI|*en_AG
+MF|en_FJ|*en_AG
+MF|en_FK|*en_AG
+MF|en_FM|*en_AG
+MF|en_FR|*en_AG
+MF|en_GB|*en_AG
+MF|en_GD|*en_AG
+MF|en_GG|*en_AG
+MF|en_GH|*en_AG
+MF|en_GI|*en_AG
+MF|en_GM|*en_AG
+MF|en_GS|*en_AG
+MF|en_GY|*en_AG
+MF|en_HK|*en_AG
+MF|en_HU|*en_AG
+MF|en_ID|*en_AG
+MF|en_IE|*en_AG
+MF|en_IL|*en_AG
+MF|en_IM|*en_AG
+MF|en_IN|*en_AG
+MF|en_IO|*en_AG
+MF|en_IT|*en_AG
+MF|en_JE|*en_AG
+MF|en_JM|*en_AG
+MF|en_KE|*en_AG
+MF|en_KI|*en_AG
+MF|en_KN|*en_AG
+MF|en_KY|*en_AG
+MF|en_LC|*en_AG
+MF|en_LR|*en_AG
+MF|en_LS|*en_AG
+MF|en_MG|*en_AG
+MF|en_MO|*en_AG
+MF|en_MS|*en_AG
+MF|en_MT|*en_AG
+MF|en_MU|*en_AG
+MF|en_MV|*en_AG
+MF|en_MW|*en_AG
+MF|en_MY|*en_AG
+MF|en_NA|*en_AG
+MF|en_NF|*en_AG
+MF|en_NG|*en_AG
+MF|en_NL|*en_AG
+MF|en_NO|*en_AG
+MF|en_NR|*en_AG
+MF|en_NU|*en_AG
+MF|en_NZ|*en_AG
+MF|en_PG|*en_AG
+MF|en_PK|*en_AG
+MF|en_PL|*en_AG
+MF|en_PN|*en_AG
+MF|en_PT|*en_AG
+MF|en_PW|*en_AG
+MF|en_RO|*en_AG
+MF|en_RW|*en_AG
+MF|en_SB|*en_AG
+MF|en_SC|*en_AG
+MF|en_SD|*en_AG
+MF|en_SE|*en_AG
+MF|en_SG|*en_AG
+MF|en_SH|*en_AG
+MF|en_SI|*en_AG
+MF|en_SK|*en_AG
+MF|en_SL|*en_AG
+MF|en_SS|*en_AG
+MF|en_SX|*en_AG
+MF|en_SZ|*en_AG
+MF|en_TC|*en_AG
+MF|en_TK|*en_AG
+MF|en_TO|*en_AG
+MF|en_TT|*en_AG
+MF|en_TV|*en_AG
+MF|en_TZ|*en_AG
+MF|en_UG|*en_AG
+MF|en_VC|*en_AG
+MF|en_VG|*en_AG
+MF|en_VU|*en_AG
+MF|en_WS|*en_AG
+MF|en_ZA|*en_AG
+MF|en_ZM|*en_AG
+MF|en_ZW|*en_AG
+MF|fr_CA|Saint-Martin (France)
+MF|pt_AO|São Martinho (Saint-Martin)
+MF|pt_CH|*pt_AO
+MF|pt_CV|*pt_AO
+MF|pt_GQ|*pt_AO
+MF|pt_GW|*pt_AO
+MF|pt_LU|*pt_AO
+MF|pt_MO|*pt_AO
+MF|pt_MZ|*pt_AO
+MF|pt_PT|*pt_AO
+MF|pt_ST|*pt_AO
+MF|pt_TL|*pt_AO
+MF|zh_HK|法屬聖馬丁
+MF|zh_MO|*zh_HK
+MF|zh_TW|*zh_HK
 MG|aa|Madagascar
 MG|ab|*aa
 MG|ae|*aa
@@ -26890,6 +28276,21 @@ MG|yo|Madasika
 MG|za|*aa
 MG|zh|马达加斯加
 MG|zu|i-Madagascar
+MG|fa_AF|مادغاسکر
+MG|pt_AO|Madagáscar
+MG|pt_CH|*pt_AO
+MG|pt_CV|*pt_AO
+MG|pt_GQ|*pt_AO
+MG|pt_GW|*pt_AO
+MG|pt_LU|*pt_AO
+MG|pt_MO|*pt_AO
+MG|pt_MZ|*pt_AO
+MG|pt_PT|*pt_AO
+MG|pt_ST|*pt_AO
+MG|pt_TL|*pt_AO
+MG|zh_HK|馬達加斯加
+MG|zh_MO|*zh_HK
+MG|zh_TW|*zh_HK
 MH|aa|Marshall Islands
 MH|ab|*aa
 MH|ae|*aa
@@ -27078,6 +28479,11 @@ MH|yo|Etikun Máṣali
 MH|za|*aa
 MH|zh|马绍尔群岛
 MH|zu|i-Marshall Islands
+MH|ur_IN|جزائر مارشل
+MH|yo_BJ|Etikun Máshali
+MH|zh_HK|馬紹爾群島
+MH|zh_MO|*zh_HK
+MH|zh_TW|*zh_HK
 MK|aa|North Macedonia
 MK|ab|*aa
 MK|ae|*aa
@@ -27266,6 +28672,21 @@ MK|yo|Àríwá Macedonia
 MK|za|*aa
 MK|zh|北马其顿
 MK|zu|i-North Macedonia
+MK|pt_AO|Macedónia do Norte
+MK|pt_CH|*pt_AO
+MK|pt_CV|*pt_AO
+MK|pt_GQ|*pt_AO
+MK|pt_GW|*pt_AO
+MK|pt_LU|*pt_AO
+MK|pt_MO|*pt_AO
+MK|pt_MZ|*pt_AO
+MK|pt_PT|*pt_AO
+MK|pt_ST|*pt_AO
+MK|pt_TL|*pt_AO
+MK|sw_KE|Masedonia
+MK|zh_HK|北馬其頓
+MK|zh_MO|*zh_HK
+MK|zh_TW|*zh_HK
 ML|aa|Mali
 ML|ab|*aa
 ML|ae|*aa
@@ -27454,6 +28875,9 @@ ML|yo|*aa
 ML|za|*aa
 ML|zh|马里
 ML|zu|iMali
+ML|zh_HK|馬里
+ML|zh_MO|*zh_HK
+ML|zh_TW|馬利
 MM|aa|Myanmar (Burma)
 MM|ab|*aa
 MM|ae|*aa
@@ -27642,6 +29066,13 @@ MM|yo|Manamari
 MM|za|*aa
 MM|zh|缅甸
 MM|zu|i-Myanmar (Burma)
+MM|fr_CA|*de
+MM|ro_MD|*de
+MM|sw_CD|*ki
+MM|sw_KE|Myama (Burma)
+MM|zh_HK|緬甸
+MM|zh_MO|*zh_HK
+MM|zh_TW|*zh_HK
 MN|aa|Mongolia
 MN|ab|*aa
 MN|ae|*aa
@@ -27830,6 +29261,7 @@ MN|yo|Mogolia
 MN|za|*aa
 MN|zh|蒙古
 MN|zu|i-Mongolia
+MN|fa_AF|*ur
 MO|aa|Macao SAR China
 MO|ab|*aa
 MO|ae|*aa
@@ -28018,6 +29450,11 @@ MO|yo|Agbègbè Ìṣàkóso Pàtàkì Macao
 MO|za|*aa
 MO|zh|中国澳门特别行政区
 MO|zu|i-Macau SAR China
+MO|ar_SA|ماكاو الصينية (منطقة إدارية خاصة)
+MO|yo_BJ|Agbègbè Ìshàkóso Pàtàkì Macao
+MO|zh_HK|中國澳門特別行政區
+MO|zh_MO|*zh_HK
+MO|zh_TW|*zh_HK
 MP|aa|Northern Mariana Islands
 MP|ab|*aa
 MP|ae|*aa
@@ -28206,6 +29643,11 @@ MP|yo|Etikun Guusu Mariana
 MP|za|*aa
 MP|zh|北马里亚纳群岛
 MP|zu|i-Northern Mariana Islands
+MP|fr_CA|Mariannes du Nord
+MP|ur_IN|جزائر شمالی ماریانا
+MP|zh_HK|北馬利安納群島
+MP|zh_MO|*zh_HK
+MP|zh_TW|*zh_HK
 MQ|aa|Martinique
 MQ|ab|*aa
 MQ|ae|*aa
@@ -28394,6 +29836,9 @@ MQ|yo|Matinikuwi
 MQ|za|*aa
 MQ|zh|马提尼克
 MQ|zu|i-Martinique
+MQ|zh_HK|馬丁尼克
+MQ|zh_MO|*zh_HK
+MQ|zh_TW|*zh_HK
 MR|aa|Mauritania
 MR|ab|*aa
 MR|ae|*aa
@@ -28582,6 +30027,10 @@ MR|yo|Maritania
 MR|za|*aa
 MR|zh|毛里塔尼亚
 MR|zu|i-Mauritania
+MR|fa_AF|*ps
+MR|zh_HK|毛里塔尼亞
+MR|zh_MO|*zh_HK
+MR|zh_TW|茅利塔尼亞
 MS|aa|Montserrat
 MS|ab|*aa
 MS|ae|*aa
@@ -28770,6 +30219,21 @@ MS|yo|Motserati
 MS|za|*aa
 MS|zh|蒙特塞拉特
 MS|zu|i-Montserrat
+MS|ar_LY|مونتيسيرات
+MS|ar_SA|*ar_LY
+MS|pt_AO|Monserrate
+MS|pt_CH|*pt_AO
+MS|pt_CV|*pt_AO
+MS|pt_GQ|*pt_AO
+MS|pt_GW|*pt_AO
+MS|pt_LU|*pt_AO
+MS|pt_MO|*pt_AO
+MS|pt_MZ|*pt_AO
+MS|pt_PT|*pt_AO
+MS|pt_ST|*pt_AO
+MS|pt_TL|*pt_AO
+MS|sw_KE|Montserati
+MS|zh_TW|蒙哲臘
 MT|aa|Malta
 MT|ab|*aa
 MT|ae|*aa
@@ -28958,6 +30422,10 @@ MT|yo|Malata
 MT|za|*aa
 MT|zh|马耳他
 MT|zu|i-Malta
+MT|fa_AF|*ug
+MT|zh_HK|馬耳他
+MT|zh_MO|*zh_HK
+MT|zh_TW|馬爾他
 MU|aa|Mauritius
 MU|ab|*aa
 MU|ae|*aa
@@ -29146,6 +30614,20 @@ MU|yo|Maritiusi
 MU|za|*aa
 MU|zh|毛里求斯
 MU|zu|i-Mauritius
+MU|pt_AO|Maurícia
+MU|pt_CH|*pt_AO
+MU|pt_CV|*pt_AO
+MU|pt_GQ|*pt_AO
+MU|pt_GW|*pt_AO
+MU|pt_LU|*pt_AO
+MU|pt_MO|*pt_AO
+MU|pt_MZ|*pt_AO
+MU|pt_PT|*pt_AO
+MU|pt_ST|*pt_AO
+MU|pt_TL|*pt_AO
+MU|zh_HK|毛里裘斯
+MU|zh_MO|*zh_HK
+MU|zh_TW|模里西斯
 MV|aa|Maldives
 MV|ab|*aa
 MV|ae|*aa
@@ -29334,6 +30816,9 @@ MV|yo|Maladifi
 MV|za|*aa
 MV|zh|马尔代夫
 MV|zu|i-Maldives
+MV|zh_HK|馬爾代夫
+MV|zh_MO|*zh_HK
+MV|zh_TW|馬爾地夫
 MW|aa|Malawi
 MW|ab|*aa
 MW|ae|*aa
@@ -29522,6 +31007,20 @@ MW|yo|*aa
 MW|za|*aa
 MW|zh|马拉维
 MW|zu|iMalawi
+MW|pt_AO|Maláui
+MW|pt_CH|*pt_AO
+MW|pt_CV|*pt_AO
+MW|pt_GQ|*pt_AO
+MW|pt_GW|*pt_AO
+MW|pt_LU|*pt_AO
+MW|pt_MO|*pt_AO
+MW|pt_MZ|*pt_AO
+MW|pt_PT|*pt_AO
+MW|pt_ST|*pt_AO
+MW|pt_TL|*pt_AO
+MW|zh_HK|馬拉維
+MW|zh_MO|*zh_HK
+MW|zh_TW|馬拉威
 MX|aa|Mexico
 MX|ab|*aa
 MX|ae|*aa
@@ -29710,6 +31209,7 @@ MX|yo|*ha
 MX|za|*aa
 MX|zh|墨西哥
 MX|zu|i-Mexico
+MX|fa_AF|مکسیکو
 MY|aa|Malaysia
 MY|ab|*aa
 MY|ae|*aa
@@ -29898,6 +31398,10 @@ MY|yo|*es
 MY|za|*aa
 MY|zh|马来西亚
 MY|zu|i-Malaysia
+MY|fa_AF|*ps
+MY|zh_HK|馬來西亞
+MY|zh_MO|*zh_HK
+MY|zh_TW|*zh_HK
 MZ|aa|Mozambique
 MZ|ab|*aa
 MZ|ae|*aa
@@ -30086,6 +31590,9 @@ MZ|yo|Moṣamibiku
 MZ|za|*aa
 MZ|zh|莫桑比克
 MZ|zu|i-Mozambique
+MZ|fa_AF|*sd
+MZ|yo_BJ|Moshamibiku
+MZ|zh_TW|莫三比克
 NA|aa|Namibia
 NA|ab|*aa
 NA|ae|*aa
@@ -30274,6 +31781,9 @@ NA|yo|*aa
 NA|za|*aa
 NA|zh|纳米比亚
 NA|zu|i-Namibia
+NA|zh_HK|納米比亞
+NA|zh_MO|*zh_HK
+NA|zh_TW|*zh_HK
 NC|aa|New Caledonia
 NC|ab|*aa
 NC|ae|*aa
@@ -30462,6 +31972,21 @@ NC|yo|Kaledonia Titun
 NC|za|*aa
 NC|zh|新喀里多尼亚
 NC|zu|i-New Caledonia
+NC|pt_AO|Nova Caledónia
+NC|pt_CH|*pt_AO
+NC|pt_CV|*pt_AO
+NC|pt_GQ|*pt_AO
+NC|pt_GW|*pt_AO
+NC|pt_LU|*pt_AO
+NC|pt_MO|*pt_AO
+NC|pt_MZ|*pt_AO
+NC|pt_PT|*pt_AO
+NC|pt_ST|*pt_AO
+NC|pt_TL|*pt_AO
+NC|sw_KE|*ki
+NC|zh_HK|新喀里多尼亞
+NC|zh_MO|*zh_HK
+NC|zh_TW|*zh_HK
 NE|aa|Niger
 NE|ab|*aa
 NE|ae|*aa
@@ -30650,6 +32175,11 @@ NE|yo|Nàìjá
 NE|za|*aa
 NE|zh|尼日尔
 NE|zu|i-Niger
+NE|sw_CD|*ki
+NE|sw_KE|*ki
+NE|zh_HK|尼日爾
+NE|zh_MO|*zh_HK
+NE|zh_TW|尼日
 NF|aa|Norfolk Island
 NF|ab|*aa
 NF|ae|*aa
@@ -30838,6 +32368,13 @@ NF|yo|Erékùsù Nọ́úfókì
 NF|za|*aa
 NF|zh|诺福克岛
 NF|zu|i-Norfolk Island
+NF|fr_CA|île Norfolk
+NF|ru_UA|О-в Норфолк
+NF|ur_IN|جزیرہ نارفوک
+NF|yo_BJ|Erékùsù Nɔ́úfókì
+NF|zh_HK|諾福克島
+NF|zh_MO|*zh_HK
+NF|zh_TW|*zh_HK
 NG|aa|Nigeria
 NG|ab|*aa
 NG|ae|*aa
@@ -31026,6 +32563,12 @@ NG|yo|Nàìjíríà
 NG|za|*aa
 NG|zh|尼日利亚
 NG|zu|i-Nigeria
+NG|fa_AF|نیجریا
+NG|fr_CA|*hu
+NG|sw_CD|Nijeria
+NG|zh_HK|尼日利亞
+NG|zh_MO|*zh_HK
+NG|zh_TW|奈及利亞
 NI|aa|Nicaragua
 NI|ab|*aa
 NI|ae|*aa
@@ -31214,6 +32757,7 @@ NI|yo|*cs
 NI|za|*aa
 NI|zh|尼加拉瓜
 NI|zu|i-Nicaragua
+NI|fa_AF|نیکاراگوا
 NL|aa|Netherlands
 NL|ab|*aa
 NL|ae|*aa
@@ -31402,6 +32946,10 @@ NL|yo|Nedalandi
 NL|za|*aa
 NL|zh|荷兰
 NL|zu|i-Netherlands
+NL|fa_AF|هالند
+NL|zh_HK|荷蘭
+NL|zh_MO|*zh_HK
+NL|zh_TW|*zh_HK
 NO|aa|Norway
 NO|ab|*aa
 NO|ae|*aa
@@ -31590,6 +33138,10 @@ NO|yo|Nọọwii
 NO|za|*aa
 NO|zh|挪威
 NO|zu|i-Norway
+NO|fa_AF|ناروی
+NO|sw_CD|*ha
+NO|sw_KE|*ha
+NO|yo_BJ|Nɔɔwii
 NP|aa|Nepal
 NP|ab|*aa
 NP|ae|*aa
@@ -31778,6 +33330,12 @@ NP|yo|Nepa
 NP|za|*aa
 NP|zh|尼泊尔
 NP|zu|i-Nepal
+NP|fa_AF|*ks
+NP|sw_CD|*bm
+NP|sw_KE|*bm
+NP|zh_HK|尼泊爾
+NP|zh_MO|*zh_HK
+NP|zh_TW|*zh_HK
 NR|aa|Nauru
 NR|ab|*aa
 NR|ae|*aa
@@ -31966,6 +33524,9 @@ NR|yo|*aa
 NR|za|*aa
 NR|zh|瑙鲁
 NR|zu|i-Nauru
+NR|zh_HK|瑙魯
+NR|zh_MO|*zh_HK
+NR|zh_TW|諾魯
 NU|aa|Niue
 NU|ab|*aa
 NU|ae|*aa
@@ -32154,6 +33715,20 @@ NU|yo|*aa
 NU|za|*aa
 NU|zh|纽埃
 NU|zu|i-Niue
+NU|pt_AO|Niuê
+NU|pt_CH|*pt_AO
+NU|pt_CV|*pt_AO
+NU|pt_GQ|*pt_AO
+NU|pt_GW|*pt_AO
+NU|pt_LU|*pt_AO
+NU|pt_MO|*pt_AO
+NU|pt_MZ|*pt_AO
+NU|pt_PT|*pt_AO
+NU|pt_ST|*pt_AO
+NU|pt_TL|*pt_AO
+NU|zh_HK|紐埃島
+NU|zh_MO|*zh_HK
+NU|zh_TW|*zh_HK
 NZ|aa|New Zealand
 NZ|ab|*aa
 NZ|ae|*aa
@@ -32342,6 +33917,11 @@ NZ|yo|Ṣilandi Titun
 NZ|za|*aa
 NZ|zh|新西兰
 NZ|zu|i-New Zealand
+NZ|fa_AF|زیلاند جدید
+NZ|yo_BJ|Shilandi Titun
+NZ|zh_HK|紐西蘭
+NZ|zh_MO|*zh_HK
+NZ|zh_TW|*zh_HK
 OM|aa|Oman
 OM|ab|*aa
 OM|ae|*aa
@@ -32530,6 +34110,9 @@ OM|yo|Ọọma
 OM|za|*aa
 OM|zh|阿曼
 OM|zu|i-Oman
+OM|sw_CD|*ki
+OM|sw_KE|*ki
+OM|yo_BJ|Ɔɔma
 PA|aa|Panama
 PA|ab|*aa
 PA|ae|*aa
@@ -32718,6 +34301,10 @@ PA|yo|Paramá
 PA|za|*aa
 PA|zh|巴拿马
 PA|zu|i-Panama
+PA|fa_AF|پانامه
+PA|zh_HK|巴拿馬
+PA|zh_MO|*zh_HK
+PA|zh_TW|*zh_HK
 PE|aa|Peru
 PE|ab|*aa
 PE|ae|*aa
@@ -32906,6 +34493,10 @@ PE|yo|Pèérù
 PE|za|*aa
 PE|zh|秘鲁
 PE|zu|i-Peru
+PE|fa_AF|*ps
+PE|zh_HK|秘魯
+PE|zh_MO|*zh_HK
+PE|zh_TW|*zh_HK
 PF|aa|French Polynesia
 PF|ab|*aa
 PF|ae|*aa
@@ -33094,6 +34685,11 @@ PF|yo|Firenṣi Polinesia
 PF|za|*aa
 PF|zh|法属波利尼西亚
 PF|zu|i-French Polynesia
+PF|sw_KE|*ki
+PF|yo_BJ|Firenshi Polinesia
+PF|zh_HK|法屬波利尼西亞
+PF|zh_MO|*zh_HK
+PF|zh_TW|法屬玻里尼西亞
 PG|aa|Papua New Guinea
 PG|ab|*aa
 PG|ae|*aa
@@ -33282,6 +34878,11 @@ PG|yo|Paapu ti Giini
 PG|za|*aa
 PG|zh|巴布亚新几内亚
 PG|zu|i-Papua New Guinea
+PG|fa_AF|پاپوا نیو گینیا
+PG|sw_KE|Papua Guinea Mpya
+PG|zh_HK|巴布亞新畿內亞
+PG|zh_MO|*zh_HK
+PG|zh_TW|巴布亞紐幾內亞
 PH|aa|Philippines
 PH|ab|*aa
 PH|ae|*aa
@@ -33470,6 +35071,9 @@ PH|yo|*bm
 PH|za|*aa
 PH|zh|菲律宾
 PH|zu|i-Philippines
+PH|zh_HK|菲律賓
+PH|zh_MO|*zh_HK
+PH|zh_TW|*zh_HK
 PK|aa|Pakistan
 PK|ab|*aa
 PK|ae|*aa
@@ -33846,6 +35450,22 @@ PL|yo|*ki
 PL|za|*aa
 PL|zh|波兰
 PL|zu|i-Poland
+PL|fa_AF|پولند
+PL|pt_AO|Polónia
+PL|pt_CH|*pt_AO
+PL|pt_CV|*pt_AO
+PL|pt_GQ|*pt_AO
+PL|pt_GW|*pt_AO
+PL|pt_LU|*pt_AO
+PL|pt_MO|*pt_AO
+PL|pt_MZ|*pt_AO
+PL|pt_PT|*pt_AO
+PL|pt_ST|*pt_AO
+PL|pt_TL|*pt_AO
+PL|sw_KE|*ki
+PL|zh_HK|波蘭
+PL|zh_MO|*zh_HK
+PL|zh_TW|*zh_HK
 PM|aa|St. Pierre & Miquelon
 PM|ab|*aa
 PM|ae|*aa
@@ -34034,6 +35654,116 @@ PM|yo|Pẹẹri ati mikuloni
 PM|za|*aa
 PM|zh|圣皮埃尔和密克隆群岛
 PM|zu|i-Saint Pierre kanye ne-Miquelon
+PM|en_AG|St Pierre & Miquelon
+PM|en_AI|*en_AG
+PM|en_AT|*en_AG
+PM|en_AU|*en_AG
+PM|en_BB|*en_AG
+PM|en_BE|*en_AG
+PM|en_BM|*en_AG
+PM|en_BS|*en_AG
+PM|en_BW|*en_AG
+PM|en_BZ|*en_AG
+PM|en_CA|*ca
+PM|en_CC|*en_AG
+PM|en_CH|*en_AG
+PM|en_CK|*en_AG
+PM|en_CM|*en_AG
+PM|en_CX|*en_AG
+PM|en_CY|*en_AG
+PM|en_CZ|*en_AG
+PM|en_DE|*en_AG
+PM|en_DG|*en_AG
+PM|en_DK|*en_AG
+PM|en_DM|*en_AG
+PM|en_ER|*en_AG
+PM|en_ES|*en_AG
+PM|en_FI|*en_AG
+PM|en_FJ|*en_AG
+PM|en_FK|*en_AG
+PM|en_FM|*en_AG
+PM|en_FR|*en_AG
+PM|en_GB|*en_AG
+PM|en_GD|*en_AG
+PM|en_GG|*en_AG
+PM|en_GH|*en_AG
+PM|en_GI|*en_AG
+PM|en_GM|*en_AG
+PM|en_GS|*en_AG
+PM|en_GY|*en_AG
+PM|en_HK|*en_AG
+PM|en_HU|*en_AG
+PM|en_ID|*en_AG
+PM|en_IE|*en_AG
+PM|en_IL|*en_AG
+PM|en_IM|*en_AG
+PM|en_IN|*en_AG
+PM|en_IO|*en_AG
+PM|en_IT|*en_AG
+PM|en_JE|*en_AG
+PM|en_JM|*en_AG
+PM|en_KE|*en_AG
+PM|en_KI|*en_AG
+PM|en_KN|*en_AG
+PM|en_KY|*en_AG
+PM|en_LC|*en_AG
+PM|en_LR|*en_AG
+PM|en_LS|*en_AG
+PM|en_MG|*en_AG
+PM|en_MO|*en_AG
+PM|en_MS|*en_AG
+PM|en_MT|*en_AG
+PM|en_MU|*en_AG
+PM|en_MV|*en_AG
+PM|en_MW|*en_AG
+PM|en_MY|*en_AG
+PM|en_NA|*en_AG
+PM|en_NF|*en_AG
+PM|en_NG|*en_AG
+PM|en_NL|*en_AG
+PM|en_NO|*en_AG
+PM|en_NR|*en_AG
+PM|en_NU|*en_AG
+PM|en_NZ|*en_AG
+PM|en_PG|*en_AG
+PM|en_PK|*en_AG
+PM|en_PL|*en_AG
+PM|en_PN|*en_AG
+PM|en_PT|*en_AG
+PM|en_PW|*en_AG
+PM|en_RO|*en_AG
+PM|en_RW|*en_AG
+PM|en_SB|*en_AG
+PM|en_SC|*en_AG
+PM|en_SD|*en_AG
+PM|en_SE|*en_AG
+PM|en_SG|*en_AG
+PM|en_SH|*en_AG
+PM|en_SI|*en_AG
+PM|en_SK|*en_AG
+PM|en_SL|*en_AG
+PM|en_SS|*en_AG
+PM|en_SX|*en_AG
+PM|en_SZ|*en_AG
+PM|en_TC|*en_AG
+PM|en_TK|*en_AG
+PM|en_TO|*en_AG
+PM|en_TT|*en_AG
+PM|en_TV|*en_AG
+PM|en_TZ|*en_AG
+PM|en_UG|*en_AG
+PM|en_VC|*en_AG
+PM|en_VG|*en_AG
+PM|en_VU|*en_AG
+PM|en_WS|*en_AG
+PM|en_ZA|*en_AG
+PM|en_ZM|*en_AG
+PM|en_ZW|*en_AG
+PM|sw_KE|St. Pierre na Miquelon
+PM|yo_BJ|Pɛɛri ati mikuloni
+PM|zh_HK|聖皮埃與密克隆群島
+PM|zh_MO|*zh_HK
+PM|zh_TW|*zh_HK
 PN|aa|Pitcairn Islands
 PN|ab|*aa
 PN|ae|*aa
@@ -34222,6 +35952,11 @@ PN|yo|Pikarini
 PN|za|*aa
 PN|zh|皮特凯恩群岛
 PN|zu|i-Pitcairn Islands
+PN|fr_CA|îles Pitcairn
+PN|ur_IN|جزائر پٹکیرن
+PN|zh_HK|皮特凱恩島
+PN|zh_MO|*zh_HK
+PN|zh_TW|皮特肯群島
 PR|aa|Puerto Rico
 PR|ab|*aa
 PR|ae|*aa
@@ -34410,6 +36145,9 @@ PR|yo|Pọto Riko
 PR|za|*aa
 PR|zh|波多黎各
 PR|zu|i-Puerto Rico
+PR|sw_CD|Puetoriko
+PR|sw_KE|*ki
+PR|yo_BJ|Pɔto Riko
 PS|aa|Palestinian Territories
 PS|ab|*aa
 PS|ae|*aa
@@ -34598,6 +36336,24 @@ PS|yo|Agbègbè ara Palẹsítínì
 PS|za|*aa
 PS|zh|巴勒斯坦领土
 PS|zu|i-Palestinian Territories
+PS|en_CA|Palestinian territories
+PS|ps_PK|فلسطين سيمے
+PS|pt_AO|Territórios palestinianos
+PS|pt_CH|*pt_AO
+PS|pt_CV|*pt_AO
+PS|pt_GQ|*pt_AO
+PS|pt_GW|*pt_AO
+PS|pt_LU|*pt_AO
+PS|pt_MO|*pt_AO
+PS|pt_MZ|*pt_AO
+PS|pt_PT|*pt_AO
+PS|pt_ST|*pt_AO
+PS|pt_TL|*pt_AO
+PS|sw_KE|Himaya za Palestina
+PS|yo_BJ|Agbègbè ara Palɛsítínì
+PS|zh_HK|巴勒斯坦領土
+PS|zh_MO|*zh_HK
+PS|zh_TW|巴勒斯坦自治區
 PT|aa|Portugal
 PT|ab|*aa
 PT|ae|*aa
@@ -34786,6 +36542,8 @@ PT|yo|Pọ́túgà
 PT|za|*aa
 PT|zh|葡萄牙
 PT|zu|i-Portugal
+PT|fa_AF|*sd
+PT|yo_BJ|Pɔ́túgà
 PW|aa|Palau
 PW|ab|*aa
 PW|ae|*aa
@@ -34974,6 +36732,9 @@ PW|yo|Paalu
 PW|za|*aa
 PW|zh|帕劳
 PW|zu|i-Palau
+PW|zh_HK|帛琉
+PW|zh_MO|*zh_HK
+PW|zh_TW|*zh_HK
 PY|aa|Paraguay
 PY|ab|*aa
 PY|ae|*aa
@@ -35162,6 +36923,8 @@ PY|yo|Paraguye
 PY|za|*aa
 PY|zh|巴拉圭
 PY|zu|i-Paraguay
+PY|fa_AF|پاراگوای
+PY|sw_KE|*ki
 QA|aa|Qatar
 QA|ab|*aa
 QA|ae|*aa
@@ -35350,6 +37113,11 @@ QA|yo|Kota
 QA|za|*aa
 QA|zh|卡塔尔
 QA|zu|i-Qatar
+QA|sw_CD|*bm
+QA|sw_KE|*bm
+QA|zh_HK|卡塔爾
+QA|zh_MO|*zh_HK
+QA|zh_TW|卡達
 RE|aa|Réunion
 RE|ab|*aa
 RE|ae|*aa
@@ -35538,6 +37306,10 @@ RE|yo|Riuniyan
 RE|za|*aa
 RE|zh|留尼汪
 RE|zu|i-Réunion
+RE|fr_CA|la Réunion
+RE|zh_HK|留尼旺
+RE|zh_MO|*zh_HK
+RE|zh_TW|*zh_HK
 RO|aa|Romania
 RO|ab|*aa
 RO|ae|*aa
@@ -35726,6 +37498,43 @@ RO|yo|*ha
 RO|za|*aa
 RO|zh|罗马尼亚
 RO|zu|i-Romania
+RO|es_AR|*id
+RO|es_BO|*id
+RO|es_BR|*id
+RO|es_BZ|*id
+RO|es_CL|*id
+RO|es_CO|*id
+RO|es_CR|*id
+RO|es_CU|*id
+RO|es_DO|*id
+RO|es_EC|*id
+RO|es_GT|*id
+RO|es_HN|*id
+RO|es_MX|*id
+RO|es_NI|*id
+RO|es_PA|*id
+RO|es_PE|*id
+RO|es_PR|*id
+RO|es_PY|*id
+RO|es_SV|*id
+RO|es_US|*id
+RO|es_UY|*id
+RO|es_VE|*id
+RO|fa_AF|*ps
+RO|pt_AO|Roménia
+RO|pt_CH|*pt_AO
+RO|pt_CV|*pt_AO
+RO|pt_GQ|*pt_AO
+RO|pt_GW|*pt_AO
+RO|pt_LU|*pt_AO
+RO|pt_MO|*pt_AO
+RO|pt_MZ|*pt_AO
+RO|pt_PT|*pt_AO
+RO|pt_ST|*pt_AO
+RO|pt_TL|*pt_AO
+RO|zh_HK|羅馬尼亞
+RO|zh_MO|*zh_HK
+RO|zh_TW|*zh_HK
 RS|aa|Serbia
 RS|ab|*aa
 RS|ae|*aa
@@ -35914,6 +37723,10 @@ RS|yo|Sẹ́bíà
 RS|za|*aa
 RS|zh|塞尔维亚
 RS|zu|i-Serbia
+RS|yo_BJ|Sɛ́bíà
+RS|zh_HK|塞爾維亞
+RS|zh_MO|*zh_HK
+RS|zh_TW|*zh_HK
 RU|aa|Russia
 RU|ab|*aa
 RU|ae|*aa
@@ -36102,6 +37915,10 @@ RU|yo|Rọṣia
 RU|za|*aa
 RU|zh|俄罗斯
 RU|zu|i-Russia
+RU|yo_BJ|Rɔshia
+RU|zh_HK|俄羅斯
+RU|zh_MO|*zh_HK
+RU|zh_TW|*zh_HK
 RW|aa|Rwanda
 RW|ab|*aa
 RW|ae|*aa
@@ -36290,6 +38107,9 @@ RW|yo|*bm
 RW|za|*aa
 RW|zh|卢旺达
 RW|zu|i-Rwanda
+RW|zh_HK|盧旺達
+RW|zh_MO|*zh_HK
+RW|zh_TW|盧安達
 SA|aa|Saudi Arabia
 SA|ab|*aa
 SA|ae|*aa
@@ -36478,6 +38298,31 @@ SA|yo|*aa
 SA|za|*aa
 SA|zh|沙特阿拉伯
 SA|zu|i-Saudi Arabia
+SA|es_AR|*gl
+SA|es_BO|*gl
+SA|es_BR|*gl
+SA|es_BZ|*gl
+SA|es_CL|*gl
+SA|es_CO|*gl
+SA|es_CR|*gl
+SA|es_CU|*gl
+SA|es_DO|*gl
+SA|es_EC|*gl
+SA|es_GT|*gl
+SA|es_HN|*gl
+SA|es_MX|*gl
+SA|es_NI|*gl
+SA|es_PA|*gl
+SA|es_PE|*gl
+SA|es_PR|*gl
+SA|es_PY|*gl
+SA|es_SV|*gl
+SA|es_US|*gl
+SA|es_UY|*gl
+SA|es_VE|*gl
+SA|zh_HK|沙地阿拉伯
+SA|zh_MO|*zh_HK
+SA|zh_TW|沙烏地阿拉伯
 SB|aa|Solomon Islands
 SB|ab|*aa
 SB|ae|*aa
@@ -36666,6 +38511,11 @@ SB|yo|Etikun Solomoni
 SB|za|*aa
 SB|zh|所罗门群岛
 SB|zu|i-Solomon Islands
+SB|de_CH|Salomon-Inseln
+SB|ur_IN|جزائر سلیمان
+SB|zh_HK|所羅門群島
+SB|zh_MO|*zh_HK
+SB|zh_TW|索羅門群島
 SC|aa|Seychelles
 SC|ab|*aa
 SC|ae|*aa
@@ -36854,6 +38704,10 @@ SC|yo|Ṣeṣẹlẹsi
 SC|za|*aa
 SC|zh|塞舌尔
 SC|zu|i-Seychelles
+SC|yo_BJ|Sheshɛlɛsi
+SC|zh_HK|塞舌爾
+SC|zh_MO|*zh_HK
+SC|zh_TW|塞席爾
 SD|aa|Sudan
 SD|ab|*aa
 SD|ae|*aa
@@ -37042,6 +38896,11 @@ SD|yo|*ki
 SD|za|*aa
 SD|zh|苏丹
 SD|zu|i-Sudan
+SD|se_FI|*aa
+SD|sw_CD|*ki
+SD|zh_HK|蘇丹
+SD|zh_MO|*zh_HK
+SD|zh_TW|*zh_HK
 SE|aa|Sweden
 SE|ab|*aa
 SE|ae|*aa
@@ -37230,6 +39089,7 @@ SE|yo|Swidini
 SE|za|*aa
 SE|zh|瑞典
 SE|zu|i-Sweden
+SE|fa_AF|سویدن
 SG|aa|Singapore
 SG|ab|*aa
 SG|ae|*aa
@@ -37418,6 +39278,8 @@ SG|yo|Singapo
 SG|za|*aa
 SG|zh|新加坡
 SG|zu|i-Singapore
+SG|fa_AF|سینگاپور
+SG|sw_KE|Singapuri
 SH|aa|St. Helena
 SH|ab|*aa
 SH|ae|*aa
@@ -37606,6 +39468,115 @@ SH|yo|Hẹlena
 SH|za|*aa
 SH|zh|圣赫勒拿
 SH|zu|i-St. Helena
+SH|en_AG|St Helena
+SH|en_AI|*en_AG
+SH|en_AT|*en_AG
+SH|en_AU|*en_AG
+SH|en_BB|*en_AG
+SH|en_BE|*en_AG
+SH|en_BM|*en_AG
+SH|en_BS|*en_AG
+SH|en_BW|*en_AG
+SH|en_BZ|*en_AG
+SH|en_CA|*ak
+SH|en_CC|*en_AG
+SH|en_CH|*en_AG
+SH|en_CK|*en_AG
+SH|en_CM|*en_AG
+SH|en_CX|*en_AG
+SH|en_CY|*en_AG
+SH|en_CZ|*en_AG
+SH|en_DE|*en_AG
+SH|en_DG|*en_AG
+SH|en_DK|*en_AG
+SH|en_DM|*en_AG
+SH|en_ER|*en_AG
+SH|en_ES|*en_AG
+SH|en_FI|*en_AG
+SH|en_FJ|*en_AG
+SH|en_FK|*en_AG
+SH|en_FM|*en_AG
+SH|en_FR|*en_AG
+SH|en_GB|*en_AG
+SH|en_GD|*en_AG
+SH|en_GG|*en_AG
+SH|en_GH|*en_AG
+SH|en_GI|*en_AG
+SH|en_GM|*en_AG
+SH|en_GS|*en_AG
+SH|en_GY|*en_AG
+SH|en_HK|*en_AG
+SH|en_HU|*en_AG
+SH|en_ID|*en_AG
+SH|en_IE|*en_AG
+SH|en_IL|*en_AG
+SH|en_IM|*en_AG
+SH|en_IN|*en_AG
+SH|en_IO|*en_AG
+SH|en_IT|*en_AG
+SH|en_JE|*en_AG
+SH|en_JM|*en_AG
+SH|en_KE|*en_AG
+SH|en_KI|*en_AG
+SH|en_KN|*en_AG
+SH|en_KY|*en_AG
+SH|en_LC|*en_AG
+SH|en_LR|*en_AG
+SH|en_LS|*en_AG
+SH|en_MG|*en_AG
+SH|en_MO|*en_AG
+SH|en_MS|*en_AG
+SH|en_MT|*en_AG
+SH|en_MU|*en_AG
+SH|en_MV|*en_AG
+SH|en_MW|*en_AG
+SH|en_MY|*en_AG
+SH|en_NA|*en_AG
+SH|en_NF|*en_AG
+SH|en_NG|*en_AG
+SH|en_NL|*en_AG
+SH|en_NO|*en_AG
+SH|en_NR|*en_AG
+SH|en_NU|*en_AG
+SH|en_NZ|*en_AG
+SH|en_PG|*en_AG
+SH|en_PK|*en_AG
+SH|en_PL|*en_AG
+SH|en_PN|*en_AG
+SH|en_PT|*en_AG
+SH|en_PW|*en_AG
+SH|en_RO|*en_AG
+SH|en_RW|*en_AG
+SH|en_SB|*en_AG
+SH|en_SC|*en_AG
+SH|en_SD|*en_AG
+SH|en_SE|*en_AG
+SH|en_SG|*en_AG
+SH|en_SH|*en_AG
+SH|en_SI|*en_AG
+SH|en_SK|*en_AG
+SH|en_SL|*en_AG
+SH|en_SS|*en_AG
+SH|en_SX|*en_AG
+SH|en_SZ|*en_AG
+SH|en_TC|*en_AG
+SH|en_TK|*en_AG
+SH|en_TO|*en_AG
+SH|en_TT|*en_AG
+SH|en_TV|*en_AG
+SH|en_TZ|*en_AG
+SH|en_UG|*en_AG
+SH|en_VC|*en_AG
+SH|en_VG|*en_AG
+SH|en_VU|*en_AG
+SH|en_WS|*en_AG
+SH|en_ZA|*en_AG
+SH|en_ZM|*en_AG
+SH|en_ZW|*en_AG
+SH|yo_BJ|Hɛlena
+SH|zh_HK|聖赫勒拿島
+SH|zh_MO|*zh_HK
+SH|zh_TW|*zh_HK
 SI|aa|Slovenia
 SI|ab|*aa
 SI|ae|*aa
@@ -37794,6 +39765,21 @@ SI|yo|Silofania
 SI|za|*aa
 SI|zh|斯洛文尼亚
 SI|zu|i-Slovenia
+SI|fa_AF|سلونیا
+SI|pt_AO|Eslovénia
+SI|pt_CH|*pt_AO
+SI|pt_CV|*pt_AO
+SI|pt_GQ|*pt_AO
+SI|pt_GW|*pt_AO
+SI|pt_LU|*pt_AO
+SI|pt_MO|*pt_AO
+SI|pt_MZ|*pt_AO
+SI|pt_PT|*pt_AO
+SI|pt_ST|*pt_AO
+SI|pt_TL|*pt_AO
+SI|zh_HK|斯洛文尼亞
+SI|zh_MO|*zh_HK
+SI|zh_TW|斯洛維尼亞
 SJ|aa|Svalbard & Jan Mayen
 SJ|ab|*aa
 SJ|ae|*aa
@@ -37982,6 +39968,13 @@ SJ|yo|Sífábáàdì àti Jánì Máyẹ̀nì
 SJ|za|*aa
 SJ|zh|斯瓦尔巴和扬马延
 SJ|zu|i-Svalbard ne-Jan Mayen
+SJ|de_AT|Svalbard und Jan Mayen
+SJ|en_CA|Svalbard and Jan Mayen
+SJ|fa_AF|اسوالبارد و جان ماین
+SJ|yo_BJ|Sífábáàdì àti Jánì Máyɛ̀nì
+SJ|zh_HK|斯瓦爾巴特群島及揚馬延島
+SJ|zh_MO|*zh_HK
+SJ|zh_TW|挪威屬斯瓦巴及尖棉
 SK|aa|Slovakia
 SK|ab|*aa
 SK|ae|*aa
@@ -38170,6 +40163,7 @@ SK|yo|Silofakia
 SK|za|*aa
 SK|zh|斯洛伐克
 SK|zu|i-Slovakia
+SK|fa_AF|*ps
 SL|aa|Sierra Leone
 SL|ab|*aa
 SL|ae|*aa
@@ -38358,6 +40352,8 @@ SL|yo|Siria looni
 SL|za|*aa
 SL|zh|塞拉利昂
 SL|zu|i-Sierra Leone
+SL|fa_AF|*ur
+SL|zh_TW|獅子山
 SM|aa|San Marino
 SM|ab|*aa
 SM|ae|*aa
@@ -38546,6 +40542,20 @@ SM|yo|Sani Marino
 SM|za|*aa
 SM|zh|圣马力诺
 SM|zu|i-San Marino
+SM|pt_AO|São Marinho
+SM|pt_CH|*pt_AO
+SM|pt_CV|*pt_AO
+SM|pt_GQ|*pt_AO
+SM|pt_GW|*pt_AO
+SM|pt_LU|*pt_AO
+SM|pt_MO|*pt_AO
+SM|pt_MZ|*pt_AO
+SM|pt_PT|*pt_AO
+SM|pt_ST|*pt_AO
+SM|pt_TL|*pt_AO
+SM|zh_HK|聖馬力諾
+SM|zh_MO|*zh_HK
+SM|zh_TW|聖馬利諾
 SN|aa|Senegal
 SN|ab|*aa
 SN|ae|*aa
@@ -38734,6 +40744,11 @@ SN|yo|Sẹnẹga
 SN|za|*aa
 SN|zh|塞内加尔
 SN|zu|i-Senegal
+SN|fa_AF|سینیگال
+SN|yo_BJ|Sɛnɛga
+SN|zh_HK|塞內加爾
+SN|zh_MO|*zh_HK
+SN|zh_TW|*zh_HK
 SO|aa|Somalia
 SO|ab|*aa
 SO|ae|*aa
@@ -38922,6 +40937,10 @@ SO|yo|*aa
 SO|za|*aa
 SO|zh|索马里
 SO|zu|i-Somalia
+SO|fa_AF|سومالیه
+SO|zh_HK|索馬里
+SO|zh_MO|*zh_HK
+SO|zh_TW|索馬利亞
 SR|aa|Suriname
 SR|ab|*aa
 SR|ae|*aa
@@ -39110,6 +41129,9 @@ SR|yo|*bm
 SR|za|*aa
 SR|zh|苏里南
 SR|zu|i-Suriname
+SR|zh_HK|蘇里南
+SR|zh_MO|*zh_HK
+SR|zh_TW|蘇利南
 SS|aa|South Sudan
 SS|ab|*aa
 SS|ae|*aa
@@ -39298,6 +41320,9 @@ SS|yo|Gúúsù Sudan
 SS|za|*aa
 SS|zh|南苏丹
 SS|zu|i-South Sudan
+SS|zh_HK|南蘇丹
+SS|zh_MO|*zh_HK
+SS|zh_TW|*zh_HK
 ST|aa|São Tomé & Príncipe
 ST|ab|*aa
 ST|ae|*aa
@@ -39486,6 +41511,13 @@ ST|yo|Sao tomi ati piriiṣipi
 ST|za|*aa
 ST|zh|圣多美和普林西比
 ST|zu|i-São Tomé kanye ne-Príncipe
+ST|en_CA|*nd
+ST|sw_CD|Sao Tome na Prinsipe
+ST|sw_KE|*sw_CD
+ST|yo_BJ|Sao tomi ati piriishipi
+ST|zh_HK|聖多美和普林西比
+ST|zh_MO|*zh_HK
+ST|zh_TW|聖多美普林西比
 SV|aa|El Salvador
 SV|ab|*aa
 SV|ae|*aa
@@ -39674,6 +41706,23 @@ SV|yo|Ẹẹsáfádò
 SV|za|*aa
 SV|zh|萨尔瓦多
 SV|zu|i-El Salvador
+SV|fa_AF|السلوادور
+SV|pt_AO|*az
+SV|pt_CH|*az
+SV|pt_CV|*az
+SV|pt_GQ|*az
+SV|pt_GW|*az
+SV|pt_LU|*az
+SV|pt_MO|*az
+SV|pt_MZ|*az
+SV|pt_PT|*az
+SV|pt_ST|*az
+SV|pt_TL|*az
+SV|sw_KE|Elsalvado
+SV|yo_BJ|Ɛɛsáfádò
+SV|zh_HK|薩爾瓦多
+SV|zh_MO|*zh_HK
+SV|zh_TW|*zh_HK
 SX|aa|Sint Maarten
 SX|ab|*aa
 SX|ae|*aa
@@ -39862,6 +41911,22 @@ SX|yo|Síntì Mátẹ́ẹ̀nì
 SX|za|*aa
 SX|zh|荷属圣马丁
 SX|zu|i-Sint Maarten
+SX|fr_CA|Saint-Martin (Pays-Bas)
+SX|pt_AO|São Martinho (Sint Maarten)
+SX|pt_CH|*pt_AO
+SX|pt_CV|*pt_AO
+SX|pt_GQ|*pt_AO
+SX|pt_GW|*pt_AO
+SX|pt_LU|*pt_AO
+SX|pt_MO|*pt_AO
+SX|pt_MZ|*pt_AO
+SX|pt_PT|*pt_AO
+SX|pt_ST|*pt_AO
+SX|pt_TL|*pt_AO
+SX|yo_BJ|Síntì Mátɛ́ɛ̀nì
+SX|zh_HK|荷屬聖馬丁
+SX|zh_MO|*zh_HK
+SX|zh_TW|*zh_HK
 SY|aa|Syria
 SY|ab|*aa
 SY|ae|*aa
@@ -40050,6 +42115,10 @@ SY|yo|*ak
 SY|za|*aa
 SY|zh|叙利亚
 SY|zu|i-Syria
+SY|sw_KE|Shamu
+SY|zh_HK|敘利亞
+SY|zh_MO|*zh_HK
+SY|zh_TW|*zh_HK
 SZ|aa|Eswatini
 SZ|ab|*aa
 SZ|ae|*aa
@@ -40238,6 +42307,11 @@ SZ|yo|Saṣiland
 SZ|za|*aa
 SZ|zh|斯威士兰
 SZ|zu|i-Swaziland
+SZ|es_MX|*aa
+SZ|yo_BJ|Sashiland
+SZ|zh_HK|斯威士蘭
+SZ|zh_MO|*zh_HK
+SZ|zh_TW|史瓦帝尼
 TA|aa|TA
 TA|ab|*aa
 TA|ae|*aa
@@ -40426,6 +42500,10 @@ TA|yo|Tristan da Kunha
 TA|za|*aa
 TA|zh|特里斯坦-达库尼亚群岛
 TA|zu|i-Tristan da Cunha
+TA|ur_IN|ترسٹان دا کونیا
+TA|zh_HK|特里斯坦達庫尼亞群島
+TA|zh_MO|*zh_HK
+TA|zh_TW|*zh_HK
 TC|aa|Turks & Caicos Islands
 TC|ab|*aa
 TC|ae|*aa
@@ -40614,6 +42692,13 @@ TC|yo|Tọọki ati Etikun Kakọsi
 TC|za|*aa
 TC|zh|特克斯和凯科斯群岛
 TC|zu|i-Turks ne-Caicos Islands
+TC|en_CA|*nd
+TC|ps_PK|د ترکیے او کیکاسو ټاپو
+TC|ur_IN|جزائر کیکس و ترکیہ
+TC|yo_BJ|Tɔɔki ati Etikun Kakɔsi
+TC|zh_HK|特克斯和凱科斯群島
+TC|zh_MO|*zh_HK
+TC|zh_TW|土克斯及開科斯群島
 TD|aa|Chad
 TD|ab|*aa
 TD|ae|*aa
@@ -40802,6 +42887,11 @@ TD|yo|Ṣààdì
 TD|za|*aa
 TD|zh|乍得
 TD|zu|i-Chad
+TD|se_FI|*aa
+TD|sw_CD|*ki
+TD|sw_KE|*ki
+TD|yo_BJ|Shààdì
+TD|zh_TW|查德
 TF|aa|French Southern Territories
 TF|ab|*aa
 TF|ae|*aa
@@ -40990,6 +43080,22 @@ TF|yo|Agbègbè Gúúsù Faranṣé
 TF|za|*aa
 TF|zh|法属南部领地
 TF|zu|i-French Southern Territories
+TF|ps_PK|د فرانسے جنوبي سیمے
+TF|pt_AO|Territórios Austrais Franceses
+TF|pt_CH|*pt_AO
+TF|pt_CV|*pt_AO
+TF|pt_GQ|*pt_AO
+TF|pt_GW|*pt_AO
+TF|pt_LU|*pt_AO
+TF|pt_MO|*pt_AO
+TF|pt_MZ|*pt_AO
+TF|pt_PT|*pt_AO
+TF|pt_ST|*pt_AO
+TF|pt_TL|*pt_AO
+TF|yo_BJ|Agbègbè Gúúsù Faranshé
+TF|zh_HK|法屬南部領地
+TF|zh_MO|*zh_HK
+TF|zh_TW|法屬南部屬地
 TG|aa|Togo
 TG|ab|*aa
 TG|ae|*aa
@@ -41366,6 +43472,10 @@ TH|yo|*ki
 TH|za|*aa
 TH|zh|泰国
 TH|zu|i-Thailand
+TH|sw_KE|Thailandi
+TH|zh_HK|泰國
+TH|zh_MO|*zh_HK
+TH|zh_TW|*zh_HK
 TJ|aa|Tajikistan
 TJ|ab|*aa
 TJ|ae|*aa
@@ -41554,6 +43664,21 @@ TJ|yo|Takisitani
 TJ|za|*aa
 TJ|zh|塔吉克斯坦
 TJ|zu|i-Tajikistan
+TJ|fa_AF|*ps
+TJ|pt_AO|Tajiquistão
+TJ|pt_CH|*pt_AO
+TJ|pt_CV|*pt_AO
+TJ|pt_GQ|*pt_AO
+TJ|pt_GW|*pt_AO
+TJ|pt_LU|*pt_AO
+TJ|pt_MO|*pt_AO
+TJ|pt_MZ|*pt_AO
+TJ|pt_PT|*pt_AO
+TJ|pt_ST|*pt_AO
+TJ|pt_TL|*pt_AO
+TJ|zh_HK|塔吉克
+TJ|zh_MO|*zh_HK
+TJ|zh_TW|*zh_HK
 TK|aa|Tokelau
 TK|ab|*aa
 TK|ae|*aa
@@ -41742,6 +43867,20 @@ TK|yo|*aa
 TK|za|*aa
 TK|zh|托克劳
 TK|zu|i-Tokelau
+TK|pt_AO|Toquelau
+TK|pt_CH|*pt_AO
+TK|pt_CV|*pt_AO
+TK|pt_GQ|*pt_AO
+TK|pt_GW|*pt_AO
+TK|pt_LU|*pt_AO
+TK|pt_MO|*pt_AO
+TK|pt_MZ|*pt_AO
+TK|pt_PT|*pt_AO
+TK|pt_ST|*pt_AO
+TK|pt_TL|*pt_AO
+TK|zh_HK|托克勞群島
+TK|zh_MO|*zh_HK
+TK|zh_TW|*zh_HK
 TL|aa|Timor-Leste
 TL|ab|*aa
 TL|ae|*aa
@@ -41930,6 +44069,22 @@ TL|yo|Tímọ̀ Lẹsiti
 TL|za|*aa
 TL|zh|东帝汶
 TL|zu|i-Timor-Leste
+TL|de_CH|*lb
+TL|es_BR|Timor Oriental
+TL|es_BZ|*es_BR
+TL|es_CU|*es_BR
+TL|es_MX|*es_BR
+TL|es_PR|*es_BR
+TL|es_SV|*es_BR
+TL|es_US|*es_BR
+TL|es_UY|*es_BR
+TL|fr_CA|*aa
+TL|ru_UA|*kk
+TL|sw_CD|*ki
+TL|yo_BJ|Tímɔ̀ Lɛsiti
+TL|zh_HK|東帝汶
+TL|zh_MO|*zh_HK
+TL|zh_TW|*zh_HK
 TM|aa|Turkmenistan
 TM|ab|*aa
 TM|ae|*aa
@@ -42118,6 +44273,22 @@ TM|yo|Tọ́kìmẹ́nísítànì
 TM|za|*aa
 TM|zh|土库曼斯坦
 TM|zu|i-Turkmenistan
+TM|pt_AO|Turquemenistão
+TM|pt_CH|*pt_AO
+TM|pt_CV|*pt_AO
+TM|pt_GQ|*pt_AO
+TM|pt_GW|*pt_AO
+TM|pt_LU|*pt_AO
+TM|pt_MO|*pt_AO
+TM|pt_MZ|*pt_AO
+TM|pt_PT|*pt_AO
+TM|pt_ST|*pt_AO
+TM|pt_TL|*pt_AO
+TM|sw_KE|Turukimenstani
+TM|yo_BJ|Tɔ́kìmɛ́nísítànì
+TM|zh_HK|土庫曼
+TM|zh_MO|*zh_HK
+TM|zh_TW|*zh_HK
 TN|aa|Tunisia
 TN|ab|*aa
 TN|ae|*aa
@@ -42306,6 +44477,10 @@ TN|yo|Tuniṣia
 TN|za|*aa
 TN|zh|突尼斯
 TN|zu|i-Tunisia
+TN|yo_BJ|Tunishia
+TN|zh_HK|突尼西亞
+TN|zh_MO|*zh_HK
+TN|zh_TW|*zh_HK
 TO|aa|Tonga
 TO|ab|*aa
 TO|ae|*aa
@@ -42494,6 +44669,9 @@ TO|yo|*aa
 TO|za|*aa
 TO|zh|汤加
 TO|zu|i-Tonga
+TO|zh_HK|湯加
+TO|zh_MO|*zh_HK
+TO|zh_TW|東加
 TR|aa|Türkiye
 TR|ab|*aa
 TR|ae|*aa
@@ -42682,6 +44860,7 @@ TR|yo|Tọọki
 TR|za|*aa
 TR|zh|土耳其
 TR|zu|i-Turkey
+TR|yo_BJ|Tɔɔki
 TT|aa|Trinidad & Tobago
 TT|ab|*aa
 TT|ae|*aa
@@ -42870,6 +45049,21 @@ TT|yo|Tirinida ati Tobaga
 TT|za|*aa
 TT|zh|特立尼达和多巴哥
 TT|zu|i-Trinidad ne-Tobago
+TT|en_CA|*sn
+TT|pt_AO|Trindade e Tobago
+TT|pt_CH|*pt_AO
+TT|pt_CV|*pt_AO
+TT|pt_GQ|*pt_AO
+TT|pt_GW|*pt_AO
+TT|pt_LU|*pt_AO
+TT|pt_MO|*pt_AO
+TT|pt_MZ|*pt_AO
+TT|pt_PT|*pt_AO
+TT|pt_ST|*pt_AO
+TT|pt_TL|*pt_AO
+TT|zh_HK|千里達和多巴哥
+TT|zh_MO|*zh_HK
+TT|zh_TW|千里達及托巴哥
 TV|aa|Tuvalu
 TV|ab|*aa
 TV|ae|*aa
@@ -43058,6 +45252,9 @@ TV|yo|Tufalu
 TV|za|*aa
 TV|zh|图瓦卢
 TV|zu|i-Tuvalu
+TV|zh_HK|圖瓦盧
+TV|zh_MO|*zh_HK
+TV|zh_TW|吐瓦魯
 TW|aa|Taiwan
 TW|ab|*aa
 TW|ae|*aa
@@ -43246,6 +45443,10 @@ TW|yo|*ki
 TW|za|*aa
 TW|zh|*ja
 TW|zu|i-Taiwan
+TW|sw_KE|*ki
+TW|zh_HK|台灣
+TW|zh_MO|*zh_HK
+TW|zh_TW|*zh_HK
 TZ|aa|Tanzania
 TZ|ab|*aa
 TZ|ae|*aa
@@ -43434,6 +45635,9 @@ TZ|yo|Tàǹsáníà
 TZ|za|*aa
 TZ|zh|坦桑尼亚
 TZ|zu|i-Tanzania
+TZ|zh_HK|坦桑尼亞
+TZ|zh_MO|*zh_HK
+TZ|zh_TW|坦尚尼亞
 UA|aa|Ukraine
 UA|ab|*aa
 UA|ae|*aa
@@ -43622,6 +45826,10 @@ UA|yo|Ukarini
 UA|za|*aa
 UA|zh|乌克兰
 UA|zu|i-Ukraine
+UA|sw_KE|*lu
+UA|zh_HK|烏克蘭
+UA|zh_MO|*zh_HK
+UA|zh_TW|*zh_HK
 UG|aa|Uganda
 UG|ab|*aa
 UG|ae|*aa
@@ -43810,6 +46018,10 @@ UG|yo|*aa
 UG|za|*aa
 UG|zh|乌干达
 UG|zu|i-Uganda
+UG|fa_AF|یوگاندا
+UG|zh_HK|烏干達
+UG|zh_MO|*zh_HK
+UG|zh_TW|*zh_HK
 UM|aa|U.S. Outlying Islands
 UM|ab|*aa
 UM|ae|*aa
@@ -43998,6 +46210,134 @@ UM|yo|Àwọn Erékùsù Kékèké Agbègbè US
 UM|za|*aa
 UM|zh|美国本土外小岛屿
 UM|zu|*xh
+UM|bn_IN|মার্কিন যুক্তরাষ্ট্রের দূরবর্তী দ্বীপপুঞ্জ
+UM|en_AG|US Outlying Islands
+UM|en_AI|*en_AG
+UM|en_AT|*en_AG
+UM|en_AU|*en_AG
+UM|en_BB|*en_AG
+UM|en_BE|*en_AG
+UM|en_BM|*en_AG
+UM|en_BS|*en_AG
+UM|en_BW|*en_AG
+UM|en_BZ|*en_AG
+UM|en_CA|*en_AG
+UM|en_CC|*en_AG
+UM|en_CH|*en_AG
+UM|en_CK|*en_AG
+UM|en_CM|*en_AG
+UM|en_CX|*en_AG
+UM|en_CY|*en_AG
+UM|en_CZ|*en_AG
+UM|en_DE|*en_AG
+UM|en_DG|*en_AG
+UM|en_DK|*en_AG
+UM|en_DM|*en_AG
+UM|en_ER|*en_AG
+UM|en_ES|*en_AG
+UM|en_FI|*en_AG
+UM|en_FJ|*en_AG
+UM|en_FK|*en_AG
+UM|en_FM|*en_AG
+UM|en_FR|*en_AG
+UM|en_GB|*en_AG
+UM|en_GD|*en_AG
+UM|en_GG|*en_AG
+UM|en_GH|*en_AG
+UM|en_GI|*en_AG
+UM|en_GM|*en_AG
+UM|en_GS|*en_AG
+UM|en_GY|*en_AG
+UM|en_HK|*en_AG
+UM|en_HU|*en_AG
+UM|en_ID|*en_AG
+UM|en_IE|*en_AG
+UM|en_IL|*en_AG
+UM|en_IM|*en_AG
+UM|en_IN|*en_AG
+UM|en_IO|*en_AG
+UM|en_IT|*en_AG
+UM|en_JE|*en_AG
+UM|en_JM|*en_AG
+UM|en_KE|*en_AG
+UM|en_KI|*en_AG
+UM|en_KN|*en_AG
+UM|en_KY|*en_AG
+UM|en_LC|*en_AG
+UM|en_LR|*en_AG
+UM|en_LS|*en_AG
+UM|en_MG|*en_AG
+UM|en_MO|*en_AG
+UM|en_MS|*en_AG
+UM|en_MT|*en_AG
+UM|en_MU|*en_AG
+UM|en_MV|*en_AG
+UM|en_MW|*en_AG
+UM|en_MY|*en_AG
+UM|en_NA|*en_AG
+UM|en_NF|*en_AG
+UM|en_NG|*en_AG
+UM|en_NL|*en_AG
+UM|en_NO|*en_AG
+UM|en_NR|*en_AG
+UM|en_NU|*en_AG
+UM|en_NZ|*en_AG
+UM|en_PG|*en_AG
+UM|en_PK|*en_AG
+UM|en_PL|*en_AG
+UM|en_PN|*en_AG
+UM|en_PT|*en_AG
+UM|en_PW|*en_AG
+UM|en_RO|*en_AG
+UM|en_RW|*en_AG
+UM|en_SB|*en_AG
+UM|en_SC|*en_AG
+UM|en_SD|*en_AG
+UM|en_SE|*en_AG
+UM|en_SG|*en_AG
+UM|en_SH|*en_AG
+UM|en_SI|*en_AG
+UM|en_SK|*en_AG
+UM|en_SL|*en_AG
+UM|en_SS|*en_AG
+UM|en_SX|*en_AG
+UM|en_SZ|*en_AG
+UM|en_TC|*en_AG
+UM|en_TK|*en_AG
+UM|en_TO|*en_AG
+UM|en_TT|*en_AG
+UM|en_TV|*en_AG
+UM|en_TZ|*en_AG
+UM|en_UG|*en_AG
+UM|en_VC|*en_AG
+UM|en_VG|*en_AG
+UM|en_VU|*en_AG
+UM|en_WS|*en_AG
+UM|en_ZA|*en_AG
+UM|en_ZM|*en_AG
+UM|en_ZW|*en_AG
+UM|es_BR|Islas Ultramarinas de EE.UU.
+UM|es_BZ|*es_BR
+UM|es_CU|*es_BR
+UM|es_UY|*es_BR
+UM|fr_CA|îles mineures éloignées des États-Unis
+UM|pt_AO|Ilhas Menores Afastadas dos EUA
+UM|pt_CH|*pt_AO
+UM|pt_CV|*pt_AO
+UM|pt_GQ|*pt_AO
+UM|pt_GW|*pt_AO
+UM|pt_LU|*pt_AO
+UM|pt_MO|*pt_AO
+UM|pt_MZ|*pt_AO
+UM|pt_PT|*pt_AO
+UM|pt_ST|*pt_AO
+UM|pt_TL|*pt_AO
+UM|ru_UA|Малые Тихоокеанские Отдаленные Острова США
+UM|ur_IN|امریکی بیرونی جزائر
+UM|yo_BJ|Àwɔn Erékùsù Kékèké Agbègbè US
+UM|zh_HK|美國本土外小島嶼
+UM|zh_MO|*zh_HK
+UM|zh_TW|*zh_HK
 US|aa|United States
 US|ab|*aa
 US|ae|*aa
@@ -44186,6 +46526,10 @@ US|yo|Amẹrikà
 US|za|*aa
 US|zh|美国
 US|zu|i-United States
+US|yo_BJ|Amɛrikà
+US|zh_HK|美國
+US|zh_MO|*zh_HK
+US|zh_TW|*zh_HK
 UY|aa|Uruguay
 UY|ab|*aa
 UY|ae|*aa
@@ -44374,6 +46718,13 @@ UY|yo|Úrúgúwè
 UY|za|*aa
 UY|zh|乌拉圭
 UY|zu|i-Uruguay
+UY|ar_LY|أوروغواي
+UY|ar_SA|*ar_LY
+UY|fa_AF|یوروگوای
+UY|sw_KE|*ki
+UY|zh_HK|烏拉圭
+UY|zh_MO|*zh_HK
+UY|zh_TW|*zh_HK
 UZ|aa|Uzbekistan
 UZ|ab|*aa
 UZ|ae|*aa
@@ -44562,6 +46913,21 @@ UZ|yo|Nṣibẹkisitani
 UZ|za|*aa
 UZ|zh|乌兹别克斯坦
 UZ|zu|i-Uzbekistan
+UZ|pt_AO|Usbequistão
+UZ|pt_CH|*pt_AO
+UZ|pt_CV|*pt_AO
+UZ|pt_GQ|*pt_AO
+UZ|pt_GW|*pt_AO
+UZ|pt_LU|*pt_AO
+UZ|pt_MO|*pt_AO
+UZ|pt_MZ|*pt_AO
+UZ|pt_PT|*pt_AO
+UZ|pt_ST|*pt_AO
+UZ|pt_TL|*pt_AO
+UZ|yo_BJ|Nshibɛkisitani
+UZ|zh_HK|烏茲別克
+UZ|zh_MO|*zh_HK
+UZ|zh_TW|*zh_HK
 VA|aa|Vatican City
 VA|ab|*aa
 VA|ae|*aa
@@ -44750,6 +47116,11 @@ VA|yo|Ìlú Vatican
 VA|za|*aa
 VA|zh|梵蒂冈
 VA|zu|i-Vatican City
+VA|fr_CA|Cité du Vatican
+VA|sw_KE|Mji wa Vatikani
+VA|zh_HK|梵蒂岡
+VA|zh_MO|*zh_HK
+VA|zh_TW|*zh_HK
 VC|aa|St. Vincent & Grenadines
 VC|ab|*aa
 VC|ae|*aa
@@ -44938,6 +47309,115 @@ VC|yo|Fisẹnnti ati Genadina
 VC|za|*aa
 VC|zh|圣文森特和格林纳丁斯
 VC|zu|i-Saint Vincent ne-Grenadines
+VC|en_AG|St Vincent & the Grenadines
+VC|en_AI|*en_AG
+VC|en_AT|*en_AG
+VC|en_BB|*en_AG
+VC|en_BE|*en_AG
+VC|en_BM|*en_AG
+VC|en_BS|*en_AG
+VC|en_BW|*en_AG
+VC|en_BZ|*en_AG
+VC|en_CA|*nd
+VC|en_CC|*en_AG
+VC|en_CH|*en_AG
+VC|en_CK|*en_AG
+VC|en_CM|*en_AG
+VC|en_CX|*en_AG
+VC|en_CY|*en_AG
+VC|en_CZ|*en_AG
+VC|en_DE|*en_AG
+VC|en_DG|*en_AG
+VC|en_DK|*en_AG
+VC|en_DM|*en_AG
+VC|en_ER|*en_AG
+VC|en_ES|*en_AG
+VC|en_FI|*en_AG
+VC|en_FJ|*en_AG
+VC|en_FK|*en_AG
+VC|en_FM|*en_AG
+VC|en_FR|*en_AG
+VC|en_GB|*en_AG
+VC|en_GD|*en_AG
+VC|en_GG|*en_AG
+VC|en_GH|*en_AG
+VC|en_GI|*en_AG
+VC|en_GM|*en_AG
+VC|en_GS|*en_AG
+VC|en_GY|*en_AG
+VC|en_HK|*en_AG
+VC|en_HU|*en_AG
+VC|en_ID|*en_AG
+VC|en_IE|*en_AG
+VC|en_IL|*en_AG
+VC|en_IM|*en_AG
+VC|en_IN|*en_AG
+VC|en_IO|*en_AG
+VC|en_IT|*en_AG
+VC|en_JE|*en_AG
+VC|en_JM|*en_AG
+VC|en_KE|*en_AG
+VC|en_KI|*en_AG
+VC|en_KN|*en_AG
+VC|en_KY|*en_AG
+VC|en_LC|*en_AG
+VC|en_LR|*en_AG
+VC|en_LS|*en_AG
+VC|en_MG|*en_AG
+VC|en_MO|*en_AG
+VC|en_MS|*en_AG
+VC|en_MT|*en_AG
+VC|en_MU|*en_AG
+VC|en_MV|*en_AG
+VC|en_MW|*en_AG
+VC|en_MY|*en_AG
+VC|en_NA|*en_AG
+VC|en_NF|*en_AG
+VC|en_NG|*en_AG
+VC|en_NL|*en_AG
+VC|en_NO|*en_AG
+VC|en_NR|*en_AG
+VC|en_NU|*en_AG
+VC|en_NZ|*en_AG
+VC|en_PG|*en_AG
+VC|en_PK|*en_AG
+VC|en_PL|*en_AG
+VC|en_PN|*en_AG
+VC|en_PT|*en_AG
+VC|en_PW|*en_AG
+VC|en_RO|*en_AG
+VC|en_RW|*en_AG
+VC|en_SB|*en_AG
+VC|en_SC|*en_AG
+VC|en_SD|*en_AG
+VC|en_SE|*en_AG
+VC|en_SG|*en_AG
+VC|en_SH|*en_AG
+VC|en_SI|*en_AG
+VC|en_SK|*en_AG
+VC|en_SL|*en_AG
+VC|en_SS|*en_AG
+VC|en_SX|*en_AG
+VC|en_SZ|*en_AG
+VC|en_TC|*en_AG
+VC|en_TK|*en_AG
+VC|en_TO|*en_AG
+VC|en_TT|*en_AG
+VC|en_TV|*en_AG
+VC|en_TZ|*en_AG
+VC|en_UG|*en_AG
+VC|en_VC|*en_AG
+VC|en_VG|*en_AG
+VC|en_VU|*en_AG
+VC|en_WS|*en_AG
+VC|en_ZA|*en_AG
+VC|en_ZM|*en_AG
+VC|en_ZW|*en_AG
+VC|fa_AF|سنت وینسنت و گرنادین‌ها
+VC|yo_BJ|Fisɛnnti ati Genadina
+VC|zh_HK|聖文森特和格林納丁斯
+VC|zh_MO|*zh_HK
+VC|zh_TW|聖文森及格瑞那丁
 VE|aa|Venezuela
 VE|ab|*aa
 VE|ae|*aa
@@ -45126,6 +47606,12 @@ VE|yo|Fẹnẹṣuẹla
 VE|za|*aa
 VE|zh|委内瑞拉
 VE|zu|i-Venezuela
+VE|fa_AF|ونزویلا
+VE|fr_CA|Vénézuéla
+VE|yo_BJ|Fɛnɛshuɛla
+VE|zh_HK|委內瑞拉
+VE|zh_MO|*zh_HK
+VE|zh_TW|*zh_HK
 VG|aa|British Virgin Islands
 VG|ab|*aa
 VG|ae|*aa
@@ -45314,6 +47800,12 @@ VG|yo|Etíkun Fágínì ti ìlú Bírítísì
 VG|za|*aa
 VG|zh|英属维尔京群岛
 VG|zu|i-British Virgin Islands
+VG|fr_CA|îles Vierges britanniques
+VG|sw_KE|*ki
+VG|ur_IN|برطانوی جزائر ورجن
+VG|zh_HK|英屬維爾京群島
+VG|zh_MO|*zh_HK
+VG|zh_TW|英屬維京群島
 VI|aa|U.S. Virgin Islands
 VI|ab|*aa
 VI|ae|*aa
@@ -45502,6 +47994,129 @@ VI|yo|Etikun Fagini ti Amẹrika
 VI|za|*aa
 VI|zh|美属维尔京群岛
 VI|zu|i-U.S. Virgin Islands
+VI|en_AG|US Virgin Islands
+VI|en_AI|*en_AG
+VI|en_AT|*en_AG
+VI|en_AU|*en_AG
+VI|en_BB|*en_AG
+VI|en_BE|*en_AG
+VI|en_BM|*en_AG
+VI|en_BS|*en_AG
+VI|en_BW|*en_AG
+VI|en_BZ|*en_AG
+VI|en_CA|*en_AG
+VI|en_CC|*en_AG
+VI|en_CH|*en_AG
+VI|en_CK|*en_AG
+VI|en_CM|*en_AG
+VI|en_CX|*en_AG
+VI|en_CY|*en_AG
+VI|en_CZ|*en_AG
+VI|en_DE|*en_AG
+VI|en_DG|*en_AG
+VI|en_DK|*en_AG
+VI|en_DM|*en_AG
+VI|en_ER|*en_AG
+VI|en_ES|*en_AG
+VI|en_FI|*en_AG
+VI|en_FJ|*en_AG
+VI|en_FK|*en_AG
+VI|en_FM|*en_AG
+VI|en_FR|*en_AG
+VI|en_GB|*en_AG
+VI|en_GD|*en_AG
+VI|en_GG|*en_AG
+VI|en_GH|*en_AG
+VI|en_GI|*en_AG
+VI|en_GM|*en_AG
+VI|en_GS|*en_AG
+VI|en_GY|*en_AG
+VI|en_HK|*en_AG
+VI|en_HU|*en_AG
+VI|en_ID|*en_AG
+VI|en_IE|*en_AG
+VI|en_IL|*en_AG
+VI|en_IM|*en_AG
+VI|en_IN|*en_AG
+VI|en_IO|*en_AG
+VI|en_IT|*en_AG
+VI|en_JE|*en_AG
+VI|en_JM|*en_AG
+VI|en_KE|*en_AG
+VI|en_KI|*en_AG
+VI|en_KN|*en_AG
+VI|en_KY|*en_AG
+VI|en_LC|*en_AG
+VI|en_LR|*en_AG
+VI|en_LS|*en_AG
+VI|en_MG|*en_AG
+VI|en_MO|*en_AG
+VI|en_MS|*en_AG
+VI|en_MT|*en_AG
+VI|en_MU|*en_AG
+VI|en_MV|*en_AG
+VI|en_MW|*en_AG
+VI|en_MY|*en_AG
+VI|en_NA|*en_AG
+VI|en_NF|*en_AG
+VI|en_NG|*en_AG
+VI|en_NL|*en_AG
+VI|en_NO|*en_AG
+VI|en_NR|*en_AG
+VI|en_NU|*en_AG
+VI|en_NZ|*en_AG
+VI|en_PG|*en_AG
+VI|en_PK|*en_AG
+VI|en_PL|*en_AG
+VI|en_PN|*en_AG
+VI|en_PT|*en_AG
+VI|en_PW|*en_AG
+VI|en_RO|*en_AG
+VI|en_RW|*en_AG
+VI|en_SB|*en_AG
+VI|en_SC|*en_AG
+VI|en_SD|*en_AG
+VI|en_SE|*en_AG
+VI|en_SG|*en_AG
+VI|en_SH|*en_AG
+VI|en_SI|*en_AG
+VI|en_SK|*en_AG
+VI|en_SL|*en_AG
+VI|en_SS|*en_AG
+VI|en_SX|*en_AG
+VI|en_SZ|*en_AG
+VI|en_TC|*en_AG
+VI|en_TK|*en_AG
+VI|en_TO|*en_AG
+VI|en_TT|*en_AG
+VI|en_TV|*en_AG
+VI|en_TZ|*en_AG
+VI|en_UG|*en_AG
+VI|en_VC|*en_AG
+VI|en_VG|*en_AG
+VI|en_VU|*en_AG
+VI|en_WS|*en_AG
+VI|en_ZA|*en_AG
+VI|en_ZM|*en_AG
+VI|en_ZW|*en_AG
+VI|fr_CA|îles Vierges américaines
+VI|pt_AO|Ilhas Virgens dos EUA
+VI|pt_CH|*pt_AO
+VI|pt_CV|*pt_AO
+VI|pt_GQ|*pt_AO
+VI|pt_GW|*pt_AO
+VI|pt_LU|*pt_AO
+VI|pt_MO|*pt_AO
+VI|pt_MZ|*pt_AO
+VI|pt_PT|*pt_AO
+VI|pt_ST|*pt_AO
+VI|pt_TL|*pt_AO
+VI|sw_KE|*ki
+VI|ur_IN|امریکی جزائر ورجن
+VI|yo_BJ|Etikun Fagini ti Amɛrika
+VI|zh_HK|美屬維爾京群島
+VI|zh_MO|*zh_HK
+VI|zh_TW|美屬維京群島
 VN|aa|Vietnam
 VN|ab|*aa
 VN|ae|*aa
@@ -45690,6 +48305,19 @@ VN|yo|Fẹtinami
 VN|za|*aa
 VN|zh|越南
 VN|zu|i-Vietnam
+VN|fr_CA|*aa
+VN|pt_AO|Vietname
+VN|pt_CH|*pt_AO
+VN|pt_CV|*pt_AO
+VN|pt_GQ|*pt_AO
+VN|pt_GW|*pt_AO
+VN|pt_LU|*pt_AO
+VN|pt_MO|*pt_AO
+VN|pt_MZ|*pt_AO
+VN|pt_PT|*pt_AO
+VN|pt_ST|*pt_AO
+VN|pt_TL|*pt_AO
+VN|yo_BJ|Fɛtinami
 VU|aa|Vanuatu
 VU|ab|*aa
 VU|ae|*aa
@@ -45878,6 +48506,9 @@ VU|yo|Faniatu
 VU|za|*aa
 VU|zh|瓦努阿图
 VU|zu|i-Vanuatu
+VU|zh_HK|瓦努阿圖
+VU|zh_MO|*zh_HK
+VU|zh_TW|萬那杜
 WF|aa|Wallis & Futuna
 WF|ab|*aa
 WF|ae|*aa
@@ -46066,6 +48697,10 @@ WF|yo|Wali ati futuna
 WF|za|*aa
 WF|zh|瓦利斯和富图纳
 WF|zu|i-Wallis ne-Futuna
+WF|en_CA|*nd
+WF|zh_HK|瓦利斯群島和富圖那群島
+WF|zh_MO|*zh_HK
+WF|zh_TW|*zh_HK
 WS|aa|Samoa
 WS|ab|*aa
 WS|ae|*aa
@@ -46254,6 +48889,10 @@ WS|yo|Samọ
 WS|za|*aa
 WS|zh|萨摩亚
 WS|zu|i-Samoa
+WS|yo_BJ|Samɔ
+WS|zh_HK|薩摩亞
+WS|zh_MO|*zh_HK
+WS|zh_TW|*zh_HK
 XK|aa|XK
 XK|ab|*aa
 XK|ae|*aa
@@ -46442,6 +49081,7 @@ XK|yo|Kòsófò
 XK|za|*aa
 XK|zh|科索沃
 XK|zu|i-Kosovo
+XK|fa_AF|کوسوا
 YE|aa|Yemen
 YE|ab|*aa
 YE|ae|*aa
@@ -46630,6 +49270,20 @@ YE|yo|*ki
 YE|za|*aa
 YE|zh|也门
 YE|zu|i-Yemen
+YE|pt_AO|Iémen
+YE|pt_CH|*pt_AO
+YE|pt_CV|*pt_AO
+YE|pt_GQ|*pt_AO
+YE|pt_GW|*pt_AO
+YE|pt_LU|*pt_AO
+YE|pt_MO|*pt_AO
+YE|pt_MZ|*pt_AO
+YE|pt_PT|*pt_AO
+YE|pt_ST|*pt_AO
+YE|pt_TL|*pt_AO
+YE|zh_HK|也門
+YE|zh_MO|*zh_HK
+YE|zh_TW|葉門
 YT|aa|Mayotte
 YT|ab|*aa
 YT|ae|*aa
@@ -46818,6 +49472,21 @@ YT|yo|*lu
 YT|za|*aa
 YT|zh|马约特
 YT|zu|i-Mayotte
+YT|pt_AO|*to
+YT|pt_CH|*to
+YT|pt_CV|*to
+YT|pt_GQ|*to
+YT|pt_GW|*to
+YT|pt_LU|*to
+YT|pt_MO|*to
+YT|pt_MZ|*to
+YT|pt_PT|*to
+YT|pt_ST|*to
+YT|pt_TL|*to
+YT|sw_KE|*lu
+YT|zh_HK|馬約特
+YT|zh_MO|*zh_HK
+YT|zh_TW|馬約特島
 ZA|aa|South Africa
 ZA|ab|*aa
 ZA|ae|*aa
@@ -47006,6 +49675,7 @@ ZA|yo|Gúúṣù Áfíríkà
 ZA|za|*aa
 ZA|zh|南非
 ZA|zu|iNingizimu Afrika
+ZA|yo_BJ|Gúúshù Áfíríkà
 ZM|aa|Zambia
 ZM|ab|*aa
 ZM|ae|*aa
@@ -47194,6 +49864,10 @@ ZM|yo|Ṣamibia
 ZM|za|*aa
 ZM|zh|赞比亚
 ZM|zu|i-Zambia
+ZM|yo_BJ|Shamibia
+ZM|zh_HK|贊比亞
+ZM|zh_MO|*zh_HK
+ZM|zh_TW|尚比亞
 ZW|aa|Zimbabwe
 ZW|ab|*aa
 ZW|ae|*aa
@@ -47382,3 +50056,20 @@ ZW|yo|Ṣimibabe
 ZW|za|*aa
 ZW|zh|津巴布韦
 ZW|zu|iZimbabwe
+ZW|de_CH|*aa
+ZW|fa_AF|*ps
+ZW|pt_AO|Zimbabué
+ZW|pt_CH|*pt_AO
+ZW|pt_CV|*pt_AO
+ZW|pt_GQ|*pt_AO
+ZW|pt_GW|*pt_AO
+ZW|pt_LU|*pt_AO
+ZW|pt_MO|*pt_AO
+ZW|pt_MZ|*pt_AO
+ZW|pt_PT|*pt_AO
+ZW|pt_ST|*pt_AO
+ZW|pt_TL|*pt_AO
+ZW|yo_BJ|Shimibabe
+ZW|zh_HK|津巴布韋
+ZW|zh_MO|*zh_HK
+ZW|zh_TW|辛巴威

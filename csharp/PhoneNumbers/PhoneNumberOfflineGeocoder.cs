@@ -40,11 +40,18 @@ namespace PhoneNumbers
             Country = countryCode;
         }
 
-        public string GetDisplayCountry(string language)
+        public string GetDisplayCountry(string language) => GetDisplayCountry(language, "");
+
+        // java.util.Locale.getDisplayCountry(inLocale) names the country in inLocale's regional
+        // variant when it has one: zh_TW is Traditional Chinese, zh is Simplified.
+        internal string GetDisplayCountry(string language, string region)
         {
             if (string.IsNullOrEmpty(Country))
                 return "";
-            var name = GetCountryName(Country, language);
+            var name = string.IsNullOrEmpty(region) ? null : GetCountryName(Country, language + "_" + region);
+            if (name != null)
+                return name;
+            name = GetCountryName(Country, language);
             if (name != null)
                 return name;
             var lang = CultureInfo.CurrentCulture.TwoLetterISOLanguageName;
@@ -164,7 +171,7 @@ namespace PhoneNumbers
         {
             return regionCode is null or "ZZ" or PhoneNumberUtil.REGION_CODE_FOR_NON_GEO_ENTITY
                 ? ""
-                : new Locale("", regionCode).GetDisplayCountry(language.Language);
+                : new Locale("", regionCode).GetDisplayCountry(language.Language, language.Country);
         }
 
         /// <summary>
