@@ -21,7 +21,8 @@ namespace PhoneNumbers
 {
     /// <summary>
     /// Holds a map from ISO 3166-1 country code (e.g. GB) to a dict. Each dict maps from an
-    /// ISO 639-1 language code (e.g. ja) to the country's name in that language.
+    /// ISO 639-1 language code (e.g. ja) to the country's name in that language. A language with a
+    /// region (e.g. zh_TW) is present only where its name differs from the language's own.
     /// </summary>
     /// <remarks>
     /// The data lives in per-country binary resources built from

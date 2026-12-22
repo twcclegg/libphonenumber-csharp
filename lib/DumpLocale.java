@@ -52,12 +52,32 @@ class DumpLocale {
   private static void printProlog() {
     out.println("# Country names by language, generated from java.util.Locale by lib/DumpLocale.java.");
     out.println("# Format: <region code>|<ISO 639-1 language>|<name>");
+    out.println("# A language may carry a region (zh_TW); listed only where its name differs from the bare language's.");
     out.println("# Region codes are the ISO 3166-1 codes from Locale.getISOCountries(), plus AC, TA and XK.");
     out.println("# A name of *xx means 'the name for language xx in this country', stored once.");
     out.println("#");
     out.println("# Auto-generated file, do not edit by hand. Generation info:");
     printProperty("java.version");
     printProperty("java.vendor");
+  }
+
+  /*
+   * The locales whose region can change a country name, such as zh_TW, which is written in
+   * Traditional Chinese where zh is Simplified. Limited to the locales the JDK lists. For any other
+   * pairing it answers as for the bare language, except es_JP and the legacy codes mo and tl.
+   */
+  private static TreeSet<String> regionalLocales(String[] all_langs) {
+    TreeSet<String> iso_langs = new TreeSet<String>(Arrays.asList(all_langs));
+    TreeSet<String> regional = new TreeSet<String>();
+    for (Locale locale : Locale.getAvailableLocales()) {
+      if (iso_langs.contains(locale.getLanguage())
+          && locale.getCountry().length() == 2
+          && locale.getScript().isEmpty()
+          && locale.getVariant().isEmpty()) {
+        regional.add(locale.getLanguage() + "_" + locale.getCountry());
+      }
+    }
+    return regional;
   }
 
   public static void main(String[] args) throws UnsupportedEncodingException {
@@ -70,6 +90,7 @@ class DumpLocale {
     TreeSet<String> all_countries = new TreeSet<String>(Arrays.asList(Locale.getISOCountries()));
     all_countries.addAll(Arrays.asList("AC", "TA", "XK"));
     String[] all_langs = Locale.getISOLanguages();
+    TreeSet<String> regional_locales = regionalLocales(all_langs);
     for (String country: all_countries) {
       // Name => first language code that maps to that name, for this country only. Sharing one
       // map across countries lets a name claimed by an earlier country alias a language the
@@ -82,23 +103,36 @@ class DumpLocale {
         // For a code it has no name for in this language, Locale gives back the code itself
         // (for example "AC" in kl). Keep it: the Java geocoder returns that code too.
         if ((country_in_lang != null) && (country_in_lang.length() != 0)) {
-          String previous_lang = name_to_lang.get(country_in_lang);
-          out.print(country);
-          out.print("|");
-          out.print(lang);
-          out.print("|");
-          if (previous_lang != null) {
-            // Already seen this name before. Store it as "*<otherlang>"; this saves about 30%.
-            out.print("*");
-            out.println(previous_lang);
-          } else {
-            // First time we've seen this name
-            name_to_lang.put(country_in_lang, lang);
-            printName(country_in_lang);
-            out.println();
-          }
+          printEntry(country, lang, country_in_lang, name_to_lang);
         }
       }
+      for (String regional: regional_locales) {
+        String lang = regional.substring(0, regional.indexOf('_'));
+        String region = regional.substring(regional.indexOf('_') + 1);
+        String name = country_locale.getDisplayCountry(new Locale(lang, region));
+        if (name.length() != 0 && !name.equals(country_locale.getDisplayCountry(new Locale(lang)))) {
+          printEntry(country, regional, name, name_to_lang);
+        }
+      }
+    }
+  }
+
+  private static void printEntry(String country, String lang, String name,
+      HashMap<String, String> name_to_lang) {
+    String previous_lang = name_to_lang.get(name);
+    out.print(country);
+    out.print("|");
+    out.print(lang);
+    out.print("|");
+    if (previous_lang != null) {
+      // Already seen this name before. Store it as "*<otherlang>"; this saves about 30%.
+      out.print("*");
+      out.println(previous_lang);
+    } else {
+      // First time we've seen this name
+      name_to_lang.put(name, lang);
+      printName(name);
+      out.println();
     }
   }
 }

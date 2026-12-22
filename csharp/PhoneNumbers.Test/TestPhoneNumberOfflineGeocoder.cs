@@ -92,6 +92,42 @@ namespace PhoneNumbers.Test
     }
 
     /// <summary>
+    /// GetDescriptionForNumber with the real geocoding data, for locales whose region changes the
+    /// name of a country. These numbers have no area description, so the description is the country
+    /// name. Expected values come from the Java geocoder at upstream 48eba20 on JDK 25.0.5 (Temurin):
+    /// <c>getDescriptionForNumber(n, new Locale(language, region))</c>.
+    /// </summary>
+    public class TestGeocoderRegionalCountryNames
+    {
+        [Theory]
+        // Simplified Chinese for zh, Traditional for the regions that write it.
+        [InlineData("+49 1512 3456789", "zh", "", "\u5FB7\u56FD")]
+        [InlineData("+49 1512 3456789", "zh", "CN", "\u5FB7\u56FD")]
+        [InlineData("+49 1512 3456789", "zh", "TW", "\u5FB7\u570B")]
+        [InlineData("+49 1512 3456789", "zh", "HK", "\u5FB7\u570B")]
+        [InlineData("+49 1512 3456789", "zh", "MO", "\u5FB7\u570B")]
+        // Taiwan and Hong Kong name some countries differently.
+        [InlineData("+971 50 123 4567", "zh", "TW", "\u963F\u62C9\u4F2F\u806F\u5408\u5927\u516C\u570B")]
+        [InlineData("+971 50 123 4567", "zh", "HK", "\u963F\u62C9\u4F2F\u806F\u5408\u914B\u9577\u570B")]
+        [InlineData("+48 512 345 678", "pt", "BR", "Pol\u00F4nia")]
+        [InlineData("+48 512 345 678", "pt", "PT", "Pol\u00F3nia")]
+        // A region that changes nothing, or that the table does not know, uses the language's name.
+        [InlineData("+49 1512 3456789", "de", "AT", "Deutschland")]
+        [InlineData("+49 1512 3456789", "zh", "ZZ", "\u5FB7\u56FD")]
+        public void GetDescriptionForNumber_ShouldUseTheRegionOfTheLocaleLikeJava(
+            string number, string language, string region, string expected)
+        {
+            var phoneNumber = PhoneNumberUtil.GetInstance().Parse(number, "ZZ");
+            var geocoder = PhoneNumberOfflineGeocoder.GetInstance();
+            var locale = new Locale(language, region);
+
+            Assert.Equal(expected, geocoder.GetDescriptionForNumber(phoneNumber, locale));
+            // The user is in another region, so only the country is named.
+            Assert.Equal(expected, geocoder.GetDescriptionForNumber(phoneNumber, locale, "US"));
+        }
+    }
+
+    /// <summary>
     /// Unit tests for the geocoder, using the binary test geocoding data generated at build time
     /// from <c>resources/test/geocoding/</c> and embedded under <c>PhoneNumbers.Test.geocoding.*</c>.
     /// </summary>
