@@ -246,20 +246,12 @@ namespace PhoneNumbers.Extensions.Test
         [Fact]
         public void KeepsTheDigitsAndTheCursorsPlaceAmongThemForAnyNumber()
         {
-            const string separators = " -.()/\u00A0";
             var random = new Random(42);
             foreach (var region in Util.GetSupportedRegions().OrderBy(code => code, StringComparer.Ordinal))
             {
                 for (var n = 0; n < 40; n++)
                 {
-                    var builder = new StringBuilder(n % 2 == 0 ? "+" : "");
-                    for (var length = random.Next(1, 25); length > 0; length--)
-                    {
-                        if (random.Next(4) == 0)
-                            builder.Append(separators[random.Next(separators.Length)]);
-                        builder.Append((char)('0' + random.Next(10)));
-                    }
-                    var text = builder.ToString();
+                    var text = RandomNumber(random, n % 2 == 0 ? "+" : "");
                     var cursor = random.Next(text.Length + 1);
 
                     var (formatted, newCursor) = PhoneNumberInputFormatter.Format(text, cursor, region);
@@ -275,6 +267,19 @@ namespace PhoneNumbers.Extensions.Test
                     Assert.Equal(newCursor, cursorAgain);
                 }
             }
+        }
+
+        private static string RandomNumber(Random random, string prefix)
+        {
+            const string separators = " -.()/\u00A0";
+            var text = new StringBuilder(prefix);
+            for (var length = random.Next(1, 25); length > 0; length--)
+            {
+                if (random.Next(4) == 0)
+                    text.Append(separators[random.Next(separators.Length)]);
+                text.Append((char)('0' + random.Next(10)));
+            }
+            return text.ToString();
         }
 #pragma warning restore CA5394
 
