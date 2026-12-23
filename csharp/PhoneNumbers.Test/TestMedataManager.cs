@@ -16,7 +16,7 @@
 
 #nullable enable
 using System;
-using System.Collections.Generic;
+using System.Collections.Concurrent;
 using System.IO;
 using Xunit;
 
@@ -26,14 +26,15 @@ namespace PhoneNumbers.Test
     /// Some basic tests to check that the phone number metadata can be correctly loaded.
     /// </summary>
     /// <remarks>
-    /// Joined to the <c>TestMetadataTestCase</c> xunit collection so this class serializes with
-    /// the other tests that hit <see cref="MetadataManager"/> indirectly (via
-    /// <see cref="PhoneNumberMatcher"/> et al). <see cref="SetMetadataLoader_RoutesLookupsThroughCustomLoader"/>
-    /// installs a fake loader as a side effect; without serialization, parallel matcher tests
-    /// can briefly see the fake and fail to look up alternate formats.
+    /// <see cref="SetMetadataLoader_RoutesLookupsThroughCustomLoader"/> installs a fake loader in
+    /// <see cref="MetadataManager"/>'s static state for the length of the test. Every
+    /// <see cref="ShortNumberInfo"/> and <see cref="PhoneNumberMatcher"/> call in the assembly reads
+    /// through that state, so this class runs in the non-parallel
+    /// <see cref="MetadataManagerGlobalStateCollection"/>: no other test can see the fake, and none
+    /// can call into it while the test inspects what it recorded.
     /// <para/>Author: Lara Rennie
     /// </remarks>
-    [Collection("TestMetadataTestCase")]
+    [Collection(MetadataManagerGlobalStateCollection.Name)]
     public class TestMedataManager
     {
         [Fact]
@@ -93,12 +94,15 @@ namespace PhoneNumbers.Test
             Assert.Throws<ArgumentNullException>(() => MetadataManager.SetMetadataLoader(null!));
         }
 
+        // Records into a concurrent collection so that a lookup arriving from another thread can
+        // never invalidate the enumeration in the assertion above, even if the collection guarding
+        // this class is ever loosened.
         private sealed class RecordingLoader : IMetadataLoader
         {
-            public List<string> RequestedFiles { get; } = new();
+            public ConcurrentQueue<string> RequestedFiles { get; } = new();
             public Stream? LoadMetadata(string fileName)
             {
-                RequestedFiles.Add(fileName);
+                RequestedFiles.Enqueue(fileName);
                 return null;
             }
         }

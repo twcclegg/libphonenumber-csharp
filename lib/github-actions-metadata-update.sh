@@ -179,10 +179,6 @@ getLatestNugetRelease() {
         | tail -n 1
 }
 
-getReleaseDelta() {
-    ghApi "https://api.github.com/repos/$1/compare/$2...$3"
-}
-
 if [ -n "${UPSTREAM_TAG}" ]; then
     UPSTREAM_GITHUB_RELEASE_TAG="${UPSTREAM_TAG}"
     log "${UPSTREAM_REPOSITORY} release overridden to ${UPSTREAM_GITHUB_RELEASE_TAG}"
@@ -284,18 +280,37 @@ cleanup() {
 }
 trap cleanup EXIT
 
-COMPARE_JSON=$(getReleaseDelta "${UPSTREAM_REPOSITORY}" "v${DEPLOYED_NUGET_TAG}" "${UPSTREAM_GITHUB_RELEASE_TAG}")
-FILES=$(jq -er '.files // error("compare response contains no file list") | .[].filename' <<<"${COMPARE_JSON}")
+# Cloning upstream is safe in a dry run too: it only writes to the temporary directory.
+#
+# blob:none keeps the second fetch below cheap: the file list needs only the two commits' trees,
+# and the checkout of the release tag fetches the blobs it needs as it goes.
+UPSTREAM_CLONE="${WORK_DIR}/libphonenumber"
+git -c advice.detachedHead=false clone --quiet --depth 1 --filter=blob:none --branch "${UPSTREAM_GITHUB_RELEASE_TAG}" \
+    "https://github.com/${UPSTREAM_REPOSITORY}.git" "${UPSTREAM_CLONE}"
+
+git -C "${UPSTREAM_CLONE}" fetch --quiet --depth 1 --filter=blob:none --no-tags origin \
+    "+refs/tags/v${DEPLOYED_NUGET_TAG}:refs/tags/v${DEPLOYED_NUGET_TAG}" \
+    || fail 1 "could not fetch v${DEPLOYED_NUGET_TAG} from ${UPSTREAM_REPOSITORY} to diff against"
+
+# Every file that differs between the release this port last shipped and the one it is about to
+# ship, read from the clone rather than github's compare api: that api returns at most 300 files,
+# so a large release would have reached the gates below with the rest of the list silently cut
+# off. A tree diff has no cap and needs no history between the two tags.
+#
+# --no-renames reports a rename as the old and the new path, so a .java file moved or deleted is
+# still a .java path in the list, and diffing by object id needs no blobs. -z, then NUL to
+# newline, stops git quoting an unusual path ("a\nb.java") into something that no longer ends in
+# .java; a newline inside a name only splits it into extra lines, which can over-match the gates
+# but not under-match them.
+FILES=$(git -C "${UPSTREAM_CLONE}" diff --name-only --no-renames -z \
+    "refs/tags/v${DEPLOYED_NUGET_TAG}" HEAD | tr '\0' '\n') \
+    || fail 1 "could not list the files changed between v${DEPLOYED_NUGET_TAG} and ${UPSTREAM_GITHUB_RELEASE_TAG}"
 
 if [ -z "${FILES}" ]; then
-    fail 1 "no changed files reported between v${DEPLOYED_NUGET_TAG} and ${UPSTREAM_GITHUB_RELEASE_TAG}"
+    fail 1 "no changed files between v${DEPLOYED_NUGET_TAG} and ${UPSTREAM_GITHUB_RELEASE_TAG}"
 fi
 
-# The compare api returns at most 300 files, so the checks below can miss changes
-# in a very large release.
-if [ "$(jq -r '.files | length' <<<"${COMPARE_JSON}")" -ge 300 ]; then
-    warn "the compare api returned the maximum of 300 files, the change list may be truncated"
-fi
+log "upstream diff v${DEPLOYED_NUGET_TAG}..${UPSTREAM_GITHUB_RELEASE_TAG}: $(wc -l <<<"${FILES}" | tr -d ' ') files"
 
 JAVA_FILES=$(grep -E '\.java$' <<<"${FILES}" || true)
 if [ -n "${JAVA_FILES}" ]; then
@@ -319,11 +334,6 @@ if [ -n "${PROTO_FILES}" ]; then
     fi
 fi
 
-# Cloning upstream is safe either way: it only writes to the temporary directory,
-# and it is the last thing that can fail before the working tree is touched.
-git -c advice.detachedHead=false clone --quiet --depth 1 --branch "${UPSTREAM_GITHUB_RELEASE_TAG}" \
-    "https://github.com/${UPSTREAM_REPOSITORY}.git" "${WORK_DIR}/libphonenumber"
-
 # resources/metadata/ is ~1300 per-calling-code csv files (ranges, examples, operators,
 # shortcodes, ...) that upstream generates for its own tooling, about 72 MiB of the 87 MiB
 # resources/ used to weigh. Nothing in this port reads them: the build generates its binary
@@ -332,9 +342,23 @@ git -c advice.detachedHead=false clone --quiet --depth 1 --branch "${UPSTREAM_GI
 # script copied the whole upstream directory in one go.
 UPSTREAM_RESOURCES_EXCLUDES=(metadata)
 
-UPSTREAM_RESOURCES="${WORK_DIR}/libphonenumber/resources"
+UPSTREAM_RESOURCES="${UPSTREAM_CLONE}/resources"
 if [ -z "$(ls -A "${UPSTREAM_RESOURCES}" 2>/dev/null)" ]; then
     fail 1 "upstream resources directory is missing or empty"
+fi
+
+# resources/ is copied verbatim, so it may hold only regular files and directories. A symlink
+# would land in resources/ as a link to wherever upstream pointed it - and the build, the sync
+# commit and the NuGet package would all read or record that target, not upstream's data - and a
+# fifo or device node has no business in data files at all. Checked here, before the dry-run exit,
+# so a dry run reports it too; find does not follow links, so this also catches resources/ itself
+# being one. The excluded directories are checked as well: they are copied before they are removed.
+UNEXPECTED_ENTRIES=$(cd "${UPSTREAM_CLONE}" && find resources ! -type f ! -type d -print) \
+    || fail 1 "could not inspect the upstream resources directory"
+if [ -n "${UNEXPECTED_ENTRIES}" ]; then
+    fail ${EXIT_NEEDS_ATTENTION} \
+        "upstream ${UPSTREAM_GITHUB_RELEASE_TAG} resources contain entries that are neither regular files nor directories (symlinks, fifos, ...), refusing to copy them:
+${UNEXPECTED_ENTRIES}"
 fi
 
 # Everything past this point writes to the working tree or to github.
@@ -374,7 +398,8 @@ log "committing as ${METADATA_COMMIT_AUTHOR_NAME} <${METADATA_COMMIT_AUTHOR_EMAI
 
 rm -rf "${GITHUB_ACTION_WORKING_DIRECTORY:?}/resources"
 mkdir -p "${GITHUB_ACTION_WORKING_DIRECTORY}/resources"
-cp -r "${UPSTREAM_RESOURCES}/." "${GITHUB_ACTION_WORKING_DIRECTORY}/resources/"
+# -P never dereferences a link; the check above already refused any, this is only belt and braces.
+cp -RP "${UPSTREAM_RESOURCES}/." "${GITHUB_ACTION_WORKING_DIRECTORY}/resources/"
 
 # Upstream directories this port does not read, dropped again right after the copy. Kept as an
 # exclusion list rather than an allow-list on purpose: a copy-everything-then-remove keeps

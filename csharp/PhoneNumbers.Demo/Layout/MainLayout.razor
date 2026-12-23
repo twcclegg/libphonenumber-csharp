@@ -98,7 +98,7 @@
 
     <main class="app-layout__content">
         <div class="topbar">
-            <button class="icon-btn" @onclick="OpenSidebar" aria-label="Open navigation" aria-expanded="@_sidebarOpen">
+            <button class="icon-btn" @onclick="OpenSidebar" aria-label="Open navigation" aria-expanded="@(_sidebarOpen ? "true" : "false")">
                 <MenuIcon />
             </button>
             <span class="topbar__title">@_currentTitle</span>

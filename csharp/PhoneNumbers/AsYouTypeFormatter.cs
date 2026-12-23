@@ -751,10 +751,12 @@ namespace PhoneNumbers
                     return formattingTemplate.ToString(0, i + 1);
                 }
             }
-            if (possibleFormats.Count == 1)
+            if (possibleFormats.Count == 1 && formattingTemplate.Length > 0)
             {
                 // More digits are entered than we could handle, and there are no other valid patterns to
-                // try.
+                // try. When formattingTemplate is empty (e.g. after extracting a prefix and returning
+                // early on an exact match), leave ableToFormat true so the caller can match or build a
+                // template for the remaining pattern.
                 ableToFormat = false;
             }  // else, we just reset the formatting pattern.
             currentFormattingPattern = "";
