@@ -130,15 +130,15 @@ the suite on any PR that touches them.
   `assertOccurrences` and friends — `failTest` is the raw escape hatch, named that way because the
   scripts under test define their own `fail`.
 - **Nothing in the suite touches the network.** The release scripts are driven through the version
-  overrides they already have (`UPSTREAM_TAG`, `DEPLOYED_VERSION`) and, past that, through
-  `stubNetwork`, which puts a fake `curl` and a fake `git` on `PATH` so a test can say what the
-  upstream diff contains and still have the `.java`/`.proto` gates run for real. `fakeRepositoryRoot`
-  builds the clean-checkout-on-main the sync insists on, so the real one is never touched. Functions
+  overrides they already have (`UPSTREAM_TAG`, `DEPLOYED_VERSION`) and, past that, against
+  `fakeUpstream`, a small local repository with the two releases tagged. `stubNetwork` puts a `git`
+  on `PATH` that sends the upstream address there, so the sync's own clone, fetch and diff run for
+  real, and a `curl` that refuses everything. `fakeRepositoryRoot` builds the
+  clean-checkout-on-main the sync insists on, so the real one is never touched. Functions
   that only build a request body (`createRelease`, `dispatchPublish`, `armAutoMerge`) are tested by
   overriding `ghApi` and asserting on the payload.
 - A test needing something the machine lacks skips rather than fails: `requireCommand dotnet` (the
-  whole of `test-benchmark-tools.sh` without an SDK), `requireCommand javac` (the sync script stops
-  with exit 3 before any gate on a real run without a jdk), `requireBashVersion 4` (the changelog
+  whole of `test-benchmark-tools.sh` without an SDK), `requireBashVersion 4` (the changelog
   script uses `mapfile`). CI installs the SDK, which is why those cases are checked there.
 - The runner unsets `GITHUB_STEP_SUMMARY`, since most of these tests drive the scripts through their
   failure paths and would otherwise write fake release errors into the real CI job summary; the two

@@ -152,57 +152,67 @@ fakeRepositoryRoot() {
     git -c user.email="test@example.com" -c user.name="test" commit --quiet -m "fake checkout"
 }
 
-# stubNetwork <compare-api-json> - puts a fake curl and a fake git on PATH, so a test can drive the
-# sync script's gates with a given upstream diff and no network at all. The fake curl answers the
-# compare call and refuses anything else; the fake git passes everything through to the real one
-# except `clone`, which would otherwise fetch the whole upstream repository.
+# fakeUpstream <changed-path>... - a local repository standing in for google/libphonenumber, with the
+# two releases the sync script diffs: v9.0.39, and v9.0.40, which adds each of the paths given. The
+# script reads its list of changed files from a real `git diff` between those tags, so building real
+# commits tests that command rather than a canned answer to it. Leaves the path in UPSTREAM_DIR; a
+# test that needs a stranger history can commit to it and move a tag with upstreamTag.
+fakeUpstream() {
+    local path
+    UPSTREAM_DIR="${TEST_DIR}/upstream"
+    mkdir -p "${UPSTREAM_DIR}/resources"
+    git init --quiet "${UPSTREAM_DIR}"
+    # What github.com allows and a plain repository does not: the script makes a partial clone.
+    git -C "${UPSTREAM_DIR}" config uploadpack.allowFilter true
+    git -C "${UPSTREAM_DIR}" config uploadpack.allowAnySHA1InWant true
+    echo "old" >"${UPSTREAM_DIR}/resources/PhoneNumberMetadata.xml"
+    upstreamTag v9.0.39
+    for path in "$@"; do
+        mkdir -p "$(dirname "${UPSTREAM_DIR}/${path}")"
+        echo "new" >"${UPSTREAM_DIR}/${path}"
+    done
+    upstreamTag v9.0.40
+}
+
+# upstreamTag <tag> - commits whatever is in UPSTREAM_DIR and points <tag> at it.
+upstreamTag() {
+    git -C "${UPSTREAM_DIR}" add -A
+    git -C "${UPSTREAM_DIR}" -c user.email="test@example.com" -c user.name="test" -c commit.gpgsign=false \
+        commit --quiet --allow-empty -m "$1"
+    git -C "${UPSTREAM_DIR}" -c tag.gpgsign=false tag --force "$1" >/dev/null
+}
+
+# stubNetwork - puts a fake curl and a fake git on PATH, so a test can drive the sync script against
+# the repository fakeUpstream built with no network at all. The fake git is the real one with
+# https://github.com/google/libphonenumber.git pointed at that repository and every other github.com
+# address pointed at nothing; the fake curl refuses everything, because nothing before the end of a
+# dry run should call the api.
 stubNetwork() {
     local realGit
     realGit=$(command -v git)
     mkdir -p "${TEST_DIR}/bin"
-    printf '%s' "$1" >"${TEST_DIR}/compare.json"
 
     cat >"${TEST_DIR}/bin/curl" <<'CURL'
 #! /bin/bash
-for arg in "$@"; do
-    case "${arg}" in
-        *"/compare/"*)
-            cat "${TEST_DIR}/compare.json"
-            exit 0
-            ;;
-        *"/pulls?"*)
-            # No metadata PR open: the run is opening the first one rather than refreshing it.
-            printf '[]'
-            exit 0
-            ;;
-    esac
-done
 echo "fake curl: unexpected request: $*" >&2
 exit 7
 CURL
 
+    # insteadOf picks the longest match, so the upstream address wins over the catch-all. `git remote`
+    # reports rewritten addresses too, and the script reads the target repository from it, so that one
+    # is left alone; it makes no request.
     cat >"${TEST_DIR}/bin/git" <<GIT
 #! /bin/bash
-for arg in "\$@"; do
-    if [ "\${arg}" = "clone" ]; then
-        echo "fake git: refusing to clone upstream in a test" >&2
-        exit 90
-    fi
-done
-exec "${realGit}" "\$@"
+if [ "\$1" = "remote" ]; then
+    exec "${realGit}" "\$@"
+fi
+exec "${realGit}" \\
+    -c "url.file://${UPSTREAM_DIR}.insteadOf=https://github.com/google/libphonenumber.git" \\
+    -c "url.file://${TEST_DIR}/no-such-repository/.insteadOf=https://github.com/" \\
+    "\$@"
 GIT
 
     chmod +x "${TEST_DIR}/bin/curl" "${TEST_DIR}/bin/git"
     PATH="${TEST_DIR}/bin:${PATH}"
     export PATH
-}
-
-# compareResponse <filename>... - a compare api response listing exactly these changed files.
-compareResponse() {
-    local json="" name
-    for name in "$@"; do
-        [ -z "${json}" ] || json="${json},"
-        json="${json}{\"filename\":\"${name}\"}"
-    done
-    printf '{"files":[%s]}' "${json}"
 }

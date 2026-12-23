@@ -1,14 +1,13 @@
 #! /bin/bash
 # lib/github-actions-metadata-update.sh - the daily sync that decides whether a release happens.
 #
-# Covered here: the option parsing and every gate that runs before the script first reaches the
-# network, which is the part that answers "should there be a release at all". Both version lookups
-# are overridable (UPSTREAM_TAG, DEPLOYED_VERSION) precisely so that stretch can be exercised, so
-# these tests set both and never make a request.
+# Covered here: the option parsing, and every gate up to the end of a dry run - whether there is a
+# release to make at all, and whether the upstream diff is one an unattended run may ship. Both
+# version lookups are overridable (UPSTREAM_TAG, DEPLOYED_VERSION), and upstream itself is a small
+# local repository (see fakeUpstream in helpers.sh), so nothing here makes a request.
 #
-# Not covered here: the upstream clone, the .java/.proto diff gate, the copy, and the push - they
-# need the upstream repository and a token. A dry run against the real api is the way to exercise
-# those, and the syncing-upstream-metadata skill documents it.
+# Not covered here: what a real run does after that - the copy, the locale regeneration, the commit
+# and the push - which needs a token. The syncing-upstream-metadata skill documents that part.
 
 sync() { # [args...]
     runScript github-actions-metadata-update.sh "$@"
@@ -107,129 +106,149 @@ test_must_be_run_from_the_repository_root() {
     assertOutputContains "must be run from the root of the repository"
 }
 
+# Runs a dry run from a fake checkout against a fake upstream whose v9.0.40 adds these paths. A dry
+# run goes through every gate and then stops, saying what it would do, so "dry run complete" is how a
+# test sees that the gates let a release through.
+syncAgainstDiff() { # <changed-path>... [-- args...]
+    local paths=()
+    while [ $# -gt 0 ] && [ "$1" != "--" ]; do
+        paths+=("$1")
+        shift
+    done
+    [ $# -eq 0 ] || shift
+    # The + form because bash before 4.4 calls an empty array unbound under `set -u`.
+    fakeUpstream ${paths[@]+"${paths[@]}"}
+    syncAgainstUpstream "$@"
+}
+
+# The same, against whatever repository the test has already set up in UPSTREAM_DIR.
+syncAgainstUpstream() { # [args...]
+    fakeRepositoryRoot
+    stubNetwork
+    syncWithVersions v9.0.40 9.0.39 --dry-run "$@"
+}
+
+assertPassedTheGates() {
+    assertStatus 0
+    assertOutputContains "dry run complete, a real run would now:"
+}
+
+assertStoppedByTheGates() { # <expected-status>
+    assertStatus "$1"
+    assertOutputNotContains "dry run complete"
+}
+
 test_reports_the_release_it_would_cut() {
     # What a run announces before it starts changing anything: both overridden versions and the
-    # repository it resolved. Driven against the fake checkout and the stubs - an earlier version of
-    # this test ran in the real repository with no stubs, which made a live compare call and a real
-    # shallow clone of upstream on every run.
-    syncAgainstDiff "$(compareResponse "resources/PhoneNumberMetadata.xml")"
+    # repository it resolved.
+    syncAgainstDiff "resources/PhoneNumberMetadata.xml"
     assertOutputContains "google/libphonenumber release overridden to v9.0.40"
     assertOutputContains "libphonenumber-csharp version overridden to 9.0.39"
     # someone/their-fork comes from the fake checkout's origin remote: the runner clears
     # GITHUB_REPOSITORY, which resolveRepository would otherwise prefer, so this is the same on a
     # laptop and on a runner.
     assertOutputContains "target repository is someone/their-fork"
-    assertOutputContains "fake git: refusing to clone" \
-        "it should get as far as the clone, having asked nothing of the real network"
-    assertStatus 90
+    assertOutputContains "upstream diff v9.0.39..v9.0.40: 1 files"
+    assertPassedTheGates
 }
 
 # The .java / .proto gate: the one piece of this script that decides whether an unattended release
-# can ship a metadata bump whose Java side may need porting by hand. Driven through a fake curl, so
-# the upstream diff is whatever the test says it is and no request is made.
-
-# The sync script only warns about a missing jdk on a dry run; a real run stops with exit 3 before
-# it reaches any of the gates below, so these tests need javac and java present and skip without them.
-requireJdk() {
-    requireCommand javac
-    requireCommand java
-}
-
-syncAgainstDiff() { # <compare-json> [args...]
-    local compare="$1"
-    shift
-    requireJdk
-    fakeRepositoryRoot
-    stubNetwork "${compare}"
-    run env UPSTREAM_TAG=v9.0.40 DEPLOYED_VERSION=9.0.39 GITHUB_TOKEN=unused \
-        bash "${REPO_ROOT}/lib/github-actions-metadata-update.sh" "$@"
-}
+# can ship a metadata bump whose Java side may need porting by hand.
 
 test_stops_when_the_upstream_diff_contains_java_files() {
-    syncAgainstDiff "$(compareResponse \
+    syncAgainstDiff \
         "resources/PhoneNumberMetadata.xml" \
-        "java/libphonenumber/src/com/google/i18n/phonenumbers/PhoneNumberUtil.java")"
-    assertStatus 4
+        "java/libphonenumber/src/com/google/i18n/phonenumbers/PhoneNumberUtil.java"
+    assertStoppedByTheGates 4
     assertOutputContains "upstream diff contains java files:"
     assertOutputContains "PhoneNumberUtil.java"
     assertOutputContains "automatic update not possible"
-    assertOutputNotContains "fake git: refusing to clone" \
-        "the gate has to stop the run before the upstream clone"
 }
 
 test_stops_when_the_upstream_diff_contains_proto_files() {
-    syncAgainstDiff "$(compareResponse \
+    syncAgainstDiff \
         "resources/PhoneNumberMetadata.xml" \
-        "resources/phonemetadata.proto")"
-    assertStatus 4
+        "resources/phonemetadata.proto"
+    assertStoppedByTheGates 4
     assertOutputContains "upstream diff contains proto files:"
     assertOutputContains "has proto files, automatic update not possible"
 }
 
 test_the_java_check_can_be_overridden() {
-    # Reaching the clone is how a test sees the gate was passed: the fake git refuses it, which is
-    # the next thing the script does.
-    syncAgainstDiff "$(compareResponse \
+    syncAgainstDiff \
         "resources/PhoneNumberMetadata.xml" \
-        "java/libphonenumber/src/com/google/i18n/phonenumbers/PhoneNumberUtilTest.java")" \
-        --skip-java-check
+        "java/libphonenumber/src/com/google/i18n/phonenumbers/PhoneNumberUtilTest.java" \
+        -- --skip-java-check
     assertOutputContains "continuing anyway because --skip-java-check"
-    assertOutputContains "fake git: refusing to clone"
-    assertStatus 90
+    assertPassedTheGates
 }
 
 test_the_proto_check_can_be_overridden_by_environment() {
-    requireJdk
-    fakeRepositoryRoot
-    stubNetwork "$(compareResponse "resources/phonemetadata.proto")"
-    run env UPSTREAM_TAG=v9.0.40 DEPLOYED_VERSION=9.0.39 GITHUB_TOKEN=unused SKIP_PROTO_CHECK=true \
-        bash "${REPO_ROOT}/lib/github-actions-metadata-update.sh"
+    SKIP_PROTO_CHECK=true syncAgainstDiff "resources/phonemetadata.proto"
     assertOutputContains "continuing anyway because --skip-proto-check"
-    assertStatus 90
+    assertPassedTheGates
+}
+
+test_overriding_one_check_leaves_the_other_in_force() {
+    syncAgainstDiff "java/Some.java" "resources/phonemetadata.proto" -- --skip-java-check
+    assertStoppedByTheGates 4
+    assertOutputContains "has proto files, automatic update not possible"
 }
 
 test_a_diff_with_only_metadata_passes_the_gates() {
-    syncAgainstDiff "$(compareResponse \
+    syncAgainstDiff \
         "resources/PhoneNumberMetadata.xml" \
-        "resources/geocoding/en/44.txt")"
+        "resources/geocoding/en/44.txt"
     assertOutputNotContains "automatic update not possible"
-    assertOutputContains "fake git: refusing to clone"
-    assertStatus 90
+    assertPassedTheGates
 }
 
-test_stops_when_the_compare_response_lists_no_files() {
-    # An empty diff means the two tags are identical, or the api answered something unexpected;
-    # either way, syncing nothing and cutting a release off it would be worse than stopping.
-    #
-    # Asserted as "stops without cloning or committing" rather than on the message, because today it
-    # stops one step earlier than the script intends: `jq -er '.files // error(...)' | .[].filename`
-    # produces no output for an empty array, and `jq -e` exits 4 for that, so `set -e` ends the run
-    # before the "no changed files reported" line below it can report anything. Exit 4 is
-    # EXIT_NEEDS_ATTENTION, so the workflow still surfaces it as needing a human - but if that line
-    # is ever made reachable, this assertion is the one to update.
-    syncAgainstDiff '{"files":[]}'
-    if [ "${RUN_STATUS}" = "0" ]; then
-        failTest "an empty upstream diff must not cut a release: ${RUN_OUTPUT}"
-    fi
-    assertOutputNotContains "fake git: refusing to clone" "it must stop before the upstream clone"
-}
-
-test_stops_when_the_compare_response_has_no_file_list() {
-    syncAgainstDiff '{"message":"Not Found"}'
-    if [ "${RUN_STATUS}" = "0" ]; then
-        failTest "a compare response with no file list must stop the run: ${RUN_OUTPUT}"
-    fi
-    assertOutputContains "compare response contains no file list"
-}
-
-test_warns_when_the_compare_response_is_truncated() {
-    # The compare api caps at 300 files, so the gates above can miss a .java file in a huge release;
-    # the run says so rather than implying it checked everything.
-    local files="" i
+test_finds_a_java_file_in_a_very_large_diff() {
+    # The list used to come from github's compare api, which stops at 300 files, so a .java file past
+    # that point went unnoticed. This one sorts after 300 others.
+    local paths=() i
     for i in $(seq 1 300); do
-        files="${files}${files:+ }resources/geocoding/en/${i}.txt"
+        paths+=("a/${i}.txt")
     done
-    # shellcheck disable=SC2086 # deliberate word splitting: one argument per filename
-    syncAgainstDiff "$(compareResponse ${files})"
-    assertOutputContains "the compare api returned the maximum of 300 files"
+    syncAgainstDiff "${paths[@]}" "java/PhoneNumberUtil.java"
+    assertOutputContains "upstream diff v9.0.39..v9.0.40: 301 files"
+    assertStoppedByTheGates 4
+}
+
+test_finds_a_java_file_renamed_to_something_else() {
+    # git would report a rename under its new name alone, which no longer ends in .java.
+    fakeUpstream "java/PhoneNumberUtil.java"
+    upstreamTag v9.0.39
+    git -C "${UPSTREAM_DIR}" mv java/PhoneNumberUtil.java java/PhoneNumberUtil.kt
+    upstreamTag v9.0.40
+    syncAgainstUpstream
+    assertStoppedByTheGates 4
+    assertOutputContains "java/PhoneNumberUtil.java"
+}
+
+test_stops_when_nothing_changed_between_the_releases() {
+    # Two tags on the same content: cutting a release off that would be worse than stopping.
+    syncAgainstDiff
+    assertStoppedByTheGates 1
+    assertOutputContains "no changed files between v9.0.39 and v9.0.40"
+}
+
+test_stops_when_the_shipped_release_is_not_an_upstream_tag() {
+    # With nothing to diff against, the gates cannot say anything about the new release.
+    fakeUpstream "resources/PhoneNumberMetadata.xml"
+    git -C "${UPSTREAM_DIR}" tag --delete v9.0.39 >/dev/null
+    syncAgainstUpstream
+    assertStoppedByTheGates 1
+    assertOutputContains "could not fetch v9.0.39 from google/libphonenumber to diff against"
+}
+
+test_stops_when_upstream_resources_contain_a_symlink() {
+    # resources/ is copied verbatim, so a link would be copied as a link to wherever it points.
+    fakeUpstream "resources/PhoneNumberMetadata.xml"
+    ln -s /etc/hostname "${UPSTREAM_DIR}/resources/link.txt"
+    upstreamTag v9.0.40
+    syncAgainstUpstream
+    assertStoppedByTheGates 4
+    assertOutputContains "neither regular files nor directories"
+    assertOutputContains "resources/link.txt"
 }
