@@ -973,6 +973,41 @@ namespace PhoneNumbers.Test
         }
 
         [Fact]
+        public void TestAYTFAndRememberPositionAfterLateIddExtraction()
+        {
+            var formatter = phoneUtil.GetAsYouTypeFormatter(RegionCode.CL);
+
+            // Matches CL's 11-digit domestic format before the 4-digit IDD "1230" is extracted.
+            Assert.Equal("1", formatter.InputDigit('1'));
+            Assert.Equal("12", formatter.InputDigit('2'));
+            Assert.Equal("123", formatter.InputDigit('3'));
+            Assert.Equal("1230", formatter.InputDigit('0'));
+            Assert.Equal("1230 4", formatter.InputDigit('4'));
+            Assert.Equal("1230 49", formatter.InputDigit('9'));
+            Assert.Equal("1230 492", formatter.InputDigit('2'));
+            Assert.Equal("1230 492 0", formatter.InputDigit('0'));
+            Assert.Equal("1230 492 01", formatter.InputDigit('1'));
+            Assert.Equal("1230 492 012", formatter.InputDigit('2'));
+            Assert.Equal("1230 492 0123", formatter.InputDigit('3'));
+            // Overflows the 11-digit domestic format.
+            Assert.Equal("123049201234", formatter.InputDigit('4'));
+            // Extracts IDD "1230" and DE country code "49", matching DE's single variable-length format
+            // immediately without populating formattingTemplate.
+            Assert.Equal("1230 49 201 2345", formatter.InputDigitAndRememberPosition('5'));
+            Assert.Equal(16, formatter.GetRememberedPosition());
+            // Subsequent digits must keep formatting enabled and preserve the adjusted remembered position.
+            Assert.Equal("1230 49 201 23456", formatter.InputDigitAndRememberPosition('6'));
+            Assert.Equal(17, formatter.GetRememberedPosition());
+            Assert.Equal("1230 49 201 234567", formatter.InputDigit('7'));
+            Assert.Equal(17, formatter.GetRememberedPosition());
+            Assert.Equal("1230 49 201 2345678", formatter.InputDigit('8'));
+            Assert.Equal("1230 49 201 23456789", formatter.InputDigit('9'));
+            // Exceeds DE's 11-digit maximum format length; reverts to unformatted input and raw index.
+            Assert.Equal("123049201234567890", formatter.InputDigit('0'));
+            Assert.Equal(14, formatter.GetRememberedPosition());
+        }
+
+        [Fact]
         public void TestInputDigit_KeepsEchoingWithinMaxInputStringLength()
         {
             // A plausible, if unusually long, real-world entry (national number, verbose extension,

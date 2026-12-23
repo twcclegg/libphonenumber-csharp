@@ -14,6 +14,7 @@ ones every change must respect.
 dotnet build csharp/PhoneNumbers.Demo
 dotnet run --project csharp/PhoneNumbers.Demo          # open the URL the SDK prints
 dotnet test csharp/PhoneNumbers.Demo.Tests             # bUnit; must report a test count, not "No test is available"
+dotnet test csharp/PhoneNumbers.Demo.E2E               # Playwright, against the published site (needs Chromium once: see its AGENTS.md)
 dotnet publish csharp/PhoneNumbers.Demo -c Release     # what GitHub Pages serves
 ```
 
@@ -35,6 +36,9 @@ drops the xunit runner assets, so `dotnet test` exits 0 having discovered zero t
 - **Every logic change gets a bUnit test** in `csharp/PhoneNumbers.Demo.Tests/` (`Pages/`, `Layout/`
   or `Components/`, mirroring the source tree), asserting on what the user sees — never on CSS,
   class names, or implementation details.
+- **Browser (E2E) tests in `csharp/PhoneNumbers.Demo.E2E/` only for what bUnit can't see**: the
+  trimmed WASM build, deployment wiring, the `index.html` JavaScript, real focus/storage/viewport,
+  and the axe audit. One flow per feature there, not one test per case; read its `AGENTS.md` first.
 - Use `PhoneNumberUtil.GetInstance()`; never construct a new instance. Wrap `Parse` in
   `try/catch (NumberParseException)` and show the error inline with `.error-message`.
 - Don't hand-edit `resources/` and don't add server-side dependencies.

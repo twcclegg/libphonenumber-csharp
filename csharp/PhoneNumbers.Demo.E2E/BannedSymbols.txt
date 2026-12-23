@@ -1,0 +1,14 @@
+M:System.Threading.Tasks.Task.Delay(System.Int32);A fixed wait is a flaky test. Await an auto-waiting Expect(...) assertion instead.
+M:System.Threading.Tasks.Task.Delay(System.Int32,System.Threading.CancellationToken);A fixed wait is a flaky test. Await an auto-waiting Expect(...) assertion instead.
+M:System.Threading.Tasks.Task.Delay(System.TimeSpan);A fixed wait is a flaky test. Await an auto-waiting Expect(...) assertion instead.
+M:System.Threading.Tasks.Task.Delay(System.TimeSpan,System.Threading.CancellationToken);A fixed wait is a flaky test. Await an auto-waiting Expect(...) assertion instead.
+M:System.Threading.Tasks.Task.Delay(System.TimeSpan,System.TimeProvider);A fixed wait is a flaky test. Await an auto-waiting Expect(...) assertion instead.
+M:System.Threading.Tasks.Task.Delay(System.TimeSpan,System.TimeProvider,System.Threading.CancellationToken);A fixed wait is a flaky test. Await an auto-waiting Expect(...) assertion instead.
+M:System.Threading.Thread.Sleep(System.Int32);A fixed wait is a flaky test. Await an auto-waiting Expect(...) assertion instead.
+M:System.Threading.Thread.Sleep(System.TimeSpan);A fixed wait is a flaky test. Await an auto-waiting Expect(...) assertion instead.
+M:Microsoft.Playwright.IPage.WaitForTimeoutAsync(System.Single);A fixed wait is a flaky test. Await an auto-waiting Expect(...) assertion instead.
+M:Microsoft.Playwright.IFrame.WaitForTimeoutAsync(System.Single);A fixed wait is a flaky test. Await an auto-waiting Expect(...) assertion instead.
+M:Microsoft.Playwright.ILocator.IsVisibleAsync(Microsoft.Playwright.LocatorIsVisibleOptions);Reads the state once without waiting. Use Expect(locator).ToBeVisibleAsync() instead.
+M:Microsoft.Playwright.ILocator.IsHiddenAsync(Microsoft.Playwright.LocatorIsHiddenOptions);Reads the state once without waiting. Use Expect(locator).ToBeHiddenAsync() instead.
+M:Microsoft.Playwright.IPage.IsVisibleAsync(System.String,Microsoft.Playwright.PageIsVisibleOptions);Reads the state once without waiting. Use Expect(locator).ToBeVisibleAsync() instead.
+M:Microsoft.Playwright.IPage.IsHiddenAsync(System.String,Microsoft.Playwright.PageIsHiddenOptions);Reads the state once without waiting. Use Expect(locator).ToBeHiddenAsync() instead.
