@@ -3,6 +3,9 @@ name: Deploy Demo & Docs to GitHub Pages
 on:
   push:
     branches: [main]
+    # Keep in step with the `changes` job in build_and_run_demo_tests.yml: every path that goes
+    # into the published demo belongs in both lists. docs/ and docfx/ feed only the docs site and
+    # are listed here alone.
     paths:
       - 'csharp/PhoneNumbers.Demo/**'
       - 'csharp/PhoneNumbers/**'
@@ -36,6 +39,8 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-24.04-arm
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -73,3 +78,39 @@ jobs:
 
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # The E2E smoke tests against the site just deployed: what the PR's in-process stand-in for
+  # Pages can only imitate (Pages' own 404 handling and caching, the docs beside the demo). It
+  # doesn't roll anything back; it turns "a user notices" into a red run minutes after a deploy.
+  smoke:
+    needs: deploy
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    # Replaces the workflow's pages/id-token grants, which only the deploy needs.
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          dotnet-version: 10.x
+      - name: Build E2E tests
+        run: dotnet build PhoneNumbers.Demo.E2E/PhoneNumbers.Demo.E2E.csproj -c Release
+        working-directory: ./csharp
+      - name: Install Chromium
+        run: pwsh PhoneNumbers.Demo.E2E/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
+        working-directory: ./csharp
+      - name: Smoke-test the live site
+        run: dotnet test PhoneNumbers.Demo.E2E/PhoneNumbers.Demo.E2E.csproj -c Release --no-build --filter Category=Smoke --verbosity normal
+        working-directory: ./csharp
+        env:
+          DEMO_BASE_URL: ${{ needs.deploy.outputs.page_url }}
+      - name: Upload Playwright traces
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: demo-smoke-traces
+          path: artifacts/demo-e2e/traces/
+          retention-days: 7

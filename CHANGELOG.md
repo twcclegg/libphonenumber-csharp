@@ -56,6 +56,23 @@ in the README for why staying current matters even for patch-looking bumps.
 
 <!-- next-entry -->
 
+## [v9.0.46](https://github.com/twcclegg/libphonenumber-csharp/compare/v9.0.45...v9.0.46) - 2026-12-22
+
+Metadata sync to upstream [libphonenumber v9.0.46](https://github.com/google/libphonenumber/releases/tag/v9.0.46).
+
+### What's Changed
+* test: make the flaky tests deterministic and add rules against new ones by @wmundev in https://github.com/twcclegg/libphonenumber-csharp/pull/544
+* ci: stop trusting the benchmark artifact in the PR comment workflow by @wmundev in https://github.com/twcclegg/libphonenumber-csharp/pull/547
+* fix: close the metadata sync's truncated-diff and symlink gaps by @wmundev in https://github.com/twcclegg/libphonenumber-csharp/pull/548
+* fix: compare MetadataFilter field identifiers ordinally by @menes97 in https://github.com/twcclegg/libphonenumber-csharp/pull/557
+* test(demo): add Playwright browser tests against the published site by @wmundev in https://github.com/twcclegg/libphonenumber-csharp/pull/561
+* test: snapshot the public API of both packages by @wmundev in https://github.com/twcclegg/libphonenumber-csharp/pull/540
+* fix: keep as-you-type formatting enabled when the template is empty by @twcclegg in https://github.com/twcclegg/libphonenumber-csharp/pull/565
+
+### New Contributors
+* @menes97 made their first contribution in https://github.com/twcclegg/libphonenumber-csharp/pull/557
+* feat: automatic upgrade to v9.0.46 by @libphonenumber-csharp-bot in https://github.com/twcclegg/libphonenumber-csharp/pull/569
+
 ## [v9.0.45](https://github.com/twcclegg/libphonenumber-csharp/compare/v9.0.44...v9.0.45) - 2026-12-05
 
 Metadata sync to upstream [libphonenumber v9.0.45](https://github.com/google/libphonenumber/releases/tag/v9.0.45).

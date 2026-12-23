@@ -27,6 +27,8 @@ automatically every ~two weeks; the library compiles it to binaries at build tim
   `csharp/PhoneNumbers.BenchmarkTools/` — CI-only comparison tool (not in the solution).
 - `csharp/PhoneNumbers.Demo/` (+ `.Tests/`) — Blazor WASM demo on GitHub Pages; also proves the
   library works trimmed. Has its own `AGENTS.md`.
+- `csharp/PhoneNumbers.Demo.E2E/` — Playwright browser tests against the published demo (not in
+  the solution). Has its own `AGENTS.md`.
 - `csharp/PhoneNumbers.Fuzz/` — SharpFuzz/libFuzzer target, run weekly (not in the solution).
 - `resources/` — upstream XML metadata plus `geocoding/`, `carrier/`, `timezones/`, & protos;
   `resources/locale/country_names.txt` is generated here by `lib/DumpLocale.java`.
@@ -88,10 +90,12 @@ dotnet test csharp/PhoneNumbers.Test --filter "FullyQualifiedName~TestPhoneNumbe
   an empty one.
 - **Adding a public member to `csharp/PhoneNumbers/` needs explicit sign-off from the user, as its
   own decision.** Package validation only catches breaks against the published baseline — never
-  additions, so nothing automated will object. "It matches an existing pattern" is not permission —
-  `IMetadataLoader`/`SetMetadataLoader` and `PrewarmRegionsAsync` were added on exactly that
-  reasoning and both were regretted. Ask, every time. `PhoneNumbers.Extensions` is exempt and
-  exists to grow.
+  additions. `TestPublicApiSnapshot` does see them: any added, changed or removed public member
+  fails it until `csharp/PhoneNumbers.Test/PublicApi/PhoneNumbers.approved.txt` is updated, so the
+  change is a diff to that file in the PR — but updating the file is not the sign-off. "It matches
+  an existing pattern" is not permission — `IMetadataLoader`/`SetMetadataLoader` and
+  `PrewarmRegionsAsync` were added on exactly that reasoning and both were regretted. Ask, every
+  time. `PhoneNumbers.Extensions` is exempt and exists to grow.
 - **Never build a metadata-derived regex with `RegexOptions.Compiled`.** It shipped as a regression
   three times; `TestPhoneRegex.MetadataPatternsAreNeverCompiled` guards it. Go through
   `RegexCache` / `PhoneRegex` rather than constructing `Regex` on a call path.
@@ -109,6 +113,9 @@ dotnet test csharp/PhoneNumbers.Test --filter "FullyQualifiedName~TestPhoneNumbe
   No sleeps, no wall clock (use `FakeTimeProvider`), and no reliance on another test having run
   first. A flaky test is fixed at its cause and proved with repeated runs, never rerun until
   green, retried or skipped. See the `writing-tests` skill.
+- **The demo's browser (E2E) suite is for browser-only failures.** Trimming, deployment wiring,
+  `index.html` JavaScript, real focus/storage/viewport and axe audits go there; edge cases go in
+  bUnit or the library's tests. See `csharp/PhoneNumbers.Demo.E2E/AGENTS.md`.
 - **No JavaScript in `lib/`.** CI/build tooling is bash (+`jq`) or a small C# console tool.
 - **A PR's title and body describe its final state, never its editing history.** Commit subjects use
   conventional prefixes (`feat:`, `fix:`, `perf:`, `ci:`, `test:`, `docs:`, `refactor:`).
