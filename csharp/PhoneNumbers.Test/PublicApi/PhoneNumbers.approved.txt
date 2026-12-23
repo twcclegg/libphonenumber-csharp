@@ -316,14 +316,12 @@ namespace PhoneNumbers
         public bool HasCountryCode { get; }
         public bool HasCountryCodeSource { get; }
         public bool HasExtension { get; }
-        [System.Obsolete("Use HasNumberOfLeadingZeros")]
         public bool HasItalianLeadingZero { get; }
         public bool HasNationalNumber { get; }
         public bool HasNumberOfLeadingZeros { get; }
         public bool HasPreferredDomesticCarrierCode { get; }
         public bool HasRawInput { get; }
         public bool IsInitialized { get; }
-        [System.Obsolete("Use HasNumberOfLeadingZeros")]
         public bool ItalianLeadingZero { get; }
         public ulong NationalNumber { get; }
         public int NumberOfLeadingZeros { get; }
