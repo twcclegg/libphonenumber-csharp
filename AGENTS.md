@@ -27,6 +27,8 @@ automatically every ~two weeks; the library compiles it to binaries at build tim
   `csharp/PhoneNumbers.BenchmarkTools/` — CI-only comparison tool (not in the solution).
 - `csharp/PhoneNumbers.Demo/` (+ `.Tests/`) — Blazor WASM demo on GitHub Pages; also proves the
   library works trimmed. Has its own `AGENTS.md`.
+- `csharp/PhoneNumbers.Demo.E2E/` — Playwright browser tests against the published demo (not in
+  the solution). Has its own `AGENTS.md`.
 - `csharp/PhoneNumbers.Fuzz/` — SharpFuzz/libFuzzer target, run weekly (not in the solution).
 - `resources/` — upstream XML metadata plus `geocoding/`, `carrier/`, `timezones/`, & protos;
   `resources/locale/country_names.txt` is generated here by `lib/DumpLocale.java`.
@@ -88,10 +90,12 @@ dotnet test csharp/PhoneNumbers.Test --filter "FullyQualifiedName~TestPhoneNumbe
   an empty one.
 - **Adding a public member to `csharp/PhoneNumbers/` needs explicit sign-off from the user, as its
   own decision.** Package validation only catches breaks against the published baseline — never
-  additions, so nothing automated will object. "It matches an existing pattern" is not permission —
-  `IMetadataLoader`/`SetMetadataLoader` and `PrewarmRegionsAsync` were added on exactly that
-  reasoning and both were regretted. Ask, every time. `PhoneNumbers.Extensions` is exempt and
-  exists to grow.
+  additions. `TestPublicApiSnapshot` does see them: any added, changed or removed public member
+  fails it until `csharp/PhoneNumbers.Test/PublicApi/PhoneNumbers.approved.txt` is updated, so the
+  change is a diff to that file in the PR — but updating the file is not the sign-off. "It matches
+  an existing pattern" is not permission — `IMetadataLoader`/`SetMetadataLoader` and
+  `PrewarmRegionsAsync` were added on exactly that reasoning and both were regretted. Ask, every
+  time. `PhoneNumbers.Extensions` is exempt and exists to grow.
 - **Never build a metadata-derived regex with `RegexOptions.Compiled`.** It shipped as a regression
   three times; `TestPhoneRegex.MetadataPatternsAreNeverCompiled` guards it. Go through
   `RegexCache` / `PhoneRegex` rather than constructing `Regex` on a call path.
@@ -104,6 +108,14 @@ dotnet test csharp/PhoneNumbers.Test --filter "FullyQualifiedName~TestPhoneNumbe
 - **The build must be reproducible.** CI packs twice and fails if any assembly differs by hash, so
   a build property that embeds a timestamp, an absolute path or a random seed breaks CI with nothing
   to point at. See the `changing-ci-workflows` skill.
+- **Tests must be deterministic.** xUnit runs test classes in parallel, so a test that changes
+  process-wide state or measures allocations or timing must run in a non-parallel collection.
+  No sleeps, no wall clock (use `FakeTimeProvider`), and no reliance on another test having run
+  first. A flaky test is fixed at its cause and proved with repeated runs, never rerun until
+  green, retried or skipped. See the `writing-tests` skill.
+- **The demo's browser (E2E) suite is for browser-only failures.** Trimming, deployment wiring,
+  `index.html` JavaScript, real focus/storage/viewport and axe audits go there; edge cases go in
+  bUnit or the library's tests. See `csharp/PhoneNumbers.Demo.E2E/AGENTS.md`.
 - **No JavaScript in `lib/`.** CI/build tooling is bash (+`jq`) or a small C# console tool.
 - **A PR's title and body describe its final state, never its editing history.** Commit subjects use
   conventional prefixes (`feat:`, `fix:`, `perf:`, `ci:`, `test:`, `docs:`, `refactor:`).
@@ -141,7 +153,7 @@ demand; other agents should read the matching file before starting one of these 
 | "Number X in region Y returns Z" — is it metadata or a port bug? | `diagnosing-number-behaviour` |
 | Port a fix, feature or test from the Java upstream | `porting-upstream-changes` |
 | Add, change or remove public API; package-validation or TFM-parity failures | `changing-public-api` |
-| Decide where a test goes and how to write it (synthetic vs real metadata, FsCheck, fuzz) | `writing-tests` |
+| Decide where a test goes and how to write it (synthetic vs real metadata, FsCheck, fuzz); fix a flaky test | `writing-tests` |
 | Parse/format/match performance, benchmarks, PR benchmark comments | `tuning-hot-paths` |
 | How `resources/` becomes embedded binaries; stale metadata; CS2012 / obj races | `building-embedded-metadata` |
 | The upstream metadata sync, `metadata-update/*` PRs, releases and the changelog | `syncing-upstream-metadata` |

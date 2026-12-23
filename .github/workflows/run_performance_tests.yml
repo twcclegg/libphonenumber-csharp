@@ -158,10 +158,6 @@ jobs:
       # Bundle both sets of results so the follow-up workflow can post the comparison.
       - name: Stage benchmark artifact
         if: github.event_name == 'pull_request'
-        env:
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          # Head SHA, not the merge SHA in GITHUB_SHA.
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           stage="benchmark-artifact"
           mkdir -p "${stage}/branch-results" "${stage}/main-results"
@@ -185,9 +181,6 @@ jobs:
             echo "error: no base benchmark results found at ${base_dir}" >&2
             exit 1
           fi
-
-          jq -n --argjson pr_number "${PR_NUMBER}" --arg head_sha "${HEAD_SHA}" \
-            '{pr_number: $pr_number, head_sha: $head_sha}' > "${stage}/pr-info.json"
 
           find "${stage}" -type f
 

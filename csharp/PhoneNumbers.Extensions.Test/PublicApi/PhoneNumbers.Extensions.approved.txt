@@ -1,0 +1,68 @@
+namespace PhoneNumbers.Extensions
+{
+    public static class PhoneNumber
+    {
+        public static bool TryParse(string input, out PhoneNumbers.PhoneNumber number) { }
+        public static bool TryParse(string input, string region, out PhoneNumbers.PhoneNumber number) { }
+        public static bool TryParseValid(string input, out PhoneNumbers.PhoneNumber number) { }
+        public static bool TryParseValid(string input, string region, out PhoneNumbers.PhoneNumber number) { }
+    }
+    public sealed class PhoneNumberAttribute : System.ComponentModel.DataAnnotations.ValidationAttribute
+    {
+        public PhoneNumberAttribute() { }
+        public string Region { get; set; }
+        public override bool IsValid(object value) { }
+    }
+    public class PhoneNumberConverter : System.Text.Json.Serialization.JsonConverter<PhoneNumbers.PhoneNumber>
+    {
+        public PhoneNumberConverter() { }
+        public override PhoneNumbers.PhoneNumber Read(ref System.Text.Json.Utf8JsonReader reader, System.Type typeToConvert, System.Text.Json.JsonSerializerOptions options) { }
+        public override void Write(System.Text.Json.Utf8JsonWriter writer, PhoneNumbers.PhoneNumber value, System.Text.Json.JsonSerializerOptions options) { }
+    }
+    public static class PhoneNumberExtensions
+    {
+        public static bool IsValid(this PhoneNumbers.PhoneNumber number) { }
+        public static string ToE164(this PhoneNumbers.PhoneNumber number) { }
+        public static string ToInternationalFormat(this PhoneNumbers.PhoneNumber number) { }
+        public static string ToNationalFormat(this PhoneNumbers.PhoneNumber number) { }
+    }
+    [System.Text.Json.Serialization.JsonSerializable(typeof(PhoneNumbers.PhoneNumber))]
+    [System.Text.Json.Serialization.JsonSourceGenerationOptions]
+    public class PhoneNumberJsonContext : System.Text.Json.Serialization.JsonSerializerContext, System.Text.Json.Serialization.Metadata.IJsonTypeInfoResolver
+    {
+        public PhoneNumberJsonContext() { }
+        public PhoneNumberJsonContext(System.Text.Json.JsonSerializerOptions options) { }
+        public System.Text.Json.Serialization.Metadata.JsonTypeInfo<bool> Boolean { get; }
+        public System.Text.Json.Serialization.Metadata.JsonTypeInfo<PhoneNumbers.PhoneNumber.Types.CountryCodeSource> CountryCodeSource { get; }
+        protected override System.Text.Json.JsonSerializerOptions? GeneratedSerializerOptions { get; }
+        public System.Text.Json.Serialization.Metadata.JsonTypeInfo<int> Int32 { get; }
+        public System.Text.Json.Serialization.Metadata.JsonTypeInfo<PhoneNumbers.PhoneNumber> PhoneNumber { get; }
+        public System.Text.Json.Serialization.Metadata.JsonTypeInfo<string> String { get; }
+        public System.Text.Json.Serialization.Metadata.JsonTypeInfo<ulong> UInt64 { get; }
+        public static PhoneNumbers.Extensions.PhoneNumberJsonContext Default { get; }
+        public override System.Text.Json.Serialization.Metadata.JsonTypeInfo? GetTypeInfo(System.Type type) { }
+    }
+    public static class PhoneNumberJsonOptions
+    {
+        public static System.Text.Json.JsonSerializerOptions Default { get; }
+        public static System.Text.Json.JsonSerializerOptions Create(System.Text.Json.JsonSerializerOptions baseOptions = null) { }
+        [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("AOT", "IL3050:RequiresDynamicCode", Justification="Default always resolves PhoneNumber via PhoneNumberJsonContext + PhoneNumberConve" +
+            "rter, never reflection.")]
+        [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026:RequiresUnreferencedCode", Justification="Default always resolves PhoneNumber via PhoneNumberJsonContext + PhoneNumberConve" +
+            "rter, never reflection.")]
+        public static PhoneNumbers.PhoneNumber Deserialize(string json) { }
+        [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("AOT", "IL3050:RequiresDynamicCode", Justification="Default always resolves PhoneNumber via PhoneNumberJsonContext + PhoneNumberConve" +
+            "rter, never reflection.")]
+        [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026:RequiresUnreferencedCode", Justification="Default always resolves PhoneNumber via PhoneNumberJsonContext + PhoneNumberConve" +
+            "rter, never reflection.")]
+        public static string Serialize(PhoneNumbers.PhoneNumber number) { }
+    }
+    public class PhoneNumberTypeConverter : System.ComponentModel.TypeConverter
+    {
+        public PhoneNumberTypeConverter() { }
+        public override bool CanConvertFrom(System.ComponentModel.ITypeDescriptorContext context, System.Type sourceType) { }
+        public override bool CanConvertTo(System.ComponentModel.ITypeDescriptorContext context, System.Type destinationType) { }
+        public override object ConvertFrom(System.ComponentModel.ITypeDescriptorContext context, System.Globalization.CultureInfo culture, object value) { }
+        public override object ConvertTo(System.ComponentModel.ITypeDescriptorContext context, System.Globalization.CultureInfo culture, object value, System.Type destinationType) { }
+    }
+}

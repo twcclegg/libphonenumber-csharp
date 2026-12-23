@@ -452,7 +452,11 @@ namespace PhoneNumbers
             {
                 // First skip the country code if the normalized candidate contained it.
                 var countryCode = number.CountryCode.ToString(CultureInfo.InvariantCulture);
-                fromIndex = candidate.IndexOf(countryCode, StringComparison.Ordinal) + countryCode.Length;
+                var countryCodeIndex = candidate.IndexOf(countryCode, StringComparison.Ordinal);
+                if (countryCodeIndex >= 0)
+                {
+                    fromIndex = countryCodeIndex + countryCode.Length;
+                }
             }
             // Check each group of consecutive digits are not broken into separate groupings in the
             // normalizedCandidate string.

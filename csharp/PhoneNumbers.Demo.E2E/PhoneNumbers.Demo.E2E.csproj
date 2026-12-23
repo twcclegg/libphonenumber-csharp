@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Browser tests against the *published* demo (trimmed WebAssembly, served the way GitHub Pages
+       serves it). Only for what the bUnit suite in PhoneNumbers.Demo.Tests cannot see: read
+       AGENTS.md before adding a test here.
+
+       TargetFramework is singular on purpose: overriding TargetFrameworks on the command line (as
+       the repo-root test command does) drops the xunit runner assets and `dotnet test` then
+       reports zero tests while exiting 0. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The in-process static file server that stands in for GitHub Pages. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Deque.AxeCore.Playwright" />
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="Microsoft.Playwright" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Expected values come from the library itself, so a metadata sync never breaks a test
+         here. No reference to the demo project: these tests only drive the published site. -->
+    <ProjectReference Include="..\PhoneNumbers\PhoneNumbers.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Fixed waits are how browser suites become flaky. RS0030 (an error, with
+         TreatWarningsAsErrors) rejects every API listed here. -->
+    <AdditionalFiles Include="BannedSymbols.txt" />
+  </ItemGroup>
+
+</Project>

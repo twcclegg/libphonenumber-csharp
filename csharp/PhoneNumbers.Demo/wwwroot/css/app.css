@@ -72,7 +72,7 @@ html { -webkit-text-size-adjust: 100%; }
 
     --text: #211d18;            /* ~14.5:1 on bg */
     --text-secondary: #5c554b;  /* ~6.8:1 on bg */
-    --text-muted: #837a6d;      /* ~4.6:1 on bg */
+    --text-muted: #6f665a;      /* >=4.6:1 on every light surface, surface-3 included */
     --text-inverse: #ffffff;
 
     /* sidebar (dark rail in light mode) */
