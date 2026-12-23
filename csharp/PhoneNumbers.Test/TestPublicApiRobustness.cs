@@ -351,7 +351,7 @@ namespace PhoneNumbers.Test
 
                 sawExtension |= number.HasExtension;
                 sawCountryCodeSource |= number.HasCountryCodeSource;
-                sawLeadingZeros |= number.HasNumberOfLeadingZeros;
+                sawLeadingZeros |= number.ItalianLeadingZero;
                 sawCarrierCode |= number.HasPreferredDomesticCarrierCode;
 
                 Record("ToString", Describe(input), failures, () =>

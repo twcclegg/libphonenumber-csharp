@@ -57,15 +57,6 @@ namespace PhoneNumbers
         /// metadata and is safe to call from a debugger.
         /// </para>
         /// <para>
-        /// Output matches Java's for every number <see cref="PhoneNumberUtil.Parse(string, string)"/> and
-        /// <see cref="PhoneNumberUtil.ParseAndKeepRawInput(string, string)"/> can produce. It can differ for a
-        /// number assembled by hand through <see cref="Builder"/>, because Java stores
-        /// <c>italian_leading_zero</c> and <c>number_of_leading_zeros</c> as two fields and this port
-        /// folds them into <see cref="NumberOfLeadingZeros"/> alone — for example
-        /// <c>SetNumberOfLeadingZeros(1)</c> prints "Leading Zero(s): true" here where Java would print
-        /// "Number of leading zeros: 1". See <c>TestPhoneNumberFramework</c> for the cases.
-        /// </para>
-        /// <para>
         /// Like Java's, this does not include <see cref="RawInput"/>, so two instances that
         /// <see cref="Equals(PhoneNumber)"/> reports as different can print identically.
         /// </para>
@@ -75,20 +66,14 @@ namespace PhoneNumbers
             var outputString = new StringBuilder();
             outputString.Append("Country Code: ").Append(CountryCode.ToString(CultureInfo.InvariantCulture));
             outputString.Append(" National Number: ").Append(NationalNumber.ToString(CultureInfo.InvariantCulture));
+            if (HasItalianLeadingZero && ItalianLeadingZero)
+            {
+                outputString.Append(" Leading Zero(s): true");
+            }
             if (HasNumberOfLeadingZeros)
             {
-                // Java tracks italian_leading_zero and number_of_leading_zeros as two fields and
-                // prints them separately; this port folds them into NumberOfLeadingZeros, where any
-                // non-zero value means "has a leading zero" (see
-                // PhoneNumberUtil.SetItalianLeadingZerosForPhoneNumber). Java only sets the count
-                // when it is not 1, so printing the count only when it is not 1 reproduces Java's
-                // output for every number Parse can produce.
-                outputString.Append(" Leading Zero(s): true");
-                if (NumberOfLeadingZeros != 1)
-                {
-                    outputString.Append(" Number of leading zeros: ")
-                        .Append(NumberOfLeadingZeros.ToString(CultureInfo.InvariantCulture));
-                }
+                outputString.Append(" Number of leading zeros: ")
+                    .Append(NumberOfLeadingZeros.ToString(CultureInfo.InvariantCulture));
             }
             if (HasExtension)
             {

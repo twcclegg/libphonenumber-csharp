@@ -46,8 +46,8 @@ namespace PhoneNumbers.Test
             // single zero, printing only "Leading Zero(s): true".
             var number = PhoneUtil.Parse("+390212345678", null);
 
-            Assert.True(number.HasNumberOfLeadingZeros);
-            Assert.Equal(1, number.NumberOfLeadingZeros);
+            Assert.True(number.ItalianLeadingZero);
+            Assert.False(number.HasNumberOfLeadingZeros);
             Assert.Equal("Country Code: 39 National Number: 212345678 Leading Zero(s): true", number.ToString());
         }
 
@@ -57,6 +57,7 @@ namespace PhoneNumbers.Test
             var number = PhoneNumber.CreateBuilder()
                 .SetCountryCode(39)
                 .SetNationalNumber(212345678UL)
+                .SetItalianLeadingZero(true)
                 .SetNumberOfLeadingZeros(2)
                 .Build();
 
@@ -106,23 +107,26 @@ namespace PhoneNumbers.Test
             }
         }
 
-        // The port folds Java's italian_leading_zero and number_of_leading_zeros into one field, so a
-        // hand-built number can reach a state Java would print differently. Parse never produces one
-        // (it sets the count to 1 for a single zero), but these pin what the folded field does print.
+        // Java prints the flag and the count independently, and the count whenever it is set, even to
+        // its default. Expected values are what Java's toString() returns for the same fields.
         [Theory]
-        [InlineData(0, "Country Code: 39 National Number: 212345678")]
-        [InlineData(1, "Country Code: 39 National Number: 212345678 Leading Zero(s): true")]
-        [InlineData(2, "Country Code: 39 National Number: 212345678 Leading Zero(s): true Number of leading zeros: 2")]
-        [InlineData(255, "Country Code: 39 National Number: 212345678 Leading Zero(s): true Number of leading zeros: 255")]
-        public void ToStringPrintsTheFoldedLeadingZeroField(int numberOfLeadingZeros, string expected)
+        [InlineData(null, null, "")]
+        [InlineData(false, null, "")]
+        [InlineData(true, null, " Leading Zero(s): true")]
+        [InlineData(null, 1, " Number of leading zeros: 1")]
+        [InlineData(false, 2, " Number of leading zeros: 2")]
+        [InlineData(true, 1, " Leading Zero(s): true Number of leading zeros: 1")]
+        [InlineData(true, 0, " Leading Zero(s): true Number of leading zeros: 0")]
+        [InlineData(true, -1, " Leading Zero(s): true Number of leading zeros: -1")]
+        [InlineData(true, 255, " Leading Zero(s): true Number of leading zeros: 255")]
+        public void ToStringPrintsTheLeadingZeroFieldsLikeJava(
+            bool? italianLeadingZero, int? numberOfLeadingZeros, string expected)
         {
-            var number = PhoneNumber.CreateBuilder()
-                .SetCountryCode(39)
-                .SetNationalNumber(212345678UL)
-                .SetNumberOfLeadingZeros(numberOfLeadingZeros)
-                .Build();
+            var builder = PhoneNumber.CreateBuilder().SetCountryCode(39).SetNationalNumber(212345678UL);
+            if (italianLeadingZero is { } flag) builder.SetItalianLeadingZero(flag);
+            if (numberOfLeadingZeros is { } count) builder.SetNumberOfLeadingZeros(count);
 
-            Assert.Equal(expected, number.ToString());
+            Assert.Equal("Country Code: 39 National Number: 212345678" + expected, builder.Build().ToString());
         }
 
         [Fact]
