@@ -298,7 +298,8 @@ namespace PhoneNumbers
         public static PhoneNumbers.PhoneMetadata.Builder CreateBuilder() { }
         public static PhoneNumbers.PhoneMetadata.Builder CreateBuilder(PhoneNumbers.PhoneMetadata prototype) { }
     }
-    public sealed class PhoneNumber : System.IEquatable<PhoneNumbers.PhoneNumber>
+    [System.ComponentModel.TypeConverter(typeof(PhoneNumbers.PhoneNumberTypeConverter))]
+    public sealed class PhoneNumber : System.IEquatable<PhoneNumbers.PhoneNumber>, System.IParsable<PhoneNumbers.PhoneNumber>
     {
         public const int CountryCodeFieldNumber = 1;
         public const int CountryCodeSourceFieldNumber = 6;
@@ -316,14 +317,12 @@ namespace PhoneNumbers
         public bool HasCountryCode { get; }
         public bool HasCountryCodeSource { get; }
         public bool HasExtension { get; }
-        [System.Obsolete("Use HasNumberOfLeadingZeros")]
         public bool HasItalianLeadingZero { get; }
         public bool HasNationalNumber { get; }
         public bool HasNumberOfLeadingZeros { get; }
         public bool HasPreferredDomesticCarrierCode { get; }
         public bool HasRawInput { get; }
         public bool IsInitialized { get; }
-        [System.Obsolete("Use HasNumberOfLeadingZeros")]
         public bool ItalianLeadingZero { get; }
         public ulong NationalNumber { get; }
         public int NumberOfLeadingZeros { get; }
@@ -335,6 +334,7 @@ namespace PhoneNumbers
         public override bool Equals(object obj) { }
         public override int GetHashCode() { }
         public PhoneNumbers.PhoneNumber.Builder ToBuilder() { }
+        public override string ToString() { }
         public static PhoneNumbers.PhoneNumber.Builder CreateBuilder() { }
         public static PhoneNumbers.PhoneNumber.Builder CreateBuilder(PhoneNumbers.PhoneNumber prototype) { }
     }
