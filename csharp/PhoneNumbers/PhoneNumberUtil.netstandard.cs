@@ -302,11 +302,11 @@ namespace PhoneNumbers
             var formattedNumber = new StringBuilder();
             if (internationalPrefixForFormatting.Length > 0)
             {
-                formattedNumber.Append(internationalPrefixForFormatting).Append(' ').Append(countryCallingCode).Append(' ');
+                formattedNumber.Append(internationalPrefixForFormatting).Append(' ').AppendInvariant(countryCallingCode).Append(' ');
             }
             else
             {
-                formattedNumber.Append(PLUS_SIGN).Append(countryCallingCode).Append(' ');
+                formattedNumber.Append(PLUS_SIGN).AppendInvariant(countryCallingCode).Append(' ');
             }
 
             formattedNumber.Append(formattedNationalNumber);
@@ -432,13 +432,13 @@ namespace PhoneNumbers
             MaybeAppendFormattedExtension(number, metadataForRegion, PhoneNumberFormat.INTERNATIONAL, formattedNumber);
             if (internationalPrefixForFormatting.Length > 0)
             {
-                formattedNumber.Insert(0, ' ').Insert(0, countryCode).Insert(0, ' ').Insert(0, internationalPrefixForFormatting);
+                formattedNumber.Insert(0, ' ').Insert(0, countryCode.ToString(CultureInfo.InvariantCulture)).Insert(0, ' ').Insert(0, internationalPrefixForFormatting);
             }
             else
             {
                 // Invalid region entered as country-calling-from (so no metadata was found for it) or the
                 // region chosen has multiple international dialling prefixes.
-                formattedNumber.Insert(0, ' ').Insert(0, countryCode).Insert(0, PLUS_SIGN);
+                formattedNumber.Insert(0, ' ').Insert(0, countryCode.ToString(CultureInfo.InvariantCulture)).Insert(0, PLUS_SIGN);
             }
             return formattedNumber.ToString();
         }

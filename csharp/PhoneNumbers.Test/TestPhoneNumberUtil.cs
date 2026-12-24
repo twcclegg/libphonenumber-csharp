@@ -16,6 +16,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 using Xunit;
 
@@ -1092,6 +1093,45 @@ namespace PhoneNumbers.Test
             Assert.Equal("123", phoneUtil.Format(number, PhoneNumberFormat.NATIONAL));
             Assert.Equal("123", phoneUtil.Format(number, PhoneNumberFormat.INTERNATIONAL));
             Assert.Equal("123", phoneUtil.Format(number, PhoneNumberFormat.RFC3966));
+        }
+
+        [Theory]
+        // Each of these writes a negative number with something other than a bare ASCII
+        // hyphen-minus: ar-SA prefixes U+061C ARABIC LETTER MARK, fa-IR uses U+200E and U+2212,
+        // sv-SE uses U+2212 MINUS SIGN.
+        [InlineData("ar-SA")]
+        [InlineData("fa-IR")]
+        [InlineData("sv-SE")]
+        public void TestFormatE164NumberWithNegativeCountryCodeIgnoresCurrentCulture(string cultureName)
+        {
+            var originalCulture = CultureInfo.CurrentCulture;
+            try
+            {
+                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(cultureName);
+                // Java's StringBuilder.append(int) does not depend on the default locale.
+                TestFormatE164NumberWithInvalidCountryCode(-1, "+-1123");
+                TestFormatE164NumberWithInvalidCountryCode(int.MinValue, "+-2147483648123");
+
+                // An unparseable number keeps its raw input, prefixed with the country calling code
+                // for E164 when that code came from the default country.
+                var rawInputOnly = new PhoneNumber.Builder().SetCountryCode(-1).SetNationalNumber(0)
+                    .SetRawInput("1234")
+                    .SetCountryCodeSource(PhoneNumber.Types.CountryCodeSource.FROM_DEFAULT_COUNTRY)
+                    .Build();
+                Assert.Equal("+-11234", phoneUtil.Format(rawInputOnly, PhoneNumberFormat.E164));
+
+                var formattedNumber = new StringBuilder();
+                phoneUtil.Format(USNumber, PhoneNumberFormat.INTERNATIONAL, formattedNumber);
+                Assert.Equal("+1 650 253 0000", formattedNumber.ToString());
+                phoneUtil.Format(USNumber, PhoneNumberFormat.RFC3966, formattedNumber);
+                Assert.Equal("tel:+1-650-253-0000", formattedNumber.ToString());
+                phoneUtil.Format(USNumber, PhoneNumberFormat.NATIONAL, formattedNumber);
+                Assert.Equal("650 253 0000", formattedNumber.ToString());
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = originalCulture;
+            }
         }
 
         [Fact]
