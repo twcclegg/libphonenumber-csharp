@@ -16,7 +16,6 @@
  */
 
 using System;
-using System.Globalization;
 using System.Linq;
 using System.Reflection;
 
@@ -40,30 +39,20 @@ namespace PhoneNumbers
             Country = countryCode;
         }
 
+        // Afar, an ISO 639-1 language the JDK has no display names for, so lib/DumpLocale.java
+        // records Java's root-locale name under it: the English name for an ISO 3166-1 country, the
+        // code itself for AC, TA and XK. TestLocaleData checks that it still holds after a sync.
+        internal const string RootNamesLanguage = "aa";
+
         public string GetDisplayCountry(string language)
         {
             if (string.IsNullOrEmpty(Country))
                 return "";
-            var name = GetCountryName(Country, language);
-            if (name != null)
-                return name;
-            var lang = CultureInfo.CurrentCulture.TwoLetterISOLanguageName;
-            if (lang != language)
-            {
-                name = GetCountryName(Country, lang);
-                if (name != null)
-                    return name;
-            }
-
-            if (language != "en" && lang != "en")
-            {
-                name = GetCountryName(Country, "en");
-                if (name != null)
-                    return name;
-            }
-
-            name = GetCountryName(Country, Language);
-            return name ?? "";
+            // Java's Locale.getDisplayCountry(inLocale) never consults the default locale (or this
+            // Locale's own language): a language it has no names for gets the root-locale name.
+            return GetCountryName(Country, language)
+                ?? GetCountryName(Country, RootNamesLanguage)
+                ?? "";
         }
 
         private static string GetCountryName(string country, string language)

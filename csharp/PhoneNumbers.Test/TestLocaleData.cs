@@ -119,8 +119,8 @@ namespace PhoneNumbers.Test
 
         /// <summary>
         /// Locale.GetDisplayCountry is what reads this data, and it has to follow an alias to the
-        /// language holding the name. Uses English, which resolves on the first attempt, so the
-        /// assertion cannot be satisfied by the current-culture or English fallbacks behind it.
+        /// language holding the name. Uses languages the table has, which resolve on the first
+        /// attempt, so the assertion cannot be satisfied by the root-name fallback behind it.
         /// </summary>
         [Fact]
         public void DisplayCountryResolvesAliases()
@@ -128,6 +128,30 @@ namespace PhoneNumbers.Test
             Assert.Equal("United States", new Locale("en", "US").GetDisplayCountry("en"));
             Assert.Equal("Germany", new Locale("en", "DE").GetDisplayCountry("en"));
             Assert.Equal("Deutschland", new Locale("de", "DE").GetDisplayCountry("de"));
+        }
+
+        /// <summary>
+        /// GetDisplayCountry stands in for Java's root locale with Locale.RootNamesLanguage, which
+        /// works only while the JDK has no names of its own for that language. Java's root names
+        /// are the English name for every ISO 3166-1 country and the bare code for AC, TA and XK;
+        /// a regenerated table that gives the language real names fails here.
+        /// </summary>
+        [Fact]
+        public void RootNamesLanguageHoldsJavaRootNames()
+        {
+            var nonIso = new HashSet<string> { "AC", "TA", "XK" };
+            var wrong = LocaleNames.SupportedCountries()
+                .Where(region =>
+                {
+                    var root = new Locale("", region).GetDisplayCountry(Locale.RootNamesLanguage);
+                    var expected = nonIso.Contains(region)
+                        ? region
+                        : new Locale("", region).GetDisplayCountry("en");
+                    return root != expected;
+                })
+                .ToList();
+
+            Assert.Empty(wrong);
         }
 
         /// <summary>A region with no entry falls through to the empty description.</summary>
