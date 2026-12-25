@@ -16,7 +16,11 @@ public sealed partial class Layout(IPage page)
     /// <summary>The tab icon, which index.html's script swaps with the theme.</summary>
     public ILocator Favicon => page.Locator("link[rel='icon']");
 
-    public ILocator Heading => page.GetByRole(AriaRole.Heading, new PageGetByRoleOptions { Level = 1 });
+    /// <summary>
+    /// The routed page's heading. Scoped to the main landmark because index.html's loading screen
+    /// has an h1 too: only the booted app has a main landmark.
+    /// </summary>
+    public ILocator Heading => Main.GetByRole(AriaRole.Heading, new LocatorGetByRoleOptions { Level = 1 });
 
     /// <summary>Blazor's own "An unhandled error has occurred" banner (index.html).</summary>
     public ILocator ErrorBanner => page.Locator("#blazor-error-ui");

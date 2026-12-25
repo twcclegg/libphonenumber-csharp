@@ -42,6 +42,11 @@
       }
     ],
     "output": "_site",
+    "sitemap": {
+      "//": "Emits _site/sitemap.xml. baseUrl is where deploy-demo.yml publishes this site: docs/ inside the demo, whose own sitemap.xml comes from csharp/PhoneNumbers.Demo/StaticPages.targets.",
+      "baseUrl": "https://twcclegg.github.io/libphonenumber-csharp/docs/",
+      "changefreq": "monthly"
+    },
     "template": [ "default", "modern", "template" ],
     "globalMetadata": {
       "_appName": "libphonenumber-csharp",

@@ -17,7 +17,7 @@ internal static class PublishedSite
             throw new InvalidOperationException($"No index.html in {wwwroot}: is DEMO_SITE_DIR the demo's publish output?");
 
         // Mirrors "Configure for GitHub Pages" in .github/workflows/deploy-demo.yml. Pages answers
-        // any unknown path with 404.html, and that copy of the app is how a deep link boots.
+        // any path without a file behind it with 404.html, a copy of the app that says so.
         File.Copy(index, Path.Combine(wwwroot, "404.html"), overwrite: true);
         return wwwroot;
     }

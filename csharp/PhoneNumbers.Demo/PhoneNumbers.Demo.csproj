@@ -53,4 +53,7 @@
                      NewText='&lt;base href="$(PathBase)" /&gt;' />
   </Target>
 
+  <!-- One HTML file per route and sitemap.xml, generated from the published index.html. -->
+  <Import Project="StaticPages.targets" />
+
 </Project>
