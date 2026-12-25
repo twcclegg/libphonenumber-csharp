@@ -27,8 +27,8 @@ namespace PhoneNumbers
         public int CountryCallingCode { get; }
 
         /// <summary>
-        /// The region's name, e.g. <c>"United Kingdom"</c>. Never empty: a region with no known name
-        /// has its <see cref="RegionCode"/> here.
+        /// The region's name, e.g. <c>"United Kingdom"</c>. Never empty: a region the language has no
+        /// name for has its English name here, or failing that its <see cref="RegionCode"/>.
         /// </summary>
         public string DisplayName { get; }
 

@@ -78,6 +78,18 @@ namespace PhoneNumbers.Extensions.Test
         }
 
         [Theory]
+        [InlineData("eo", "XK", "Kosovo")] // Esperanto
+        [InlineData("mg", "AC", "Ascension Island")] // Malagasy
+        [InlineData("yi", "TA", "Tristan da Cunha")] // Yiddish
+        public void NamesARegionInEnglishWhenTheLanguageHasNoNameForIt(string culture, string regionCode, string expected)
+        {
+            // Each of these languages has its own name for Germany, so only the one name is missing.
+            Assert.NotEqual("Germany", Find("DE", CultureInfo.GetCultureInfo(culture)).DisplayName);
+            WithThreadCulture("de", () =>
+                Assert.Equal(expected, Find(regionCode, CultureInfo.GetCultureInfo(culture)).DisplayName));
+        }
+
+        [Theory]
         [InlineData("en")]
         [InlineData("sv")]
         [InlineData("ar")]

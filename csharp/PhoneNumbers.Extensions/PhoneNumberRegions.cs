@@ -31,7 +31,8 @@ namespace PhoneNumbers
         /// <remarks>
         /// <para>
         /// Names are chosen by language alone, so <c>zh-TW</c> gets the same names as <c>zh-CN</c>. A
-        /// language the library has no names for, and the invariant culture, get English names.
+        /// language the library has no names for, and the invariant culture, get English names, as
+        /// does a single region the language has no name for.
         /// </para>
         /// <para>
         /// The list is built on every call; keep it rather than asking for it on every render.
@@ -78,7 +79,13 @@ namespace PhoneNumbers
 
         private static string GetDisplayName(string regionCode, string language)
         {
-            var name = new Locale("", regionCode).GetDisplayCountry(language);
+            var locale = new Locale("", regionCode);
+            var name = locale.GetDisplayCountry(language);
+            // Some languages have names for most regions but not all, e.g. Malagasy has none for
+            // Kosovo, and the library's data then holds the region code as the name. The English name
+            // reads better in a picker than a bare "XK".
+            if (string.IsNullOrEmpty(name) || name == regionCode)
+                name = locale.GetDisplayCountry(EnglishLanguage);
             return string.IsNullOrEmpty(name) ? regionCode : name;
         }
     }
