@@ -12,7 +12,8 @@ with `404.html`. Not in `PhoneNumbers.slnx`, so the main test run needs no brows
 
 - the trimmed WebAssembly runtime: library code or embedded data the trimmer strips
 - the deployment wiring: `<base href>` / `PathBase`, the HTML file, title and canonical
-  URL published for each route, `sitemap.xml`, the `404.html` fallback, fingerprinted assets
+  URL published for each route, `sitemap.xml`, `/parse.html` opening `/parse`, the `404.html`
+  fallback, fingerprinted assets
 - the `window.phoneDemo` JavaScript in `wwwroot/index.html`, and the pre-paint theme script
 - real browser behaviour: focus, clipboard, storage across a reload, the viewport-driven layout
 - an axe accessibility audit
@@ -30,8 +31,9 @@ hard stop. Adding past the budget needs a reason in the PR description.
   a fresh browser context with locale, time zone, reduced motion, colour scheme and viewport pinned,
   Google Fonts answered locally, and a Playwright trace recorded.
 - `session.GoToAsync(route)` navigates (routes are relative to the site root, e.g. `"parse?n=…"`)
-  and waits for the page's `<h1>` inside `<main>` (the loading screen in `index.html` has an `<h1>`
-  but no `<main>`).
+  and waits for the page's `<h1>` inside the app's own `<main id="app-content">`. The loading screen
+  in `index.html` has a `<main>` and an `<h1>` as well, so a locator for either must go through
+  `Layout.Main` or `Layout.Heading`, never through the role alone.
 - Locate by role, label or accessible name through the page classes in `Pages/`, never by CSS
   class. A new control a test drives gets a locator there.
 - Assert with Playwright's auto-waiting `Expect(...)`. **No fixed waits**: `Task.Delay`,

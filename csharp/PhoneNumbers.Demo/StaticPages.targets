@@ -10,8 +10,9 @@
        published index.html carrying its own title, description, canonical URL and loading-screen
        text.
 
-       This is the only list of that text. The home page's own is written directly in
-       wwwroot/index.html. A Title must equal the <PageTitle> of the route's .razor page, or the
+       The home page's own text is written directly in wwwroot/index.html, whose loading screen
+       also links to every route by its Heading; the publish fails when those links and this list
+       differ. A Title must equal the <PageTitle> of the route's .razor page, or the
        tab's title changes when the app boots; an E2E test compares the two. Heading is the page's
        <h1>. -->
   <ItemGroup>
@@ -68,6 +69,17 @@
 
         var indexFile = Path.Combine(WebRoot, "index.html");
         var index = File.ReadAllText(indexFile);
+
+        // The loading screen's links to the demo's own pages, written by hand in index.html so
+        // that they are there under the dev server too. Links with a slash lead elsewhere: docs/,
+        // GitHub, NuGet.
+        var linked = Regex.Matches(index, "class=\"loading__link\" href=\"([^\"/]*)\">([^<]*)<").Cast<Match>()
+            .Select(m => $"{m.Groups[1].Value}: {WebUtility.HtmlDecode(m.Groups[2].Value)}").OrderBy(l => l, StringComparer.Ordinal).ToList();
+        var expected = Routes
+            .Select(r => $"{r.ItemSpec}: {r.GetMetadata("Heading")}").OrderBy(l => l, StringComparer.Ordinal).ToList();
+        if (!linked.SequenceEqual(expected))
+            throw new InvalidOperationException(
+                $"The loading screen in wwwroot/index.html links to ({string.Join(", ", linked)}), but the DemoRoute items in StaticPages.targets are ({string.Join(", ", expected)}).");
 
         // The two groups are what surrounds the text to replace.
         Func<string, string, string> find = (before, after) => $"({Regex.Escape(before)})([^<\"]*)({Regex.Escape(after)})";
