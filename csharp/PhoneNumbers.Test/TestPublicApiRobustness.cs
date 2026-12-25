@@ -118,6 +118,47 @@ namespace PhoneNumbers.Test
         }
 
         [Fact]
+        public void UnsupportedRegionsNeverReachTheMetadataLoader()
+        {
+            // A private instance, so the recording loader sees every lookup and no shared cache is touched.
+            var loader = new RecordingLoader();
+            var util = new PhoneNumberUtil(loader, CountryCodeToRegionCodeMap.GetCountryCodeToRegionCodeMap());
+            var number = util.Parse("+16502530000", RegionCode.US);
+            var oddRegions = new List<string>(HostileRegions) { "800", "r0", "r1", "r2" };
+            foreach (var region in oddRegions)
+            {
+                util.Parse("+16502530000", region);
+                Assert.False(util.IsValidNumberForRegion(number, region));
+                Assert.False(util.IsMobileNumberPortableRegion(region));
+                Assert.Null(util.GetMetadataForRegion(region));
+            }
+
+            // Supported regions and the non-geographical calling codes are the only files ever asked for.
+            var expected = new HashSet<string>(util.GetSupportedRegions());
+            foreach (var callingCode in util.GetSupportedGlobalNetworkCallingCodes())
+                expected.Add(callingCode.ToString(CultureInfo.InvariantCulture));
+            Assert.All(loader.RequestedFiles,
+                file => Assert.Contains(file.Substring("PhoneNumberMetadata_".Length), expected));
+            Assert.Contains("PhoneNumberMetadata_US", loader.RequestedFiles);
+        }
+
+        // IMetadataLoader and EmbeddedResourceMetadataLoader are Obsolete for external callers only.
+#pragma warning disable CS0618
+        private sealed class RecordingLoader : IMetadataLoader
+        {
+            private readonly EmbeddedResourceMetadataLoader inner = new();
+
+            public System.Collections.Concurrent.ConcurrentQueue<string> RequestedFiles { get; } = new();
+
+            public System.IO.Stream? LoadMetadata(string fileName)
+            {
+                RequestedFiles.Enqueue(fileName);
+                return inner.LoadMetadata(fileName);
+            }
+        }
+#pragma warning restore CS0618
+
+        [Fact]
         public void NormalizersNeverThrow()
         {
             AssertOverInputs("Normalize", input => PhoneNumberUtil.Normalize(input));
