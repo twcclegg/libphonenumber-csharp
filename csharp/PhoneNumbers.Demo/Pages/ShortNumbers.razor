@@ -44,18 +44,18 @@
     </div>
 </div>
 
-@if (ParseError != null)
+@if (ParseError != null && !IsEmergencyCall)
 {
     <div class="error-message" role="alert">@ParseError</div>
 }
-else if (Parsed != null)
+else if (Parsed != null || IsEmergencyCall)
 {
     <div class="card" aria-live="polite">
         <div class="result-grid">
             <div class="result-grid__item result-grid__item--full">
                 <div class="result-grid__label">Result</div>
                 <div class="result-grid__value result-grid__value--lg">@Verdict in @RegionNames.WithCode(SelectedRegion)</div>
-                @if (!_isValid && !_connectsToEmergency)
+                @if (!_isValid && !IsEmergencyCall)
                 {
                     <p class="text-sm text-secondary mt-1">
                         Short numbers differ by country, so try another region. For a full phone number, use
@@ -71,14 +71,18 @@ else if (Parsed != null)
                 <div class="result-grid__label">Connects to Emergency</div>
                 <div class="result-grid__value">@YesNo(_connectsToEmergency)</div>
             </div>
-            <div class="result-grid__item">
-                <div class="result-grid__label">Is Valid</div>
-                <div class="result-grid__value">@YesNo(_isValid)</div>
-            </div>
-            <div class="result-grid__item">
-                <div class="result-grid__label">Is Possible</div>
-                <div class="result-grid__value">@YesNo(_isPossible)</div>
-            </div>
+            @* The rest are answers about a parsed number. *@
+            @if (Parsed != null)
+            {
+                <div class="result-grid__item">
+                    <div class="result-grid__label">Is Valid</div>
+                    <div class="result-grid__value">@YesNo(_isValid)</div>
+                </div>
+                <div class="result-grid__item">
+                    <div class="result-grid__label">Is Possible</div>
+                    <div class="result-grid__value">@YesNo(_isPossible)</div>
+                </div>
+            }
             @* The library only answers these two for a valid short number. *@
             @if (_isValid)
             {
@@ -125,6 +129,8 @@ else
     protected override string DefaultNumber => "112";
     protected override string DefaultRegion => "GB";
 
+    private bool IsEmergencyCall => _isEmergency || _connectsToEmergency;
+
     private string Verdict =>
         _isEmergency ? "Emergency number"
         : _connectsToEmergency ? "Connects to emergency services"
@@ -133,12 +139,18 @@ else
 
     protected override void OnParsed(PhoneNumber? number)
     {
-        // Nothing is shown without a parsed number, so there is nothing to clear.
-        if (number == null) return;
-
-        // These two take the text as dialled: "+1 911" is not the emergency number "911" is.
+        // These two take the text as dialled: "+1 911" is not the emergency number "911" is. They
+        // also answer for text that does not parse: Uzbekistan's 003 starts with 00, which Parse
+        // reads as an international prefix with too little after it.
         _isEmergency = _shortNumbers.IsEmergencyNumber(PhoneInput, SelectedRegion);
         _connectsToEmergency = _shortNumbers.ConnectsToEmergencyNumber(PhoneInput, SelectedRegion);
+
+        _isValid = false;
+        _isPossible = false;
+        _isCarrierSpecific = false;
+        _cost = ShortNumberInfo.ShortNumberCost.UNKNOWN_COST;
+        if (number == null) return;
+
         _isValid = _shortNumbers.IsValidShortNumberForRegion(number, SelectedRegion);
         _isPossible = _shortNumbers.IsPossibleShortNumberForRegion(number, SelectedRegion);
         _isCarrierSpecific = _shortNumbers.IsCarrierSpecificForRegion(number, SelectedRegion);

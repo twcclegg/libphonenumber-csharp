@@ -89,10 +89,13 @@ else if (Parsed != null)
                     <div class="format-list__name">Mobile (No Format)</div>
                     @MobileDialing(Parsed, withFormatting: false)
                 </div>
-                <div class="format-list__item">
-                    <div class="format-list__name">Original Format</div>
-                    <div class="format-list__value">@PhoneUtil.FormatInOriginalFormat(Parsed, _callingFrom)</div>
-                </div>
+                @if (_parsedWithRawInput != null)
+                {
+                    <div class="format-list__item">
+                        <div class="format-list__name">Original Format</div>
+                        <div class="format-list__value">@PhoneUtil.FormatInOriginalFormat(_parsedWithRawInput, _callingFrom)</div>
+                    </div>
+                }
             </div>
         </div>
 
@@ -135,28 +138,40 @@ else
 @code {
     private const string DefaultCallingFrom = "GB";
     private string _callingFrom = DefaultCallingFrom;
+    private PhoneNumber? _parsedWithRawInput;
 
     protected override string DefaultNumber => "+1 650 253 0000";
     protected override string DefaultRegion => "US";
 
-    // FormatInOriginalFormat needs to know how the number was written.
-    protected override PhoneNumber ParseNumber(string input, string region)
-        => PhoneUtil.ParseAndKeepRawInput(input, region);
+    // Only FormatInOriginalFormat needs to know how the number was written. The other rows format
+    // Parsed: with the raw input kept, Format returns that text as typed for a number that is all
+    // zeros (Australia's 000). Text that Parse accepted, ParseAndKeepRawInput accepts too, and a
+    // failed parse is already shown as the error, so nothing throws here.
+    protected override void OnParsed(PhoneNumber? number)
+        => _parsedWithRawInput = number == null ? null : PhoneUtil.ParseAndKeepRawInput(PhoneInput, SelectedRegion);
 
     private RenderFragment MobileDialing(PhoneNumber number, bool withFormatting)
     {
         var formatted = PhoneUtil.FormatNumberForMobileDialing(number, _callingFrom, withFormatting);
         return formatted.Length > 0
             ? @<div class="format-list__value">@formatted</div>
-            : @<div class="format-list__value format-list__value--none">@WhyNotDiallable(number)</div>;
+            : @<div class="format-list__value format-list__value--none">@WhyNoMobileFormat(number)</div>;
     }
 
-    // The library returns "" both for a number another country cannot reach and, within the
-    // number's own country (Brazil), for one that only connects with a carrier code in front.
-    private string WhyNotDiallable(PhoneNumber number)
-        => PhoneUtil.GetRegionCodeForCountryCode(number.CountryCode) == _callingFrom
-            ? $"Needs a carrier code to dial within {RegionNames.WithCode(_callingFrom)}"
-            : $"Not diallable from {RegionNames.WithCode(_callingFrom)}";
+    // The library returns "" for three reasons. Within the main region of the number's calling code,
+    // the number only connects with a carrier code in front (Brazil). From a region with another
+    // calling code, it cannot be reached. But a region that shares the calling code without being
+    // its main one (Canada, for +1) counts as another country too, so 911 comes back empty there
+    // although it can be dialled: say only that there is no format.
+    private string WhyNoMobileFormat(PhoneNumber number)
+    {
+        var from = RegionNames.WithCode(_callingFrom);
+        if (PhoneUtil.GetRegionCodeForCountryCode(number.CountryCode) == _callingFrom)
+            return $"Needs a carrier code to dial within {from}";
+        return PhoneUtil.GetCountryCodeForRegion(_callingFrom) == number.CountryCode
+            ? $"No mobile dialing format from {from}"
+            : $"Not diallable from {from}";
+    }
 
     // Only the rendered formats depend on this; the parsed number does not, so no re-parse.
     private void OnCallingFromChange(string region) => _callingFrom = region;

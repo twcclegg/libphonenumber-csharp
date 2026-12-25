@@ -101,12 +101,32 @@ public class ShortNumbersPageTests : BunitContext
         Assert.Equal("Emergency number in Australia (AU)", Result(cut, "Result"));
     }
 
+    // Uzbekistan's 003 does not parse as a phone number, but it is still an emergency number.
     [Fact]
-    public void shows_error_for_unparseable_input()
+    public void emergency_number_that_does_not_parse_still_gets_its_verdict()
     {
+        Services.GetRequiredService<NavigationManager>().NavigateTo("/short?n=003&r=UZ");
+
         var cut = Render<ShortNumbers>();
 
-        cut.Find("#short-phone").Input("help");
+        Assert.Equal("Emergency number in Uzbekistan (UZ)", Result(cut, "Result"));
+        Assert.Empty(cut.FindAll("[role='alert']"));
+        var labels = cut.FindAll(".result-grid__label").Select(l => l.TextContent.Trim());
+        Assert.Equal(new[] { "Result", "Is Emergency Number", "Connects to Emergency" }, labels);
+        Assert.Equal("Yes", Result(cut, "Is Emergency Number"));
+        Assert.Equal("Yes", Result(cut, "Connects to Emergency"));
+        Assert.DoesNotContain("try another region", cut.Markup);
+    }
+
+    [Theory]
+    [InlineData("help", "GB")]
+    [InlineData("004", "UZ")] // fails to parse as 003 does, but is no emergency number
+    public void shows_error_for_unparseable_input(string number, string region)
+    {
+        var cut = Render<ShortNumbers>(); // opens on an emergency number, whose verdict must not linger
+        cut.Find("#short-region").Change(region);
+
+        cut.Find("#short-phone").Input(number);
 
         Assert.NotEmpty(cut.Find("[role='alert']").TextContent.Trim());
         Assert.Empty(cut.FindAll(".result-grid__item"));
@@ -120,6 +140,7 @@ public class ShortNumbersPageTests : BunitContext
         cut.Find("#short-phone").Input("");
 
         Assert.Contains("Enter a short number above", cut.Markup);
+        Assert.Empty(cut.FindAll(".result-grid__item"));
         Assert.Empty(cut.FindAll("pre"));
     }
 
