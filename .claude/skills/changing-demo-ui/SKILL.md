@@ -7,8 +7,10 @@ description: Change the Blazor WebAssembly demo site under csharp/PhoneNumbers.D
 
 The demo is a static Blazor WASM app served from GitHub Pages (`deploy-demo.yml`). Pages live in
 `Pages/*.razor` (one `@page` route each, self-contained `@code` block, `@inject NavigationManager`
-for URL state via `UrlState.cs`), the shell in `Layout/MainLayout.razor`, SVG icons as
-components in `Components/Icons/`, styles in `wwwroot/css/` linked from `wwwroot/index.html`.
+for URL state via `UrlState.cs`), a `DemoRoute` entry each in `StaticPages.targets` with the
+title, heading and description published for search engines plus a link in the loading screen
+(`wwwroot/index.html`), the shell in `Layout/MainLayout.razor`, SVG icons as components in
+`Components/Icons/`, styles in `wwwroot/css/` linked from `wwwroot/index.html`.
 
 ```
 Demo change:
@@ -86,8 +88,8 @@ name a regression test after the symptom.
 
 **bUnit or E2E?** Default to bUnit. A Playwright test in `csharp/PhoneNumbers.Demo.E2E/` is only
 for a failure bUnit cannot see: the trimmed WebAssembly build, the deployment wiring (base href,
-`404.html`, fingerprinted assets), the `window.phoneDemo` JavaScript in `index.html`, real focus,
-clipboard, storage across a reload or viewport, and the axe audit. That suite has a budget (about
+per-route HTML files, `404.html`, fingerprinted assets), the `window.phoneDemo` JavaScript in
+`index.html`, real focus, clipboard, storage across a reload or viewport, and the axe audit. That suite has a budget (about
 15 test methods); its `AGENTS.md` has the rules. A change to `index.html`'s script or to anything
 deployment-related needs an E2E test, not a bUnit one.
 

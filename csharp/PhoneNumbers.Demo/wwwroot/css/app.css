@@ -192,45 +192,12 @@ code {
 }
 
 /* ============================================================
-   Loading screen
+   Spinner
    ============================================================ */
-
-.loading {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-height: 100vh;
-    color: var(--text-secondary);
-    gap: 0.5rem;
-}
-
-.loading__text {
-    font-size: var(--fs-base);
-    font-weight: 500;
-}
-
-.loading__sub {
-    font-size: var(--fs-sm);
-    color: var(--text-muted);
-}
-
-.loading__spinner {
-    width: 40px;
-    height: 40px;
-    border: 3px solid var(--border);
-    border-top-color: var(--accent);
-    border-radius: 50%;
-    margin-bottom: 0.75rem;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-    .loading__spinner { animation: spin 0.8s linear infinite; }
-}
 
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* spinner shared by in-page loading states */
+/* shared by in-page loading states; loading.css reuses the spin animation */
 .spinner {
     width: 34px;
     height: 34px;

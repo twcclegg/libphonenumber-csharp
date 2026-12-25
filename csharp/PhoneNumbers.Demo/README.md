@@ -37,16 +37,18 @@ The published static files land in `out/demo/wwwroot/`. Serve that directory fro
 
 ### GitHub Pages path prefix
 
-GitHub Pages project sites are served from `/<repo-name>/`, not `/`. Before deploying, patch the `<base href>` in `index.html` and copy it to `404.html` for SPA routing:
+GitHub Pages project sites are served from `/<repo-name>/`, not `/`. Publish with that path as `PathBase`, which rewrites the `<base href>`, and copy `index.html` to `404.html` so that unknown URLs open the app too:
 
 ```bash
 REPO=libphonenumber-csharp
-sed -i "s|<base href=\"/\" />|<base href=\"/${REPO}/\" />|g" out/demo/wwwroot/index.html
-cp out/demo/wwwroot/index.html out/demo/wwwroot/404.html
-touch out/demo/wwwroot/.nojekyll
+dotnet publish csharp/PhoneNumbers.Demo -c Release -o out/pages -p:PathBase=/${REPO}/
+cp out/pages/wwwroot/index.html out/pages/wwwroot/404.html
+touch out/pages/wwwroot/.nojekyll
 ```
 
 The [`deploy-demo.yml`](../../.github/workflows/deploy-demo.yml) workflow does this automatically on every push to `main` and on a weekly schedule.
+
+Publishing also writes one HTML file per page (`parse.html`, `format.html`, …) and a `sitemap.xml`, so that search engines can index each page; see [`StaticPages.targets`](StaticPages.targets).
 
 ## Project Structure
 
@@ -69,6 +71,7 @@ PhoneNumbers.Demo/
 ├── App.razor
 ├── _Imports.razor
 ├── Program.cs
+├── StaticPages.targets         # Per-page HTML files and sitemap.xml, written at publish
 └── PhoneNumbers.Demo.csproj
 ```
 
