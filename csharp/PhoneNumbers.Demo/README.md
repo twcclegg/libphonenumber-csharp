@@ -33,6 +33,8 @@ The dev server supports hot reload — most Razor changes reflect without a full
 dotnet publish csharp/PhoneNumbers.Demo -c Release -o out/demo
 ```
 
+The deployed site is published with the `wasm-tools` workload installed (`dotnet workload install wasm-tools`), which relinks the runtime without ICU and roughly halves `dotnet.native.wasm`. The workload is optional: without it the publish works and behaves the same, with a larger runtime download.
+
 The published static files land in `out/demo/wwwroot/`. Serve that directory from any static host (GitHub Pages, Netlify, Azure Static Web Apps, etc.).
 
 ### GitHub Pages path prefix
