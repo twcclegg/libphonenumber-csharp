@@ -504,13 +504,21 @@ namespace PhoneNumbers
             IList<string> formattedNumberGroups)
         {
             var candidateGroups = PhoneNumberUtil.NonDigitsPattern().Split(normalizedCandidate.ToString());
+            // Java's Pattern.split() drops trailing empty strings, but Regex.Split() keeps them. A
+            // candidate that ends in a non-digit, such as the '#' closing an extension ("x123#"), would
+            // otherwise get an empty last group and be compared one group out of step.
+            var candidateGroupCount = candidateGroups.Length;
+            while (candidateGroupCount > 1 && candidateGroups[candidateGroupCount - 1].Length == 0)
+            {
+                candidateGroupCount--;
+            }
             // Set this to the last group, skipping it if the number has an extension.
             var candidateNumberGroupIndex =
-                number.HasExtension ? candidateGroups.Length - 2 : candidateGroups.Length - 1;
+                number.HasExtension ? candidateGroupCount - 2 : candidateGroupCount - 1;
             // First we check if the national significant number is formatted as a block.
             // We use contains and not equals, since the national significant number may be present with
             // a prefix such as a national number prefix, or the country code itself.
-            if (candidateGroups.Length == 1 ||
+            if (candidateGroupCount == 1 ||
                 candidateGroups[candidateNumberGroupIndex].Contains(
                     util.GetNationalSignificantNumber(number)))
             {
