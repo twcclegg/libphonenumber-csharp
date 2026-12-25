@@ -6,8 +6,8 @@ using Xunit;
 
 namespace PhoneNumbers.Demo.Tests.Pages;
 
-// The contract Home, Parse & Validate, Formatting and Geo & Timezone all rely on, tested once
-// through a page that adds nothing of its own.
+// The contract Home, Parse & Validate, Formatting, Geocoding & Timezone and Short Numbers all rely
+// on, tested once through a page that adds nothing of its own.
 public class PhoneNumberPageBaseTests : BunitContext
 {
     private NavigationManager Nav => Services.GetRequiredService<NavigationManager>();

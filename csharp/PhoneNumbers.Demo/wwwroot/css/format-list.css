@@ -44,6 +44,14 @@
     word-break: break-all;
 }
 
+/* an explanation in place of a value the library has none for */
+.format-list__value--none {
+    font-family: var(--font-sans);
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+    word-break: normal;
+}
+
 @media (max-width: 640px) {
     .format-list__item {
         flex-direction: column;

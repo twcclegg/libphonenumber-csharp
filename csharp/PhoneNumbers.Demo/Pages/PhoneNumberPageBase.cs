@@ -4,9 +4,9 @@ namespace PhoneNumbers.Demo.Pages;
 
 /// <summary>
 /// Shared state and handlers for the pages built around one phone-number input and a default
-/// region (Home, Parse &amp; Validate, Formatting, Geo &amp; Timezone): both are seeded from the URL,
-/// the number is re-parsed on every keystroke, and the URL is rewritten only once the input is
-/// committed or the region changes.
+/// region (Home, Parse &amp; Validate, Formatting, Geocoding &amp; Timezone, Short Numbers): both are
+/// seeded from the URL, the number is re-parsed on every keystroke, and the URL is rewritten only
+/// once the input is committed or the region changes.
 /// </summary>
 public abstract class PhoneNumberPageBase : ComponentBase
 {

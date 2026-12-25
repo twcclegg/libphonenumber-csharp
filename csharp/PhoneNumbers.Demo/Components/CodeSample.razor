@@ -1,0 +1,16 @@
+@* The C# behind a page's result, ready to copy. The block scrolls sideways rather than wrapping
+   code, so it takes keyboard focus and has a name. *@
+<div class="card">
+    <div class="card__header card__title-row">
+        <div class="card__title">@Title</div>
+        <CopyButton Text="@Code" Label="Copy code" CopiedLabel="Code copied" ShowLabel="true" Class="btn btn--secondary" />
+    </div>
+    <pre class="code-sample" tabindex="0" role="region" aria-label="@Title"><code class="code-sample__code">@Code</code></pre>
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = "The C# for this";
+
+    /// <summary>The snippet, one of <see cref="CodeSnippets"/>.</summary>
+    [Parameter, EditorRequired] public string Code { get; set; } = "";
+}

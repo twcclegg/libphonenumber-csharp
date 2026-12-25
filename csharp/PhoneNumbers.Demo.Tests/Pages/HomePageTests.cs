@@ -48,12 +48,12 @@ public class HomePageTests : BunitContext
     }
 
     [Fact]
-    public void shows_five_feature_cards()
+    public void shows_six_feature_cards()
     {
         var cut = Render<Home>();
 
         var cards = cut.FindAll(".feature-grid__card");
-        Assert.Equal(5, cards.Count);
+        Assert.Equal(6, cards.Count);
     }
 
     [Fact]
@@ -158,6 +158,16 @@ public class HomePageTests : BunitContext
         Assert.Contains("Live Formatter", titles);
         Assert.Contains("Find Numbers", titles);
         Assert.Contains("Geocoding & Timezone", titles);
+        Assert.Contains("Short Numbers", titles);
+    }
+
+    [Fact]
+    public void region_is_shown_by_name_with_its_code()
+    {
+        var cut = Render<Home>();
+
+        var region = cut.FindAll(".result-grid__item").Single(i => i.QuerySelector(".result-grid__label")!.TextContent.Trim() == "Region");
+        Assert.Equal("United States (US)", region.QuerySelector(".result-grid__value")!.TextContent.Trim());
     }
 
     [Fact]

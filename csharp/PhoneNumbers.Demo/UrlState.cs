@@ -95,6 +95,15 @@ public static class UrlState
         if (q >= 0)
             path = path[..q];
 
+        return Build(path, number, region);
+    }
+
+    /// <summary>
+    /// Builds a relative URL for <paramref name="path"/> carrying the supplied number/region, for
+    /// a link that takes them to another page.
+    /// </summary>
+    public static string Build(string path, string? number, string? region)
+    {
         var parts = new List<string>();
         if (!string.IsNullOrWhiteSpace(number))
             parts.Add("n=" + Uri.EscapeDataString(number));

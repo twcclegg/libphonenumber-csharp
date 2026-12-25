@@ -21,6 +21,7 @@ public sealed class SmokeTests(SiteFixture site)
         { "format", FormattingPage.Heading },
         { "find", FindNumbersPage.Heading },
         { "geo", GeoTimezonePage.Heading },
+        { "short", ShortNumbersPage.Heading },
         { "live", LiveFormatterPage.Heading },
     };
 

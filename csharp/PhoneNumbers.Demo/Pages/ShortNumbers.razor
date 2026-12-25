@@ -1,0 +1,161 @@
+@page "/short"
+@inherits PhoneNumberPageBase
+
+<PageTitle>Short Numbers | libphonenumber-csharp</PageTitle>
+
+<div class="reveal">
+<div class="page-header">
+    <ApiReferenceLink Api="ShortNumberInfo" Path="@DocsLinks.ShortNumberInfo" />
+    <h1 class="page-header__title">Short Numbers</h1>
+    <p class="page-header__description">Recognise emergency numbers, helplines and other short codes, and what they cost to call.</p>
+</div>
+
+<div class="card">
+    <div class="card__header">
+        <div class="card__title">Input</div>
+    </div>
+
+    <div class="form__row">
+        <div class="form__group form__group--flush">
+            <label class="form__label" for="short-phone">Short Number</label>
+            <input id="short-phone"
+                   class="form__input form__input--phone"
+                   type="text"
+                   value="@PhoneInput"
+                   @oninput="OnPhoneInput"
+                   @onchange="OnPhoneCommit"
+                   placeholder="112"
+                   autocomplete="off" />
+        </div>
+        <div class="form__group form__group--flush">
+            <label class="form__label" for="short-region">Calling From</label>
+            <RegionSelect id="short-region" Value="@SelectedRegion" ValueChanged="OnRegionChange" />
+        </div>
+    </div>
+
+    <div class="flex gap-1 flex-wrap mt-2">
+        <button class="btn btn--sm btn--chip" @onclick='() => SetExample("911", "US")'>Emergency: 911 in US</button>
+        <button class="btn btn--sm btn--chip" @onclick='() => SetExample("112", "FR")'>Emergency: 112 in FR</button>
+        <button class="btn btn--sm btn--chip" @onclick='() => SetExample("000", "AU")'>Emergency: 000 in AU</button>
+        <button class="btn btn--sm btn--chip" @onclick='() => SetExample("116 111", "DE")'>Child helpline: 116 111 in DE</button>
+        <button class="btn btn--sm btn--chip" @onclick='() => SetExample("611", "US")'>Carrier service: 611 in US</button>
+        <button class="btn btn--sm btn--chip" @onclick='() => SetExample("36665", "FR")'>Premium: 36665 in FR</button>
+        <button class="btn btn--sm btn--chip" @onclick='() => SetExample("999", "US")'>Not a short number: 999 in US</button>
+    </div>
+</div>
+
+@if (ParseError != null && !IsEmergencyCall)
+{
+    <div class="error-message" role="alert">@ParseError</div>
+}
+else if (Parsed != null || IsEmergencyCall)
+{
+    <div class="card" aria-live="polite">
+        <div class="result-grid">
+            <div class="result-grid__item result-grid__item--full">
+                <div class="result-grid__label">Result</div>
+                <div class="result-grid__value result-grid__value--lg">@Verdict in @RegionNames.WithCode(SelectedRegion)</div>
+                @if (!_isValid && !IsEmergencyCall)
+                {
+                    <p class="text-sm text-secondary mt-1">
+                        Short numbers differ by country, so try another region. For a full phone number, use
+                        <a class="text-link" href="@UrlState.Build("parse", PhoneInput, SelectedRegion)">Parse &amp; Validate</a>.
+                    </p>
+                }
+            </div>
+            <div class="result-grid__item">
+                <div class="result-grid__label">Is Emergency Number</div>
+                <div class="result-grid__value">@YesNo(_isEmergency)</div>
+            </div>
+            <div class="result-grid__item">
+                <div class="result-grid__label">Connects to Emergency</div>
+                <div class="result-grid__value">@YesNo(_connectsToEmergency)</div>
+            </div>
+            @* The rest are answers about a parsed number. *@
+            @if (Parsed != null)
+            {
+                <div class="result-grid__item">
+                    <div class="result-grid__label">Is Valid</div>
+                    <div class="result-grid__value">@YesNo(_isValid)</div>
+                </div>
+                <div class="result-grid__item">
+                    <div class="result-grid__label">Is Possible</div>
+                    <div class="result-grid__value">@YesNo(_isPossible)</div>
+                </div>
+            }
+            @* The library only answers these two for a valid short number. *@
+            @if (_isValid)
+            {
+                <div class="result-grid__item">
+                    <div class="result-grid__label">Expected Cost</div>
+                    <div class="result-grid__value">@ShortNumberCostLabels.For(_cost) <code>@_cost</code></div>
+                </div>
+                <div class="result-grid__item">
+                    <div class="result-grid__label">Carrier-Specific</div>
+                    <div class="result-grid__value">@YesNo(_isCarrierSpecific)</div>
+                </div>
+            }
+        </div>
+    </div>
+}
+else
+{
+    <div class="card">
+        <div class="empty-state">
+            <div class="empty-state__icon" aria-hidden="true">
+                <HashIcon />
+            </div>
+            <p class="empty-state__message">Enter a short number above to see what it is</p>
+        </div>
+    </div>
+}
+
+@if (!string.IsNullOrWhiteSpace(PhoneInput))
+{
+    <CodeSample Code="@CodeSnippets.ShortNumber(PhoneInput, SelectedRegion)" />
+}
+</div>
+
+@code {
+    private readonly ShortNumberInfo _shortNumbers = ShortNumberInfo.GetInstance();
+
+    private bool _isEmergency;
+    private bool _connectsToEmergency;
+    private bool _isValid;
+    private bool _isPossible;
+    private bool _isCarrierSpecific;
+    private ShortNumberInfo.ShortNumberCost _cost;
+
+    protected override string DefaultNumber => "112";
+    protected override string DefaultRegion => "GB";
+
+    private bool IsEmergencyCall => _isEmergency || _connectsToEmergency;
+
+    private string Verdict =>
+        _isEmergency ? "Emergency number"
+        : _connectsToEmergency ? "Connects to emergency services"
+        : _isValid ? "Short number"
+        : "Not a short number";
+
+    protected override void OnParsed(PhoneNumber? number)
+    {
+        // These two take the text as dialled: "+1 911" is not the emergency number "911" is. They
+        // also answer for text that does not parse: Uzbekistan's 003 starts with 00, which Parse
+        // reads as an international prefix with too little after it.
+        _isEmergency = _shortNumbers.IsEmergencyNumber(PhoneInput, SelectedRegion);
+        _connectsToEmergency = _shortNumbers.ConnectsToEmergencyNumber(PhoneInput, SelectedRegion);
+
+        _isValid = false;
+        _isPossible = false;
+        _isCarrierSpecific = false;
+        _cost = ShortNumberInfo.ShortNumberCost.UNKNOWN_COST;
+        if (number == null) return;
+
+        _isValid = _shortNumbers.IsValidShortNumberForRegion(number, SelectedRegion);
+        _isPossible = _shortNumbers.IsPossibleShortNumberForRegion(number, SelectedRegion);
+        _isCarrierSpecific = _shortNumbers.IsCarrierSpecificForRegion(number, SelectedRegion);
+        _cost = _shortNumbers.GetExpectedCostForRegion(number, SelectedRegion);
+    }
+
+    private static string YesNo(bool value) => value ? "Yes" : "No";
+}

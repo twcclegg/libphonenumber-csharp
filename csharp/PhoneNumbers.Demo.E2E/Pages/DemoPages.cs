@@ -43,6 +43,13 @@ public static class GeoTimezonePage
     public static string Route(string number, string region) => $"geo?n={Uri.EscapeDataString(number)}&r={region}";
 }
 
+public static class ShortNumbersPage
+{
+    public const string Heading = "Short Numbers";
+
+    public static string Route(string number, string region) => $"short?n={Uri.EscapeDataString(number)}&r={region}";
+}
+
 public static class LiveFormatterPage
 {
     public const string Heading = "Live Formatter";

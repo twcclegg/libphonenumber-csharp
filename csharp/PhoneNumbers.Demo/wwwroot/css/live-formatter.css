@@ -2,10 +2,6 @@
    Live formatter
    ============================================================ */
 
-.live-formatter__region-control {
-    max-width: 280px;
-}
-
 .live-formatter__description {
     color: var(--text-secondary);
     line-height: 1.7;
@@ -47,23 +43,6 @@
    around the remembered caret position. */
 .live-formatter__text {
     white-space: pre;
-}
-
-.live-formatter__link {
-    color: var(--accent-fg);
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 2px;
-}
-
-.live-formatter__link:hover {
-    color: var(--accent-solid-hover);
-}
-
-.live-formatter__link:focus-visible {
-    outline: var(--ring-w) solid var(--accent);
-    outline-offset: 2px;
-    border-radius: var(--radius-xs);
 }
 
 .live-formatter__caret {

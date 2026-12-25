@@ -1,4 +1,6 @@
 using Bunit;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
 using PhoneNumbers.Demo.Pages;
 using Xunit;
 
@@ -6,6 +8,11 @@ namespace PhoneNumbers.Demo.Tests.Pages;
 
 public class GeoTimezonePageTests : BunitContext
 {
+    public GeoTimezonePageTests()
+    {
+        Services.AddSingleton<TimeProvider>(new FakeTimeProvider()); // the code sample's copy button
+    }
+
     // The component defers geocoder/timezone/carrier init via Task.Yield() so bUnit
     // needs to wait for the loading state to clear before asserting on results.
     private static IRenderedComponent<GeoTimezone> RenderAndWaitForLoad(BunitContext ctx)
@@ -40,17 +47,49 @@ public class GeoTimezonePageTests : BunitContext
     }
 
     [Fact]
-    public void shows_number_details_section_with_valid_badge()
+    public void links_to_parse_and_validate_for_the_same_number()
     {
         var cut = RenderAndWaitForLoad(this);
 
-        cut.Find(".badge--success");
+        cut.Find("#geo-phone").Input("+44 20 7946 0958");
 
-        var keys = cut.FindAll(".data-table__key").Select(k => k.TextContent.Trim()).ToList();
-        Assert.Contains("Formatted", keys);
-        Assert.Contains("Valid", keys);
-        Assert.Contains("Number Type", keys);
-        Assert.Contains("Is Geographical", keys);
+        var link = cut.FindAll("a").Single(a => a.TextContent.Contains("Parse & Validate"));
+        Assert.Equal("parse?n=%2B44%2020%207946%200958&r=US", link.GetAttribute("href"));
+    }
+
+    [Theory]
+    [InlineData("+61 412 345 678", "No geographic data available", "Mobile numbers aren't tied to a place.")]
+    [InlineData("+49 1512 3456789", "Germany", "Mobile numbers aren't tied to a place, so only the country is known.")]
+    [InlineData("+1 800 356 9377", "No geographic data available", "Toll Free numbers aren't tied to a place.")]
+    [InlineData("+1 555 555 5555", "No geographic data available", "This number isn't valid, so it has no location.")]
+    public void says_why_a_number_has_no_exact_place(string number, string description, string why)
+    {
+        var cut = RenderAndWaitForLoad(this);
+
+        cut.Find("#geo-phone").Input(number);
+
+        Assert.Contains(description, DescriptionText(cut));
+        Assert.Contains(why, cut.Markup.Replace("&#x27;", "'"));
+    }
+
+    [Fact]
+    public void gives_no_reason_for_a_number_that_has_a_place()
+    {
+        var cut = RenderAndWaitForLoad(this);
+
+        Assert.DoesNotContain("tied to a place", cut.Markup);
+    }
+
+    [Fact]
+    public void code_sample_looks_names_up_in_the_chosen_language()
+    {
+        var cut = RenderAndWaitForLoad(this);
+
+        cut.Find("#geo-locale").Change("zh");
+
+        var code = cut.Find("pre").TextContent;
+        Assert.Contains("GetDescriptionForNumber(number, Locale.SimplifiedChinese)", code);
+        Assert.Contains("Parse(\"+1 650 253 0000\", \"US\")", code);
     }
 
     [Fact]

@@ -159,3 +159,4 @@ demand; other agents should read the matching file before starting one of these 
 | The upstream metadata sync, `metadata-update/*` PRs, releases and the changelog | `syncing-upstream-metadata` |
 | Anything under `.github/workflows/`, Dependabot, Scorecard, CI tooling | `changing-ci-workflows` |
 | The Blazor demo: styling, accessibility, bUnit tests, browser verification | `changing-demo-ui` |
+| Demo or docs-site UX: whether a feature earns its place, copy, defaults, empty and error states | `human-centered-design` |
