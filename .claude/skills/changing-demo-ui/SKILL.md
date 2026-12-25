@@ -8,8 +8,9 @@ description: Change the Blazor WebAssembly demo site under csharp/PhoneNumbers.D
 The demo is a static Blazor WASM app served from GitHub Pages (`deploy-demo.yml`). Pages live in
 `Pages/*.razor` (one `@page` route each, self-contained `@code` block, `@inject NavigationManager`
 for URL state via `UrlState.cs`), a `DemoRoute` entry each in `StaticPages.targets` with the
-title, heading and description published for search engines, the shell in
-`Layout/MainLayout.razor`, SVG icons as components in `Components/Icons/`, styles in `wwwroot/css/` linked from `wwwroot/index.html`.
+title, heading and description published for search engines plus a link in the loading screen
+(`wwwroot/index.html`), the shell in `Layout/MainLayout.razor`, SVG icons as components in
+`Components/Icons/`, styles in `wwwroot/css/` linked from `wwwroot/index.html`.
 
 ```
 Demo change:

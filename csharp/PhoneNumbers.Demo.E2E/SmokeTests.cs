@@ -84,6 +84,14 @@ public sealed class SmokeTests(SiteFixture site)
             pages.Select(p => siteUrl + p.Route).Order(),
             sitemap.Descendants().Where(e => e.Name.LocalName == "loc").Select(e => e.Value).Order());
 
+        // The files can be opened by name as well: index.html drops the suffix before Blazor routes.
+        await session.GoToAsync("parse.html?n=%2B442079460958&r=GB#top");
+        await Expect(session.Page).ToHaveURLAsync(new Uri(site.BaseUrl, "parse?n=%2B442079460958&r=GB#top").ToString());
+        await Expect(layout.Heading).ToHaveTextAsync(ParseValidatePage.Heading);
+        await session.GoToAsync("index.html");
+        await Expect(session.Page).ToHaveURLAsync(site.BaseUrl.ToString());
+        await Expect(layout.Heading).ToHaveTextAsync(HomePage.Heading);
+
         // Any other path still gets the app, which says the page doesn't exist.
         var unknown = await request.GetAsync("no-such-page");
         Assert.Equal(404, unknown.Status);

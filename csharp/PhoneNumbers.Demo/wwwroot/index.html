@@ -118,9 +118,9 @@
 <body>
     <div id="app">
         <!-- Shown until Blazor mounts and replaces it, and all there is to read for a crawler or a
-             browser that doesn't run WebAssembly. Not a <main>: the E2E tests take that landmark
-             as the sign that the app itself has rendered. -->
-        <div class="loading">
+             browser that doesn't run WebAssembly. The links to the demo's own pages must match the
+             routes and headings in StaticPages.targets, or the publish fails. -->
+        <main class="loading">
             <h1 class="loading__title">Phone numbers, handled.</h1>
             <p class="loading__description">Parse, format, validate and look up phone numbers in C# and .NET with a port of Google's libphonenumber. Try it in your browser, running on WebAssembly.</p>
             <div class="loading__status" role="status">
@@ -142,7 +142,7 @@
                     <li><a class="loading__link" href="https://www.nuget.org/packages/libphonenumber-csharp">NuGet</a></li>
                 </ul>
             </nav>
-        </div>
+        </main>
     </div>
 
     <div id="blazor-error-ui">
@@ -263,6 +263,20 @@
             document.addEventListener('click', hide);
             document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
             window.addEventListener('scroll', hide, true);
+        })();
+    </script>
+
+    <!-- Each page is a file on the server (see StaticPages.targets), so /parse.html and /index.html
+         open too, but the app only has routes for /parse and /. Drop the file name's suffix before
+         Blazor reads the address. Only for files beside this one: a broken docs/ link lands here
+         as 404.html and keeps its address. -->
+    <script>
+        (function () {
+            const base = new URL(document.baseURI).pathname;
+            const file = /^([^/]+)\.html$/.exec(location.pathname.slice(base.length));
+            if (!file) return;
+            const route = file[1] === 'index' ? '' : file[1];
+            history.replaceState(null, '', base + route + location.search + location.hash);
         })();
     </script>
 

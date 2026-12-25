@@ -41,8 +41,9 @@ drops the xunit runner assets, so `dotnet test` exits 0 having discovered zero t
   and the axe audit. One flow per feature there, not one test per case; read its `AGENTS.md` first.
 - **Each route is published as its own HTML file** (`parse.html`, …, plus `sitemap.xml`) by
   `StaticPages.targets`, so search engines get a 200 with that page's title and description. A new
-  page needs a `DemoRoute` there or the publish fails; its `Title` must equal the page's
-  `<PageTitle>`. The home page's text is in `wwwroot/index.html`.
+  page needs a `DemoRoute` there and a link in the loading screen (`loading__links` in
+  `wwwroot/index.html`), or the publish fails; its `Title` must equal the page's `<PageTitle>`. The
+  home page's text is in `wwwroot/index.html`.
 - Use `PhoneNumberUtil.GetInstance()`; never construct a new instance. Wrap `Parse` in
   `try/catch (NumberParseException)` and show the error inline with `.error-message`.
 - Don't hand-edit `resources/` and don't add server-side dependencies.

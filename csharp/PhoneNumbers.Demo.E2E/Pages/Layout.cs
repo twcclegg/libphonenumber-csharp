@@ -11,14 +11,18 @@ public sealed partial class Layout(IPage page)
 {
     public ILocator Html => page.Locator("html");
 
-    public ILocator Main => page.GetByRole(AriaRole.Main);
+    /// <summary>
+    /// The booted app's main landmark (MainLayout.razor). By id, not role: index.html's loading
+    /// screen is a main landmark too, and nothing here may be satisfied by it.
+    /// </summary>
+    public ILocator Main => page.Locator("main#app-content");
 
     /// <summary>The tab icon, which index.html's script swaps with the theme.</summary>
     public ILocator Favicon => page.Locator("link[rel='icon']");
 
     /// <summary>
-    /// The routed page's heading. Scoped to the main landmark because index.html's loading screen
-    /// has an h1 too: only the booted app has a main landmark.
+    /// The routed page's heading. Scoped to <see cref="Main"/> because the loading screen has an
+    /// h1 too.
     /// </summary>
     public ILocator Heading => Main.GetByRole(AriaRole.Heading, new LocatorGetByRoleOptions { Level = 1 });
 
