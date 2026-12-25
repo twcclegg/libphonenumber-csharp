@@ -16,11 +16,13 @@ const TRY_IT_LIVE = {
     'api/PhoneNumbers.PhoneNumberUtil.html#PhoneNumbers_PhoneNumberUtil_FindNumbers_System_String_System_String_PhoneNumbers_PhoneNumberUtil_Leniency_System_Int64_':
         { route: 'find', page: 'Find Numbers' },
     'api/PhoneNumbers.PhoneNumberOfflineGeocoder.html':
-        { route: 'geo', page: 'Geo & Timezone' },
+        { route: 'geo', page: 'Geocoding & Timezone' },
     'api/PhoneNumbers.PhoneNumberToTimeZonesMapper.html':
-        { route: 'geo', page: 'Geo & Timezone' },
+        { route: 'geo', page: 'Geocoding & Timezone' },
     'api/PhoneNumbers.PhoneNumberToCarrierMapper.html':
-        { route: 'geo', page: 'Geo & Timezone' },
+        { route: 'geo', page: 'Geocoding & Timezone' },
+    'api/PhoneNumbers.ShortNumberInfo.html':
+        { route: 'short', page: 'Short Numbers' },
 };
 
 function addTryItLiveLinks() {

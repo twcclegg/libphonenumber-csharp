@@ -34,12 +34,13 @@
     </div>
 
     <div class="flex gap-1 flex-wrap mt-2">
-        <button class="btn btn--sm btn--chip" @onclick='() => SetExample("+1 650 253 0000", "US")'>US Example</button>
-        <button class="btn btn--sm btn--chip" @onclick='() => SetExample("+44 20 7946 0958", "GB")'>UK Example</button>
-        <button class="btn btn--sm btn--chip" @onclick='() => SetExample("+49 30 123456", "DE")'>DE Example</button>
-        <button class="btn btn--sm btn--chip" @onclick='() => SetExample("+61 2 3661 8300", "AU")'>AU Example</button>
-        <button class="btn btn--sm btn--chip" @onclick='() => SetExample("+81 3 6384 9000", "JP")'>JP Example</button>
-        <button class="btn btn--sm btn--chip" @onclick='() => SetExample("0412 345 678", "AU")'>Local AU</button>
+        <button class="btn btn--sm btn--chip" @onclick='() => SetExample("+44 20 7946 0958", "GB")'>Landline</button>
+        <button class="btn btn--sm btn--chip" @onclick='() => SetExample("+61 412 345 678", "AU")'>Mobile</button>
+        <button class="btn btn--sm btn--chip" @onclick='() => SetExample("030 123456", "DE")'>National format</button>
+        <button class="btn btn--sm btn--chip" @onclick='() => SetExample("1-800-FLOWERS", "US")'>Vanity</button>
+        <button class="btn btn--sm btn--chip" @onclick='() => SetExample("+1 650 253 0000 ext. 123", "US")'>With extension</button>
+        <button class="btn btn--sm btn--chip" @onclick='() => SetExample("+1 650 253", "US")'>Too short</button>
+        <button class="btn btn--sm btn--chip" @onclick='() => SetExample("+1 555 555 5555", "US")'>Possible, not valid</button>
     </div>
 </div>
 
@@ -84,7 +85,7 @@ else if (Parsed != null)
                 </div>
                 <div class="result-grid__item">
                     <div class="result-grid__label">Possible Reason</div>
-                    <div class="result-grid__value"><span class="badge badge--neutral">@_possibleReason</span></div>
+                    <div class="result-grid__value">@ValidationResultLabels.For(_possibleReason) <code>@_possibleReason</code></div>
                 </div>
                 <div class="result-grid__item">
                     <div class="result-grid__label">Number Type</div>
@@ -115,7 +116,7 @@ else if (Parsed != null)
             }
             <div class="data-table__row">
                 <div class="data-table__key">Region</div>
-                <div class="data-table__value">@(_regionCode ?? "Unknown")</div>
+                <div class="data-table__value">@RegionNames.WithCode(_regionCode)</div>
             </div>
             <div class="data-table__row">
                 <div class="data-table__key">Is Geographical</div>
@@ -143,7 +144,7 @@ else if (Parsed != null)
         {
             <div class="card">
                 <div class="card__header">
-                    <div class="card__title">Region Info: @_regionCode</div>
+                    <div class="card__title">Region Info: @RegionNames.WithCode(_regionCode)</div>
                 </div>
 
                 <div class="data-table__row">
@@ -188,6 +189,11 @@ else
             <p class="empty-state__message">Enter a phone number above to see parsed results</p>
         </div>
     </div>
+}
+
+@if (!string.IsNullOrWhiteSpace(PhoneInput))
+{
+    <CodeSample Code="@CodeSnippets.Parse(PhoneInput, SelectedRegion)" />
 }
 </div>
 

@@ -1,4 +1,7 @@
 using Bunit;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
 using PhoneNumbers.Demo.Pages;
 using Xunit;
 
@@ -6,10 +9,52 @@ namespace PhoneNumbers.Demo.Tests.Pages;
 
 public class LiveFormatterPageTests : BunitContext
 {
+    public LiveFormatterPageTests()
+    {
+        Services.AddSingleton<TimeProvider>(new FakeTimeProvider()); // the code sample's copy button
+    }
+
+    [Fact]
+    public void opens_with_a_us_example_already_formatted()
+    {
+        var cut = Render<LiveFormatter>();
+
+        Assert.Equal("6502530000", cut.Find("#live-input").GetAttribute("value"));
+        Assert.Contains("(650) 253-0000", cut.Find("#live-output").TextContent);
+        Assert.Equal(10, cut.FindAll("#live-steps .format-list__item").Count);
+    }
+
+    [Fact]
+    public void link_to_another_region_opens_with_an_example_from_that_region()
+    {
+        Services.GetRequiredService<NavigationManager>().NavigateTo("/live?r=GB");
+        var util = PhoneNumberUtil.GetInstance();
+        var national = util.Format(util.GetExampleNumber("GB"), PhoneNumberFormat.NATIONAL);
+
+        var cut = Render<LiveFormatter>();
+
+        Assert.Equal(national.Replace(" ", ""), cut.Find("#live-input").GetAttribute("value"));
+    }
+
+    [Fact]
+    public void code_sample_feeds_the_typed_digits_to_the_chosen_regions_formatter()
+    {
+        var cut = Render<LiveFormatter>();
+
+        cut.Find("#live-input").Input("0412");
+        cut.Find("#live-region").Change("AU");
+
+        var code = cut.Find("pre").TextContent;
+        Assert.Contains("GetAsYouTypeFormatter(\"AU\")", code);
+        Assert.Contains("foreach (var digit in \"0412\")", code);
+    }
+
     [Fact]
     public void shows_placeholder_when_no_digits_entered()
     {
         var cut = Render<LiveFormatter>();
+
+        cut.Find("#live-input").Input("");
 
         var placeholder = cut.Find(".live-formatter__placeholder");
         Assert.Equal("Formatted output will appear here", placeholder.TextContent.Trim());
@@ -19,6 +64,8 @@ public class LiveFormatterPageTests : BunitContext
     public void output_has_no_active_modifier_when_empty()
     {
         var cut = Render<LiveFormatter>();
+
+        cut.Find("#live-input").Input("");
 
         var output = cut.Find(".live-formatter__output");
         Assert.False(output.ClassList.Contains("live-formatter__output--active"));
@@ -98,6 +145,8 @@ public class LiveFormatterPageTests : BunitContext
     {
         var cut = Render<LiveFormatter>();
 
+        cut.Find("#live-input").Input("");
+
         Assert.Contains("Start typing to watch the remembered caret position",
             cut.Markup);
     }
@@ -145,7 +194,7 @@ public class LiveFormatterPageTests : BunitContext
     {
         var cut = Render<LiveFormatter>();
 
-        var link = cut.Find("a.live-formatter__link");
+        var link = cut.FindAll("a").Single(a => a.TextContent.Trim() == "Parse & Validate");
         Assert.Equal("parse", link.GetAttribute("href"));
     }
 

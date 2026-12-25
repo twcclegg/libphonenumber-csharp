@@ -1,0 +1,23 @@
+/* ============================================================
+   Code sample
+   ============================================================ */
+
+.code-sample {
+    overflow-x: auto;
+    padding: var(--space-4);
+    border-radius: var(--radius-sm);
+    background: var(--code-bg);
+    color: var(--code-text);
+    line-height: 1.6;
+    /* the block is dark in both themes, so its scrollbar is too */
+    color-scheme: dark;
+}
+
+/* undoes the inline <code> chip in app.css */
+.code-sample__code {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: var(--fs-sm);
+}

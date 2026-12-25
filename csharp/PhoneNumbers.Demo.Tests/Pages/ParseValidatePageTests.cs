@@ -1,6 +1,7 @@
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
 using PhoneNumbers.Demo.Pages;
 using Xunit;
 
@@ -8,6 +9,11 @@ namespace PhoneNumbers.Demo.Tests.Pages;
 
 public class ParseValidatePageTests : BunitContext
 {
+    public ParseValidatePageTests()
+    {
+        Services.AddSingleton<TimeProvider>(new FakeTimeProvider()); // the code sample's copy button
+    }
+
     [Fact]
     public void lower_case_region_in_link_parses_and_selects_that_region()
     {
@@ -116,26 +122,81 @@ public class ParseValidatePageTests : BunitContext
     }
 
     [Fact]
-    public void clicking_us_example_button_shows_us_results()
+    public void region_is_shown_by_name_with_its_code()
     {
         var cut = Render<ParseValidate>();
 
-        cut.Find("button:first-child").Click();
+        Assert.Equal("United Kingdom (GB)", Property(cut, "Region"));
+    }
 
-        var rows = cut.FindAll(".data-table__row");
-        var regionRow = rows.FirstOrDefault(r => r.QuerySelector(".data-table__key")?.TextContent.Trim() == "Region");
-        Assert.NotNull(regionRow);
-        Assert.Contains("US", regionRow.QuerySelector(".data-table__value")?.TextContent ?? "");
+    // Each chip shows what its label says.
+    [Theory]
+    [InlineData("Landline", "Valid", "Right length IS_POSSIBLE", "Fixed Line")]
+    [InlineData("Mobile", "Valid", "Right length IS_POSSIBLE", "Mobile")]
+    [InlineData("National format", "Valid", "Right length IS_POSSIBLE", "Fixed Line")]
+    [InlineData("Vanity", "Valid", "Right length IS_POSSIBLE", "Toll Free")]
+    [InlineData("With extension", "Valid", "Right length IS_POSSIBLE", "Fixed/Mobile")]
+    [InlineData("Too short", "Invalid", "Too short TOO_SHORT", "Unknown")]
+    [InlineData("Possible, not valid", "Invalid", "Right length IS_POSSIBLE", "Unknown")]
+    public void each_example_shows_what_its_label_says(string chip, string valid, string reason, string type)
+    {
+        var cut = Render<ParseValidate>();
+
+        cut.FindAll("button").Single(b => b.TextContent.Trim() == chip).Click();
+
+        Assert.Equal(valid, Result(cut, "Is Valid"));
+        Assert.Equal(reason, Result(cut, "Possible Reason"));
+        Assert.Equal(type, Result(cut, "Number Type"));
     }
 
     [Fact]
-    public void shows_possible_reason_badge()
+    public void number_with_no_region_shows_unknown()
     {
         var cut = Render<ParseValidate>();
 
-        var neutralBadge = cut.Find(".badge--neutral");
-        Assert.NotEmpty(neutralBadge.TextContent.Trim());
+        cut.Find("#parse-phone").Input("+1 650 253");
+
+        Assert.Equal("Unknown", Property(cut, "Region"));
     }
+
+    [Fact]
+    public void extension_example_shows_the_extension()
+    {
+        var cut = Render<ParseValidate>();
+
+        cut.FindAll("button").Single(b => b.TextContent.Trim() == "With extension").Click();
+
+        Assert.Equal("123", Property(cut, "Extension"));
+    }
+
+    [Fact]
+    public void code_sample_parses_what_the_visitor_typed()
+    {
+        var cut = Render<ParseValidate>();
+
+        cut.Find("#parse-phone").Input("1-800-FLOWERS");
+        cut.Find("#parse-region").Change("US");
+
+        Assert.Contains("util.Parse(\"1-800-FLOWERS\", \"US\")", cut.Find("pre").TextContent);
+    }
+
+    [Fact]
+    public void code_sample_is_hidden_when_there_is_nothing_to_parse()
+    {
+        var cut = Render<ParseValidate>();
+
+        cut.Find("#parse-phone").Input("  ");
+
+        Assert.Empty(cut.FindAll("pre"));
+    }
+
+    private static string Property(IRenderedComponent<ParseValidate> cut, string key) =>
+        cut.FindAll(".data-table__row").First(r => r.QuerySelector(".data-table__key")!.TextContent.Trim() == key)
+            .QuerySelector(".data-table__value")!.TextContent.Trim();
+
+    private static string Result(IRenderedComponent<ParseValidate> cut, string label) =>
+        cut.FindAll(".result-grid__item").Single(i => i.QuerySelector(".result-grid__label")!.TextContent.Trim() == label)
+            .QuerySelector(".result-grid__value")!.TextContent.Trim();
 
     [Fact]
     public void shows_validation_section_with_is_valid_and_is_possible()

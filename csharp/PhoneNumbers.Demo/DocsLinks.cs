@@ -25,6 +25,7 @@ internal static class DocsLinks
     public const string AsYouTypeFormatter = "api/PhoneNumbers.AsYouTypeFormatter.html";
     public const string FindNumbers = "api/PhoneNumbers.PhoneNumberUtil.html#PhoneNumbers_PhoneNumberUtil_FindNumbers_System_String_System_String_PhoneNumbers_PhoneNumberUtil_Leniency_System_Int64_";
     public const string OfflineGeocoder = "api/PhoneNumbers.PhoneNumberOfflineGeocoder.html";
+    public const string ShortNumberInfo = "api/PhoneNumbers.ShortNumberInfo.html";
 
     public static string Resolve(NavigationManager nav, string path) => $"{nav.BaseUri}docs/{path}";
 }

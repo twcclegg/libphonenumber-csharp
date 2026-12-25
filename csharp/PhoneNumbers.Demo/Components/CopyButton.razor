@@ -1,0 +1,58 @@
+@* Copies Text and confirms with a check and CopiedLabel for a moment, then falls back to the copy
+   glyph. The clipboard helper is in index.html. *@
+@inject IJSRuntime JS
+@inject TimeProvider Time
+
+<button type="button"
+        class="@Class @(_copied ? CopiedClass : "")"
+        @onclick="Copy"
+        aria-label="@CurrentLabel">
+    @if (_copied)
+    {
+        <CheckIcon />
+    }
+    else
+    {
+        <CopyIcon />
+    }
+    @if (ShowLabel)
+    {
+        <span>@CurrentLabel</span>
+    }
+</button>
+
+@code {
+    private static readonly TimeSpan ConfirmationTime = TimeSpan.FromMilliseconds(1500);
+
+    private bool _copied;
+    private int _clicks;
+
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+
+    /// <summary>The button's accessible name, and its visible text with <see cref="ShowLabel"/>.</summary>
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+
+    /// <summary>What <see cref="Label"/> changes to while the copy is being confirmed.</summary>
+    [Parameter, EditorRequired] public string CopiedLabel { get; set; } = "";
+
+    [Parameter] public bool ShowLabel { get; set; }
+    [Parameter] public string Class { get; set; } = "";
+
+    /// <summary>Added to <see cref="Class"/> while the copy is being confirmed.</summary>
+    [Parameter] public string CopiedClass { get; set; } = "";
+
+    private string CurrentLabel => _copied ? CopiedLabel : Label;
+
+    private async Task Copy()
+    {
+        // Take the token before awaiting, so it matches the order of the clicks themselves.
+        var click = ++_clicks;
+        await JS.InvokeVoidAsync("phoneDemo.copyText", Text);
+        _copied = true;
+        StateHasChanged();
+        await Task.Delay(ConfirmationTime, Time);
+        // A later click restarted the confirmation; its own timer clears it.
+        if (click != _clicks) return;
+        _copied = false;
+    }
+}
