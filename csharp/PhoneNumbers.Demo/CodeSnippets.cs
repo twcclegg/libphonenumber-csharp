@@ -27,13 +27,16 @@ public static class CodeSnippets
         using PhoneNumbers;
 
         var util = PhoneNumberUtil.GetInstance();
-        var number = util.ParseAndKeepRawInput({Literal(number)}, {Literal(region)});
+        var number = util.Parse({Literal(number)}, {Literal(region)});
 
         var e164 = util.Format(number, PhoneNumberFormat.E164);
         var national = util.Format(number, PhoneNumberFormat.NATIONAL);
         var fromAbroad = util.FormatOutOfCountryCallingNumber(number, {Literal(callingFrom)});
         var onMobile = util.FormatNumberForMobileDialing(number, {Literal(callingFrom)}, withFormatting: true);
-        var asEntered = util.FormatInOriginalFormat(number, {Literal(callingFrom)});
+
+        // The original format depends on how the number was written, so keep that text.
+        var typed = util.ParseAndKeepRawInput({Literal(number)}, {Literal(region)});
+        var original = util.FormatInOriginalFormat(typed, {Literal(callingFrom)});
         """);
 
     public static string AsYouType(string digits, string region) => Lines($"""
@@ -78,6 +81,7 @@ public static class CodeSnippets
         var emergency = info.IsEmergencyNumber({Literal(number)}, {Literal(region)});
         var connects = info.ConnectsToEmergencyNumber({Literal(number)}, {Literal(region)});
 
+        // Throws NumberParseException for a few emergency numbers, such as 003 in Uzbekistan.
         var number = PhoneNumberUtil.GetInstance().Parse({Literal(number)}, {Literal(region)});
         var valid = info.IsValidShortNumberForRegion(number, {Literal(region)});
         var cost = info.GetExpectedCostForRegion(number, {Literal(region)});

@@ -42,12 +42,6 @@ public abstract class PhoneNumberPageBase : ComponentBase
     {
     }
 
-    /// <summary>
-    /// Parses the input. A page whose results depend on how the number was written overrides this
-    /// to keep the raw input.
-    /// </summary>
-    protected virtual PhoneNumber ParseNumber(string input, string region) => PhoneUtil.Parse(input, region);
-
     // @oninput keeps the live results in sync on every keystroke, but does NOT touch the URL.
     protected void OnPhoneInput(ChangeEventArgs e)
     {
@@ -87,7 +81,7 @@ public abstract class PhoneNumberPageBase : ComponentBase
         {
             try
             {
-                Parsed = ParseNumber(PhoneInput, SelectedRegion);
+                Parsed = PhoneUtil.Parse(PhoneInput, SelectedRegion);
             }
             catch (NumberParseException ex)
             {
