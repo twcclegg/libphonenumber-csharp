@@ -12,6 +12,16 @@
          browser mixing a cached loader with the new runtime files: an integrity failure and the
          "An unhandled error has occurred" banner until the user clears their cache. -->
     <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+    <!-- Download size. The library formats and parses with CultureInfo.InvariantCulture only and
+         carries its own region and language names, and the demo uses no culture API, so the ICU
+         data files are not needed: dropping them takes about 220 KB (gzip) off an English-locale
+         first visit and more off any other. With the wasm-tools workload installed (as
+         deploy-demo.yml and the E2E job do) publish also relinks dotnet.native.wasm without the
+         ICU code, roughly halving it; without the workload the publish still works, just with the
+         stock runtime. InvariantTimezone would save about 100 KB more, but it makes the workload
+         mandatory for every restore and build of this project (NETSDK1147), the bUnit tests'
+         included, so it is left off. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>
 
   <ItemGroup>

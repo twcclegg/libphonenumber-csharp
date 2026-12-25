@@ -92,6 +92,11 @@ jobs:
         uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v5
         with:
           dotnet-version: 10.x
+      # Lets publish relink dotnet.native.wasm for this app (no ICU, see InvariantGlobalization in
+      # PhoneNumbers.Demo.csproj), which roughly halves the runtime download. Without it the
+      # publish still succeeds with the stock, larger runtime.
+      - name: Install the wasm-tools workload
+        run: dotnet workload install wasm-tools
       # The same publish deploy-demo.yml runs, so a trimming or publish failure fails the PR rather
       # than the deploy (TreatWarningsAsErrors also covers the trimmer's warnings).
       - name: Publish the demo

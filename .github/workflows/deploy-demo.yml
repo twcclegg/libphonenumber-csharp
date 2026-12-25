@@ -50,6 +50,12 @@ jobs:
         with:
           dotnet-version: 10.x
 
+      # Lets publish relink dotnet.native.wasm for this app (no ICU, see InvariantGlobalization in
+      # PhoneNumbers.Demo.csproj), which roughly halves the runtime download. Without it the
+      # publish still succeeds with the stock, larger runtime.
+      - name: Install the wasm-tools workload
+        run: dotnet workload install wasm-tools
+
       - name: Publish Blazor WASM app
         run: |
           REPO_NAME=$(echo "${{ github.repository }}" | cut -d'/' -f2)
