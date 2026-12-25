@@ -12,10 +12,10 @@ namespace PhoneNumbers.Demo.E2E.Infrastructure;
 
 /// <summary>
 /// A loopback static file server that behaves like GitHub Pages for a project site: files are
-/// served under <c>/&lt;repository&gt;/</c> only, a folder serves its <c>index.html</c>, and any
-/// other path is answered with status 404 and the body of the site's <c>404.html</c>. No extra
-/// headers, no SPA rewrite: if the published site depends on anything Pages doesn't do, it fails
-/// here too.
+/// served under <c>/&lt;repository&gt;/</c> only, a folder serves its <c>index.html</c>,
+/// <c>/x</c> serves <c>x.html</c> when there is one (no redirect), and any other path
+/// is answered with status 404 and the body of the site's <c>404.html</c>. No extra headers, no SPA
+/// rewrite: if the published site depends on anything Pages doesn't do, it fails here too.
 /// </summary>
 internal sealed class PagesHost : IAsyncDisposable
 {
@@ -41,6 +41,13 @@ internal sealed class PagesHost : IAsyncDisposable
 
         app.Map(pathBase.TrimEnd('/'), site =>
         {
+            site.Use((context, next) =>
+            {
+                var path = context.Request.Path.Value;
+                if (!files.GetFileInfo(path!).Exists && files.GetFileInfo(path + ".html").Exists)
+                    context.Request.Path = path + ".html";
+                return next(context);
+            });
             site.UseDefaultFiles(new DefaultFilesOptions { FileProvider = files });
             site.UseStaticFiles(new StaticFileOptions { FileProvider = files, ServeUnknownFileTypes = true });
             site.Run(context => NotFound(context, notFoundPage));

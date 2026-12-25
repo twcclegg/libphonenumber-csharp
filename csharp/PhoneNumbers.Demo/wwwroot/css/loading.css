@@ -1,0 +1,79 @@
+/* ============================================================
+   Loading screen: index.html's static content, replaced when
+   Blazor mounts
+   ============================================================ */
+
+.loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-5);
+    min-height: 100vh;
+    padding: var(--space-5) var(--space-4);
+    text-align: center;
+}
+
+.loading__title {
+    font-size: var(--fs-3xl);
+    letter-spacing: -0.02em;
+}
+
+.loading__description,
+.loading__notice {
+    max-width: 60ch;
+    color: var(--text-secondary);
+}
+
+.loading__description { font-size: var(--fs-lg); }
+
+.loading__status {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+/* Without JavaScript nothing is loading; index.html's <noscript> notice says so instead. */
+@media (scripting: none) {
+    .loading__status { display: none; }
+}
+
+.loading__text {
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.loading__spinner {
+    width: 24px;
+    height: 24px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .loading__spinner { animation: spin 0.8s linear infinite; }
+}
+
+.loading__links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2);
+    max-width: 44rem;
+    list-style: none;
+}
+
+.loading__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+}
+
+.loading__link:hover { border-color: var(--border-strong); }

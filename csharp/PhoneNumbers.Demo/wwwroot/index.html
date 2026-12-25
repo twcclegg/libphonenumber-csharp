@@ -3,9 +3,62 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>libphonenumber-csharp</title>
-    <meta name="description" content="Parse, format, validate and enrich phone numbers in the browser via WebAssembly." />
     <base href="/" />
+
+    <!-- What search engines and link previews show for the home page. Publishing copies this file
+         to one per route (parse.html, format.html, …) with these tags replaced; that text and the
+         list of routes are in StaticPages.targets, which also takes the site's production URL
+         from the canonical link here. The title must equal the <PageTitle> in Pages/Home.razor. -->
+    <title>libphonenumber-csharp — Phone Number Validation for C# &amp; .NET</title>
+    <meta name="description" content="Parse, format, validate and look up phone numbers in C# and .NET with a port of Google's libphonenumber. Try it in your browser, running on WebAssembly." />
+    <link rel="canonical" href="https://twcclegg.github.io/libphonenumber-csharp/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="libphonenumber-csharp" />
+    <meta property="og:url" content="https://twcclegg.github.io/libphonenumber-csharp/" />
+    <meta property="og:title" content="libphonenumber-csharp — Phone Number Validation for C# &amp; .NET" />
+    <meta property="og:description" content="Parse, format, validate and look up phone numbers in C# and .NET with a port of Google's libphonenumber. Try it in your browser, running on WebAssembly." />
+    <meta property="og:image" content="https://twcclegg.github.io/libphonenumber-csharp/social-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="libphonenumber-csharp: parse, format and validate phone numbers in .NET" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="libphonenumber-csharp — Phone Number Validation for C# &amp; .NET" />
+    <meta name="twitter:description" content="Parse, format, validate and look up phone numbers in C# and .NET with a port of Google's libphonenumber. Try it in your browser, running on WebAssembly." />
+    <meta name="twitter:image" content="https://twcclegg.github.io/libphonenumber-csharp/social-card.png" />
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@graph": [
+                {
+                    "@type": "WebApplication",
+                    "@id": "https://twcclegg.github.io/libphonenumber-csharp/#demo",
+                    "name": "libphonenumber-csharp demo",
+                    "url": "https://twcclegg.github.io/libphonenumber-csharp/",
+                    "description": "Parse, format, validate and look up phone numbers in the browser, using the libphonenumber-csharp library compiled to WebAssembly.",
+                    "image": "https://twcclegg.github.io/libphonenumber-csharp/social-card.png",
+                    "applicationCategory": "DeveloperApplication",
+                    "operatingSystem": "Any",
+                    "browserRequirements": "Requires JavaScript and WebAssembly",
+                    "isAccessibleForFree": true,
+                    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+                    "isBasedOn": { "@id": "https://twcclegg.github.io/libphonenumber-csharp/#library" }
+                },
+                {
+                    "@type": "SoftwareSourceCode",
+                    "@id": "https://twcclegg.github.io/libphonenumber-csharp/#library",
+                    "name": "libphonenumber-csharp",
+                    "description": "C# port of Google's libphonenumber, for parsing, formatting, storing and validating international phone numbers.",
+                    "url": "https://github.com/twcclegg/libphonenumber-csharp",
+                    "codeRepository": "https://github.com/twcclegg/libphonenumber-csharp",
+                    "sameAs": "https://www.nuget.org/packages/libphonenumber-csharp",
+                    "programmingLanguage": "C#",
+                    "runtimePlatform": ".NET",
+                    "license": "https://www.apache.org/licenses/LICENSE-2.0",
+                    "isBasedOn": "https://github.com/google/libphonenumber"
+                }
+            ]
+        }
+    </script>
 
     <!-- The badge gradient behind the sidebar's phone icon shifts between
          light/dark theme (see sidebar.css's --accent-2/--accent-solid).
@@ -38,6 +91,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
     <link href="css/app.css" rel="stylesheet" />
+    <link href="css/loading.css" rel="stylesheet" />
     <link href="css/layout.css" rel="stylesheet" />
     <link href="css/sidebar.css" rel="stylesheet" />
     <link href="css/sidebar-tooltip.css" rel="stylesheet" />
@@ -63,10 +117,31 @@
 </head>
 <body>
     <div id="app">
-        <div class="loading" role="status" aria-label="Loading application">
-            <div class="loading__spinner" aria-hidden="true"></div>
-            <p class="loading__text">Loading libphonenumber-csharp demo…</p>
-            <p class="loading__sub">Downloading WebAssembly runtime</p>
+        <!-- Shown until Blazor mounts and replaces it, and all there is to read for a crawler or a
+             browser that doesn't run WebAssembly. Not a <main>: the E2E tests take that landmark
+             as the sign that the app itself has rendered. -->
+        <div class="loading">
+            <h1 class="loading__title">Phone numbers, handled.</h1>
+            <p class="loading__description">Parse, format, validate and look up phone numbers in C# and .NET with a port of Google's libphonenumber. Try it in your browser, running on WebAssembly.</p>
+            <div class="loading__status" role="status">
+                <div class="loading__spinner" aria-hidden="true"></div>
+                <p class="loading__text">Loading the libphonenumber-csharp demo…</p>
+            </div>
+            <noscript>
+                <p class="loading__notice">The interactive demo needs JavaScript and WebAssembly. The API reference and the source code work without them.</p>
+            </noscript>
+            <nav aria-label="Demo pages and resources">
+                <ul class="loading__links">
+                    <li><a class="loading__link" href="parse">Parse &amp; Validate</a></li>
+                    <li><a class="loading__link" href="format">Formatting</a></li>
+                    <li><a class="loading__link" href="live">Live Formatter</a></li>
+                    <li><a class="loading__link" href="find">Find Numbers</a></li>
+                    <li><a class="loading__link" href="geo">Geocoding &amp; Timezone</a></li>
+                    <li><a class="loading__link" href="docs/">API Reference</a></li>
+                    <li><a class="loading__link" href="https://github.com/twcclegg/libphonenumber-csharp">GitHub</a></li>
+                    <li><a class="loading__link" href="https://www.nuget.org/packages/libphonenumber-csharp">NuGet</a></li>
+                </ul>
+            </nav>
         </div>
     </div>
 

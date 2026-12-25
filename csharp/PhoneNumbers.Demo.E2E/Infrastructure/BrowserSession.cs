@@ -32,7 +32,6 @@ public sealed class BrowserSession : IAsyncDisposable
     private readonly string _siteHost;
     private readonly string _name;
     private readonly List<string> _problems = [];
-    private readonly HashSet<string> _fallbackDocuments = [];
     private bool _passed;
 
     private BrowserSession(IBrowserContext context, IPage page, string siteHost, string name)
@@ -82,8 +81,9 @@ public sealed class BrowserSession : IAsyncDisposable
 
     /// <summary>
     /// Opens <paramref name="route"/> (relative to the site root) and waits for the app to boot,
-    /// i.e. for the routed page's <c>&lt;h1&gt;</c>. The WebAssembly runtime download is the slow
-    /// part of a cold start, so this one wait gets longer than the default.
+    /// i.e. for the routed page's <c>&lt;h1&gt;</c>, not the loading screen's. The
+    /// WebAssembly runtime download is the slow part of a cold start, so this one wait gets longer
+    /// than the default.
     /// </summary>
     public async Task<Layout> GoToAsync(string route)
     {
@@ -98,7 +98,7 @@ public sealed class BrowserSession : IAsyncDisposable
             lock (_problems)
             {
                 Assert.Fail(_problems.Count == 0
-                    ? $"The app did not boot at '{route}', with no error or failed request: was the page served at all (a deep link needs 404.html)?"
+                    ? $"The app did not boot at '{route}', with no error or failed request: was the page served at all?"
                     : $"The app did not boot at '{route}'. The page reported:\n" + string.Join("\n", _problems));
             }
         }
@@ -123,7 +123,7 @@ public sealed class BrowserSession : IAsyncDisposable
     {
         page.Console += (_, message) =>
         {
-            if (message.Type == "error" && !IsFallbackDocumentNotice(message))
+            if (message.Type == "error")
                 Report($"console error: {message.Text}");
         };
         page.PageError += (_, error) => Report($"uncaught exception: {error}");
@@ -134,16 +134,8 @@ public sealed class BrowserSession : IAsyncDisposable
         };
         page.Response += (_, response) =>
         {
-            // A deep link is answered 404 with 404.html: that is how the app boots on Pages.
-            if (response.Request.IsNavigationRequest && response.Status == 404)
-            {
-                lock (_fallbackDocuments)
-                    _fallbackDocuments.Add(response.Url);
-            }
-            else if (response.Status >= 400)
-            {
+            if (response.Status >= 400)
                 Report($"HTTP {response.Status}: {response.Url}");
-            }
         };
         page.Request += (_, request) =>
         {
@@ -161,16 +153,6 @@ public sealed class BrowserSession : IAsyncDisposable
     {
         lock (_problems)
             _problems.Add(problem);
-    }
-
-    // Chrome logs the 404 status of a deep link's document as a console error. That one is
-    // expected; a 404 for anything the page itself loads is still reported.
-    private bool IsFallbackDocumentNotice(IConsoleMessage message)
-    {
-        if (!message.Text.StartsWith("Failed to load resource", StringComparison.Ordinal))
-            return false;
-        lock (_fallbackDocuments)
-            return _fallbackDocuments.Any(url => message.Location.StartsWith(url + ":", StringComparison.Ordinal));
     }
 
     private static bool IsFontHost(string url)
