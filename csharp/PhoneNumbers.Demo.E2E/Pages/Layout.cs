@@ -36,8 +36,6 @@ public sealed partial class Layout(IPage page)
 
     public ILocator ShareLink => Visible(page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { NameRegex = ShareLinkName() }));
 
-    public ILocator Button(string name) => page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = name, Exact = true });
-
     private static ILocator Visible(ILocator locator) => locator.Filter(new LocatorFilterOptions { Visible = true });
 
     [GeneratedRegex("^(Collapse|Expand) sidebar$")]

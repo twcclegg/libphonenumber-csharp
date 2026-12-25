@@ -41,7 +41,7 @@
     </div>
 
     <div class="flex gap-1 flex-wrap mt-2">
-        <button class="btn btn--sm btn--secondary" @onclick="LoadSample">Load Sample Text</button>
+        <button class="btn btn--sm btn--secondary" @onclick="UseSample">Use sample text</button>
         <button class="btn btn--sm btn--ghost" @onclick="ClearText">Clear</button>
     </div>
 </div>
@@ -61,6 +61,9 @@
                     <div class="match-list__meta">
                         Position @match.Start &ndash; @(match.Start + match.Length)
                     </div>
+                    <div class="match-list__meta">
+                        International <span class="font-mono">@_phoneUtil.Format(match.Number, PhoneNumberFormat.INTERNATIONAL)</span>
+                    </div>
                     <div class="match-list__details">
                         <span class="badge badge--info">@_phoneUtil.Format(match.Number, PhoneNumberFormat.E164)</span>
                         <span class="badge badge--neutral">@NumberTypeLabels.For(_phoneUtil.GetNumberType(match.Number))</span>
@@ -69,7 +72,7 @@
                         }
                         @if (region != null)
                         {
-                            <span class="badge badge--accent">@region</span>
+                            <span class="badge badge--accent">@RegionNames.WithCode(region)</span>
                         }
                         @if (_phoneUtil.IsValidNumber(match.Number))
                         {
@@ -96,13 +99,25 @@ else if (!string.IsNullOrWhiteSpace(_textInput))
         </div>
     </div>
 }
+
+@if (!string.IsNullOrWhiteSpace(_textInput))
+{
+    <CodeSample Code="@CodeSnippets.FindNumbers(_textInput, _selectedRegion, _leniency)" />
+}
 </div>
 
 @code {
+    private const string SampleText =
+        "Contact us at +1 (650) 253-0000 or email support. " +
+        "Our UK office is at +44 20 7946 0958 and the German branch " +
+        "can be reached at +49 30 123456. For emergencies in Australia, " +
+        "call +61 2 3661 8300. You can also try our toll-free number " +
+        "1-800-555-0199 or local number (415) 555-2671.";
+
     private readonly PhoneNumberUtil _phoneUtil = PhoneNumberUtil.GetInstance();
     private string _selectedRegion = "US";
     private PhoneNumberUtil.Leniency _leniency = PhoneNumberUtil.Leniency.POSSIBLE;
-    private string _textInput = "";
+    private string _textInput = SampleText;
     private List<PhoneNumberMatch> _matches = new();
 
     protected override void OnInitialized()
@@ -110,6 +125,7 @@ else if (!string.IsNullOrWhiteSpace(_textInput))
         var (_, r2) = UrlState.Read(Nav);
         if (!string.IsNullOrEmpty(r2)) _selectedRegion = r2;
         UrlState.NormalizeUrl(Nav);
+        Search();
     }
 
     private void OnRegionChange(string region)
@@ -131,13 +147,9 @@ else if (!string.IsNullOrWhiteSpace(_textInput))
         Search();
     }
 
-    private void LoadSample()
+    private void UseSample()
     {
-        _textInput = "Contact us at +1 (650) 253-0000 or email support. " +
-                     "Our UK office is at +44 20 7946 0958 and the German branch " +
-                     "can be reached at +49 30 123456. For emergencies in Australia, " +
-                     "call +61 2 3661 8300. You can also try our toll-free number " +
-                     "1-800-555-0199 or local number (415) 555-2671.";
+        _textInput = SampleText;
         Search();
     }
 

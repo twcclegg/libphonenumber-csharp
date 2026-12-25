@@ -73,7 +73,7 @@ else if (Parsed != null)
         <div class="card">
             <div class="card__header">
                 <div class="card__title">Contextual Formats</div>
-                <div class="card__subtitle">Formatted for dialing from @_callingFrom</div>
+                <div class="card__subtitle">Formatted for dialing from @RegionNames.WithCode(_callingFrom)</div>
             </div>
 
             <div class="format-list">
@@ -83,11 +83,15 @@ else if (Parsed != null)
                 </div>
                 <div class="format-list__item">
                     <div class="format-list__name">Mobile Dialing</div>
-                    <div class="format-list__value">@PhoneUtil.FormatNumberForMobileDialing(Parsed, _callingFrom, true)</div>
+                    @MobileDialing(Parsed, withFormatting: true)
                 </div>
                 <div class="format-list__item">
                     <div class="format-list__name">Mobile (No Format)</div>
-                    <div class="format-list__value">@PhoneUtil.FormatNumberForMobileDialing(Parsed, _callingFrom, false)</div>
+                    @MobileDialing(Parsed, withFormatting: false)
+                </div>
+                <div class="format-list__item">
+                    <div class="format-list__name">Original Format</div>
+                    <div class="format-list__value">@PhoneUtil.FormatInOriginalFormat(Parsed, _callingFrom)</div>
                 </div>
             </div>
         </div>
@@ -121,6 +125,11 @@ else
         </div>
     </div>
 }
+
+@if (!string.IsNullOrWhiteSpace(PhoneInput))
+{
+    <CodeSample Code="@CodeSnippets.Format(PhoneInput, SelectedRegion, _callingFrom)" />
+}
 </div>
 
 @code {
@@ -129,6 +138,25 @@ else
 
     protected override string DefaultNumber => "+1 650 253 0000";
     protected override string DefaultRegion => "US";
+
+    // FormatInOriginalFormat needs to know how the number was written.
+    protected override PhoneNumber ParseNumber(string input, string region)
+        => PhoneUtil.ParseAndKeepRawInput(input, region);
+
+    private RenderFragment MobileDialing(PhoneNumber number, bool withFormatting)
+    {
+        var formatted = PhoneUtil.FormatNumberForMobileDialing(number, _callingFrom, withFormatting);
+        return formatted.Length > 0
+            ? @<div class="format-list__value">@formatted</div>
+            : @<div class="format-list__value format-list__value--none">@WhyNotDiallable(number)</div>;
+    }
+
+    // The library returns "" both for a number another country cannot reach and, within the
+    // number's own country (Brazil), for one that only connects with a carrier code in front.
+    private string WhyNotDiallable(PhoneNumber number)
+        => PhoneUtil.GetRegionCodeForCountryCode(number.CountryCode) == _callingFrom
+            ? $"Needs a carrier code to dial within {RegionNames.WithCode(_callingFrom)}"
+            : $"Not diallable from {RegionNames.WithCode(_callingFrom)}";
 
     // Only the rendered formats depend on this; the parsed number does not, so no re-parse.
     private void OnCallingFromChange(string region) => _callingFrom = region;

@@ -7,36 +7,33 @@
 <div class="page-header">
     <ApiReferenceLink Api="AsYouTypeFormatter" Path="@DocsLinks.AsYouTypeFormatter" />
     <h1 class="page-header__title">Live Formatter</h1>
-    <p class="page-header__description">Format a number incrementally as it is dialled. Unlike a one-shot <code>Format()</code>, the <code>AsYouTypeFormatter</code> works on a half-typed number and tracks where the caret should sit as it inserts spaces and brackets &mdash; exactly what a phone keypad needs.</p>
-</div>
-
-<div class="card">
-    <div class="card__header">
-        <div class="card__title">Region</div>
-        <div class="card__subtitle">The assumed region for numbers typed without a + country code</div>
-    </div>
-
-    <div class="live-formatter__region-control">
-        <label class="form__label" for="live-region">Select region</label>
-        <RegionSelect id="live-region" Value="@_selectedRegion" ValueChanged="OnRegionChange" />
-    </div>
+    <p class="page-header__description">Format a number digit by digit as it is typed, the way a phone keypad does.</p>
 </div>
 
 <div class="card">
     <div class="card__header">
         <div class="card__title">Type Digits</div>
-        <div class="card__subtitle">Enter digits (0-9) and + to see formatting applied incrementally</div>
+        <div class="card__subtitle">Only digits and + are used. The region applies to numbers without a + country code.</div>
     </div>
 
-    <label class="form__label" for="live-input">Phone digits</label>
-    <input id="live-input"
-           class="form__input form__input--phone form__input--lg"
-           type="text"
-           value="@_rawInput"
-           @oninput="OnDigitInput"
-           placeholder="Start typing a phone number..."
-           autocomplete="off"
-           aria-describedby="live-output" />
+    <div class="form__row">
+        <div class="form__group form__group--flush">
+            <label class="form__label" for="live-input">Phone digits</label>
+            <input id="live-input"
+                   class="form__input form__input--phone form__input--lg"
+                   type="text"
+                   inputmode="tel"
+                   value="@_rawInput"
+                   @oninput="OnDigitInput"
+                   placeholder="Start typing a phone number..."
+                   autocomplete="off"
+                   aria-describedby="live-output" />
+        </div>
+        <div class="form__group form__group--flush">
+            <label class="form__label" for="live-region">Default Region</label>
+            <RegionSelect id="live-region" Value="@_selectedRegion" ValueChanged="OnRegionChange" />
+        </div>
+    </div>
 
     <div class="flex gap-1 flex-wrap mt-2">
         <button class="btn btn--sm btn--chip" @onclick='() => SetExample("6502530000", "US")'>US number</button>
@@ -106,7 +103,7 @@
         international dialing codes and region-specific grouping incrementally, exactly like a phone dialer.
         It is deliberately narrow: it formats, it does not validate. To parse a completed number and inspect
         its validity, type, region and every canonical format, head to
-        <a class="live-formatter__link" href="parse">Parse &amp; Validate</a>.
+        <a class="text-link" href="parse">Parse &amp; Validate</a>.
     </p>
 
     @if (_rawInput.Length > 0)
@@ -125,11 +122,18 @@
         </div>
     }
 </div>
+
+@if (_rawInput.Length > 0)
+{
+    <CodeSample Code="@CodeSnippets.AsYouType(_rawInput, _selectedRegion)" />
+}
 </div>
 
 @code {
+    private const string DefaultRegion = "US";
+
     private readonly PhoneNumberUtil _phoneUtil = PhoneNumberUtil.GetInstance();
-    private string _selectedRegion = "US";
+    private string _selectedRegion = DefaultRegion;
     private string _rawInput = "";
     private string _formattedOutput = "";
     private string _caretBefore = "";
@@ -142,7 +146,19 @@
         var (_, r2) = UrlState.Read(Nav);
         if (!string.IsNullOrEmpty(r2)) _selectedRegion = r2;
         UrlState.NormalizeUrl(Nav);
+        _rawInput = DefaultDigits(_selectedRegion);
+        Reformat();
     }
+
+    // The link carries only the region, so a shared one gets an example that region can format.
+    private string DefaultDigits(string region)
+    {
+        if (region == DefaultRegion) return "6502530000";
+        var example = _phoneUtil.GetExampleNumber(region);
+        return example is null ? "" : DigitsOnly(_phoneUtil.Format(example, PhoneNumberFormat.NATIONAL));
+    }
+
+    private static string DigitsOnly(string text) => new(text.Where(c => char.IsDigit(c) || c == '+').ToArray());
 
     private void OnRegionChange(string region)
     {
@@ -153,8 +169,7 @@
 
     private void OnDigitInput(ChangeEventArgs e)
     {
-        var raw = e.Value?.ToString() ?? "";
-        _rawInput = new string(raw.Where(c => char.IsDigit(c) || c == '+').ToArray());
+        _rawInput = DigitsOnly(e.Value?.ToString() ?? "");
         Reformat();
     }
 

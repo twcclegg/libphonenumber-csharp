@@ -4,9 +4,9 @@ namespace PhoneNumbers.Demo.Pages;
 
 /// <summary>
 /// Shared state and handlers for the pages built around one phone-number input and a default
-/// region (Home, Parse &amp; Validate, Formatting, Geo &amp; Timezone): both are seeded from the URL,
-/// the number is re-parsed on every keystroke, and the URL is rewritten only once the input is
-/// committed or the region changes.
+/// region (Home, Parse &amp; Validate, Formatting, Geocoding &amp; Timezone, Short Numbers): both are
+/// seeded from the URL, the number is re-parsed on every keystroke, and the URL is rewritten only
+/// once the input is committed or the region changes.
 /// </summary>
 public abstract class PhoneNumberPageBase : ComponentBase
 {
@@ -41,6 +41,12 @@ public abstract class PhoneNumberPageBase : ComponentBase
     protected virtual void OnParsed(PhoneNumber? number)
     {
     }
+
+    /// <summary>
+    /// Parses the input. A page whose results depend on how the number was written overrides this
+    /// to keep the raw input.
+    /// </summary>
+    protected virtual PhoneNumber ParseNumber(string input, string region) => PhoneUtil.Parse(input, region);
 
     // @oninput keeps the live results in sync on every keystroke, but does NOT touch the URL.
     protected void OnPhoneInput(ChangeEventArgs e)
@@ -81,7 +87,7 @@ public abstract class PhoneNumberPageBase : ComponentBase
         {
             try
             {
-                Parsed = PhoneUtil.Parse(PhoneInput, SelectedRegion);
+                Parsed = ParseNumber(PhoneInput, SelectedRegion);
             }
             catch (NumberParseException ex)
             {

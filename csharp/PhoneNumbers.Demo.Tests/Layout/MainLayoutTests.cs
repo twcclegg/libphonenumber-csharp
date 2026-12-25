@@ -79,8 +79,8 @@ public class MainLayoutTests : BunitContext
 
         var names = cut.FindAll("nav a").Skip(1).Select(a => a.TextContent.Trim());
         Assert.Equal(
-            new[] { "Home", "Parse & Validate", "Formatting", "Live Formatter", "Find Numbers", "Geo & Timezone",
-                    "API Reference", "Articles", "GitHub", "NuGet" },
+            new[] { "Home", "Parse & Validate", "Formatting", "Live Formatter", "Find Numbers", "Geocoding & Timezone",
+                    "Short Numbers", "API Reference", "Articles", "GitHub", "NuGet" },
             names);
     }
 
@@ -102,10 +102,11 @@ public class MainLayoutTests : BunitContext
                 ("format", "Formatting"),
                 ("live", "Live Formatter"),
                 ("find", "Find Numbers"),
-                ("geo", "Geo & Timezone"),
+                ("geo", "Geocoding & Timezone"),
+                ("short", "Short Numbers"),
             },
-            links.Take(6));
-        Assert.Equal(new[] { "API Reference", "Articles", "GitHub", "NuGet" }, links.Skip(6).Select(l => l.Item2));
+            links.Take(7));
+        Assert.Equal(new[] { "API Reference", "Articles", "GitHub", "NuGet" }, links.Skip(7).Select(l => l.Item2));
     }
 
     [Theory]
@@ -124,7 +125,7 @@ public class MainLayoutTests : BunitContext
 
     [Theory]
     [InlineData("/", "Home")]
-    [InlineData("/geo?n=%2B44&r=GB", "Geo & Timezone")]
+    [InlineData("/geo?n=%2B44&r=GB", "Geocoding & Timezone")]
     [InlineData("/nowhere", "Home")]
     public void mobile_topbar_names_the_current_page(string url, string title)
     {

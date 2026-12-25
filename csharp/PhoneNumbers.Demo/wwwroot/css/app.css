@@ -291,6 +291,16 @@ code {
 .font-mono { font-family: var(--font-mono); }
 .w-full { width: 100%; }
 
+/* a link inside running text, told apart by its underline as well as its colour */
+.text-link {
+    color: var(--accent-fg);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.text-link:hover { color: var(--accent-solid-hover); }
+
 /* reveal animation — transform-only so content is always visible even if
    a backgrounded/throttled tab freezes the animation at 0% */
 @media (prefers-reduced-motion: no-preference) {

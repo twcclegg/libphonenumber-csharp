@@ -1,7 +1,5 @@
 @page "/"
 @inherits PhoneNumberPageBase
-@inject IJSRuntime JS
-@inject TimeProvider Time
 
 <PageTitle>libphonenumber-csharp</PageTitle>
 
@@ -92,7 +90,7 @@
             </div>
             <div class="result-grid__item">
                 <div class="result-grid__label">Region</div>
-                <div class="result-grid__value">@(PhoneUtil.GetRegionCodeForNumber(Parsed) ?? "Unknown")</div>
+                <div class="result-grid__value">@RegionNames.WithCode(PhoneUtil.GetRegionCodeForNumber(Parsed))</div>
             </div>
             <div class="result-grid__item">
                 <div class="result-grid__label">Country code</div>
@@ -145,6 +143,14 @@
         <p class="feature-grid__card-description">Look up geographic descriptions, time zones, and carrier information for any phone number.</p>
         <span class="feature-grid__go" aria-hidden="true"><ArrowRightIcon /></span>
     </a>
+    <a href="short" class="feature-grid__card">
+        <div class="feature-grid__icon" aria-hidden="true">
+            <HashIcon />
+        </div>
+        <h3 class="feature-grid__card-title">Short Numbers</h3>
+        <p class="feature-grid__card-description">Recognise emergency numbers, helplines and other short codes, and what they cost to call.</p>
+        <span class="feature-grid__go" aria-hidden="true"><ArrowRightIcon /></span>
+    </a>
 </div>
 
 <div class="card mt-3">
@@ -153,33 +159,13 @@
         <div class="card__subtitle">Add to your .NET project via NuGet.</div>
     </div>
     <div class="install-block">
-        <button class="install-block__copy @(_copied == CoreInstall ? "install-block__copy--done" : "")"
-                @onclick="() => Copy(CoreInstall)"
-                aria-label="@(_copied == CoreInstall ? "Command copied" : "Copy install command")">
-            @if (_copied == CoreInstall)
-            {
-                <CheckIcon />
-            }
-            else
-            {
-                <CopyIcon />
-            }
-        </button>
+        <CopyButton Text="@CoreInstall" Label="Copy install command" CopiedLabel="Command copied"
+                    Class="install-block__copy" CopiedClass="install-block__copy--done" />
         <span class="install-block__prompt" aria-hidden="true">$</span>@CoreInstall
     </div>
     <div class="install-block mt-1">
-        <button class="install-block__copy @(_copied == ExtensionsInstall ? "install-block__copy--done" : "")"
-                @onclick="() => Copy(ExtensionsInstall)"
-                aria-label="@(_copied == ExtensionsInstall ? "Command copied" : "Copy install command")">
-            @if (_copied == ExtensionsInstall)
-            {
-                <CheckIcon />
-            }
-            else
-            {
-                <CopyIcon />
-            }
-        </button>
+        <CopyButton Text="@ExtensionsInstall" Label="Copy install command" CopiedLabel="Command copied"
+                    Class="install-block__copy" CopiedClass="install-block__copy--done" />
         <span class="install-block__prompt" aria-hidden="true">$</span>@ExtensionsInstall
     </div>
 </div>
@@ -189,10 +175,6 @@
     private const string CoreInstall = "dotnet add package libphonenumber-csharp";
     private const string ExtensionsInstall = "dotnet add package libphonenumber-csharp.extensions";
 
-    // which command is currently showing its "copied" confirmation, if any
-    private string? _copied;
-    private int _copyClicks;
-    private static readonly TimeSpan ConfirmationTime = TimeSpan.FromMilliseconds(1500);
     private int _regionCount;
 
     protected override string DefaultNumber => "+1 650 253 0000";
@@ -202,21 +184,5 @@
     {
         _regionCount = PhoneUtil.GetSupportedRegions().Count;
         base.OnInitialized();
-    }
-
-    // Mirrors MainLayout's CopyLink: hand the text to the clipboard helper in
-    // index.html, show a check for a moment, then fall back to the copy glyph.
-    private async Task Copy(string command)
-    {
-        // Take the token before awaiting, so it matches the order of the clicks themselves.
-        var click = ++_copyClicks;
-        await JS.InvokeVoidAsync("phoneDemo.copyText", command);
-        _copied = command;
-        StateHasChanged();
-        await Task.Delay(ConfirmationTime, Time);
-        // A later click restarted the confirmation; its own timer clears it.
-        if (click != _copyClicks) return;
-        _copied = null;
-        StateHasChanged();
     }
 }

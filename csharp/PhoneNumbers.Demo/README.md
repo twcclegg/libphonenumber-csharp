@@ -6,13 +6,13 @@ Deployed to GitHub Pages via the [`deploy-demo.yml`](../../.github/workflows/dep
 
 ## Prerequisites
 
-- [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (`global.json` pins `10.0.100` or a later 10.0 feature band)
 
 Verify your installation:
 
 ```bash
 dotnet --version
-# Should print 9.x.x
+# Should print 10.0.x
 ```
 
 ## Running Locally
@@ -53,7 +53,11 @@ The [`deploy-demo.yml`](../../.github/workflows/deploy-demo.yml) workflow does t
 ```
 PhoneNumbers.Demo/
 ├── Components/
-│   └── Icons/                  # One Razor component per SVG icon (<SearchIcon />, …)
+│   ├── Icons/                  # One Razor component per SVG icon (<SearchIcon />, …)
+│   ├── ApiReferenceLink.razor  # Page eyebrow linking to the API reference
+│   ├── CodeSample.razor        # "The C# for this" block on every feature page
+│   ├── CopyButton.razor        # Copy to clipboard, with a confirmation
+│   └── RegionSelect.razor      # Region dropdown, by country name
 ├── Layout/
 │   └── MainLayout.razor        # Sidebar + responsive shell
 ├── Pages/
@@ -62,11 +66,14 @@ PhoneNumbers.Demo/
 │   ├── Formatting.razor        # All format types + out-of-country
 │   ├── LiveFormatter.razor     # As-you-type formatter
 │   ├── FindNumbers.razor       # Extract numbers from free text
-│   └── GeoTimezone.razor       # Geocoding, timezone, carrier lookup
+│   ├── GeoTimezone.razor       # Geocoding, timezone, carrier lookup
+│   └── ShortNumbers.razor      # Emergency numbers and short codes
 ├── wwwroot/
-│   ├── css/app.css             # All styles (no external CSS framework)
+│   ├── css/                    # One file per component; app.css holds the design tokens
 │   └── index.html
 ├── App.razor
+├── CodeSnippets.cs             # The C# the CodeSample blocks show
+├── RegionNames.cs              # Country names for region codes
 ├── _Imports.razor
 ├── Program.cs
 └── PhoneNumbers.Demo.csproj
@@ -76,4 +83,4 @@ PhoneNumbers.Demo/
 
 - The project references `PhoneNumbers.csproj` directly (via `ProjectReference`) rather than the NuGet package, so any local changes to the library are immediately reflected in the demo without a publish step.
 - The library embeds all phone number metadata as binary resources at build time; there are no runtime XML or zip files to deploy alongside the WASM output.
-- `<TreatWarningsAsErrors>` is **not** set in this project (it is set in the main library), so Razor warnings do not fail the demo build.
+- Warnings are errors here too: `<TreatWarningsAsErrors>` comes from `csharp/Directory.Build.props`, so a Razor warning fails the demo build.

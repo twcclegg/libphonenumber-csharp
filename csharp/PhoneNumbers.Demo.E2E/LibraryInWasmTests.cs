@@ -84,6 +84,8 @@ public sealed class LibraryInWasmTests(SiteFixture site)
         await using var session = await site.OpenAsync();
         await session.GoToAsync(LiveFormatterPage.Route("US"));
 
+        // The page opens on an example number, so start from an empty box.
+        await LiveFormatterPage.Digits(session.Page).ClearAsync();
         await LiveFormatterPage.Digits(session.Page).PressSequentiallyAsync(digits);
 
         await Expect(LiveFormatterPage.Output(session.Page)).ToHaveTextAsync(expected);

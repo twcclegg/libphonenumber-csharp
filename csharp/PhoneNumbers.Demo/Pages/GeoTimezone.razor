@@ -48,6 +48,7 @@
         <button class="btn btn--sm btn--chip" @onclick='() => SetExample("+49 30 123456", "DE")'>DE (Berlin)</button>
         <button class="btn btn--sm btn--chip" @onclick='() => SetExample("+81 3 6384 9000", "JP")'>JP (Tokyo)</button>
         <button class="btn btn--sm btn--chip" @onclick='() => SetExample("+33 1 42 68 53 00", "FR")'>FR (Paris)</button>
+        <button class="btn btn--sm btn--chip" @onclick='() => SetExample("+61 412 345 678", "AU")'>AU (mobile)</button>
     </div>
 </div>
 
@@ -87,6 +88,10 @@ else if (Parsed != null)
                             <span class="text-secondary">No geographic data available</span>
                         }
                     </div>
+                    @if (_locationNote != null)
+                    {
+                        <p class="text-sm text-secondary mt-1">@_locationNote</p>
+                    }
                 </div>
             </div>
         </div>
@@ -133,37 +138,9 @@ else if (Parsed != null)
             </div>
         </div>
 
-        <div class="card">
-            <div class="card__header">
-                <div class="card__title">Number Details</div>
-            </div>
-
-            <div class="data-table__row">
-                <div class="data-table__key">Formatted</div>
-                <div class="data-table__value data-table__value--mono">@PhoneUtil.Format(Parsed, PhoneNumberFormat.INTERNATIONAL)</div>
-            </div>
-            <div class="data-table__row">
-                <div class="data-table__key">Valid</div>
-                <div class="data-table__value">
-                    @if (PhoneUtil.IsValidNumber(Parsed))
-                    {
-                        <span class="badge badge--success">Valid</span>
-                    }
-                    else
-                    {
-                        <span class="badge badge--error">Invalid</span>
-                    }
-                </div>
-            </div>
-            <div class="data-table__row">
-                <div class="data-table__key">Number Type</div>
-                <div class="data-table__value"><span class="badge badge--info">@NumberTypeLabels.For(PhoneUtil.GetNumberType(Parsed))</span></div>
-            </div>
-            <div class="data-table__row">
-                <div class="data-table__key">Is Geographical</div>
-                <div class="data-table__value">@(PhoneUtil.IsNumberGeographical(Parsed) ? "Yes" : "No")</div>
-            </div>
-        </div>
+        <p class="mb-2">
+            <a class="text-link" href="@UrlState.Build("parse", PhoneInput, SelectedRegion)">Check this number in Parse &amp; Validate</a>
+        </p>
     </div>
 }
 else
@@ -177,6 +154,11 @@ else
         </div>
     </div>
 }
+
+@if (!string.IsNullOrWhiteSpace(PhoneInput))
+{
+    <CodeSample Code="@CodeSnippets.Geocode(PhoneInput, SelectedRegion, _language.LocaleField)" />
+}
 </div>
 
 @code {
@@ -185,20 +167,22 @@ else
     private PhoneNumberToCarrierMapper? _carrierMapper;
 
     private string _geoDescription = "";
+    private string? _locationNote;
     private List<string> _timeZones = new();
     private string _carrierName = "";
     private bool _isLoading = true;
 
-    // The languages the geocoding and carrier data are offered in: the option value, its label and
-    // the Locale passed to the lookups, in one row so the three can't drift apart.
+    // The languages the geocoding and carrier data are offered in: the option value, its label,
+    // the Locale passed to the lookups and that field's name for the code sample, in one row so
+    // they can't drift apart.
     private static readonly IReadOnlyList<Language> Languages =
     [
-        new("en", "English", Locale.English),
-        new("de", "German", Locale.German),
-        new("fr", "French", Locale.French),
-        new("it", "Italian", Locale.Italian),
-        new("ko", "Korean", Locale.Korean),
-        new("zh", "Chinese (Simplified)", Locale.SimplifiedChinese),
+        new("en", "English", Locale.English, nameof(Locale.English)),
+        new("de", "German", Locale.German, nameof(Locale.German)),
+        new("fr", "French", Locale.French, nameof(Locale.French)),
+        new("it", "Italian", Locale.Italian, nameof(Locale.Italian)),
+        new("ko", "Korean", Locale.Korean, nameof(Locale.Korean)),
+        new("zh", "Chinese (Simplified)", Locale.SimplifiedChinese, nameof(Locale.SimplifiedChinese)),
     ];
 
     private Language _language = Languages[0];
@@ -229,12 +213,14 @@ else
     protected override void OnParsed(PhoneNumber? number)
     {
         _geoDescription = "";
+        _locationNote = null;
         _timeZones.Clear();
         _carrierName = "";
         if (number == null) return;
 
         var locale = _language.Locale;
         _geoDescription = _geocoder?.GetDescriptionForNumber(number, locale) ?? "";
+        _locationNote = LocationNote(number);
         // The mapper reports "no data" as a lone Etc/Unknown zone, never as an empty list.
         var unknownZone = _tzMapper?.GetUnknownTimeZone();
         _timeZones = _tzMapper?.GetTimeZonesForNumber(number).Where(tz => tz != unknownZone).ToList()
@@ -242,5 +228,14 @@ else
         _carrierName = _carrierMapper?.GetNameForNumber(number, locale) ?? "";
     }
 
-    private record Language(string Code, string Name, Locale Locale);
+    // Why there is no city or area to show, when the kind of number is the reason.
+    private string? LocationNote(PhoneNumber number)
+    {
+        if (!PhoneUtil.IsValidNumber(number)) return "This number isn't valid, so it has no location.";
+        if (PhoneUtil.IsNumberGeographical(number)) return null;
+        var why = $"{NumberTypeLabels.For(PhoneUtil.GetNumberType(number))} numbers aren't tied to a place";
+        return _geoDescription.Length > 0 ? $"{why}, so only the country is known." : $"{why}.";
+    }
+
+    private record Language(string Code, string Name, Locale Locale, string LocaleField);
 }

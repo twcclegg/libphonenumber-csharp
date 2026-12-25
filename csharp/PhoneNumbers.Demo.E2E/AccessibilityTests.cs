@@ -19,9 +19,8 @@ public sealed class AccessibilityTests(SiteFixture site)
 {
     private static readonly List<string> WcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
-    // Route, the text that shows the page has rendered its results, and the example button that
-    // fills the page when the route alone leaves it empty.
-    private static readonly (string Route, string Ready, string? Example)[] Pages = Build();
+    // Route, and the text that shows the page has rendered its results.
+    private static readonly (string Route, string Ready)[] Pages = Build();
 
     public static TheoryData<string, string> Cases()
     {
@@ -43,8 +42,6 @@ public sealed class AccessibilityTests(SiteFixture site)
         var scheme = theme == "dark" ? ColorScheme.Dark : ColorScheme.Light;
         await using var session = await site.OpenAsync(new SessionOptions { ColorScheme = scheme }, variant: $"{route},{theme}");
         var layout = await session.GoToAsync(route);
-        if (page.Example is not null)
-            await layout.Button(page.Example).ClickAsync();
         await Expect(layout.Main).ToContainTextAsync(page.Ready);
         await Expect(layout.Html).ToHaveAttributeAsync("data-theme", theme);
 
@@ -57,18 +54,19 @@ public sealed class AccessibilityTests(SiteFixture site)
         session.AssertNoProblems();
     }
 
-    private static (string, string, string?)[] Build()
+    private static (string, string)[] Build()
     {
         var util = PhoneNumberUtil.GetInstance();
         var gb = util.Format(util.GetExampleNumber("GB"), PhoneNumberFormat.INTERNATIONAL);
         return
         [
-            (HomePage.Route, HomePage.Heading, null),
-            (ParseValidatePage.Route(gb, "GB"), "Parsed Properties", null),
-            (FormattingPage.Route(gb, "GB"), "Contextual Formats", null),
-            (FindNumbersPage.Route("US"), "Found", "Load Sample Text"),
-            (GeoTimezonePage.Route(gb, "GB"), "Time Zones", null),
-            (LiveFormatterPage.Route("US"), "Step-by-step formatting", "US number"),
+            (HomePage.Route, HomePage.Heading),
+            (ParseValidatePage.Route(gb, "GB"), "Parsed Properties"),
+            (FormattingPage.Route(gb, "GB"), "Contextual Formats"),
+            (FindNumbersPage.Route("US"), "Found"),
+            (GeoTimezonePage.Route(gb, "GB"), "Time Zones"),
+            (ShortNumbersPage.Route("112", "GB"), "Emergency number in"),
+            (LiveFormatterPage.Route("US"), "Step-by-step formatting"),
         ];
     }
 
