@@ -17,6 +17,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Text;
 using Xunit;
 
@@ -1463,6 +1464,47 @@ namespace PhoneNumbers.Test
             Assert.False(phoneUtil.IsValidNumber(invalidNumber));
 
             Assert.False(phoneUtil.IsValidNumber(InternationalTollFreeTooLong));
+        }
+
+        // SE and BB have possible lengths for fixed-line numbers but no national number pattern. Java's
+        // MatcherApi.matchNationalNumber() treats a missing pattern as "no match".
+        [Fact]
+        public void TestNumberTypeWithoutNationalNumberPatternDoesNotMatch()
+        {
+            var seNumber = new PhoneNumber.Builder().SetCountryCode(46).SetNationalNumber(123456789L).Build();
+            Assert.False(phoneUtil.IsValidNumber(seNumber));
+            Assert.False(phoneUtil.IsValidNumberForRegion(seNumber, RegionCode.SE));
+            Assert.Equal(PhoneNumberType.UNKNOWN, phoneUtil.GetNumberType(seNumber));
+            Assert.Empty(phoneUtil.FindNumbers("Call +46 123456789 now", RegionCode.SE));
+
+            var bbNumber = new PhoneNumber.Builder().SetCountryCode(1).SetNationalNumber(2464567890L).Build();
+            Assert.False(phoneUtil.IsValidNumber(bbNumber));
+            Assert.False(phoneUtil.IsValidNumberForRegion(bbNumber, RegionCode.BB));
+            Assert.Null(phoneUtil.GetRegionCodeForNumber(bbNumber));
+        }
+
+        [Fact]
+        public void TestRegionWithoutNationalNumberPattern()
+        {
+            const string xml =
+                "<phoneNumberMetadata><territories>" +
+                "<territory id='SE' countryCode='46' internationalPrefix='00' nationalPrefix='0'>" +
+                "<generalDesc/>" +
+                "<fixedLine><possibleLengths national='9'/><exampleNumber>123456789</exampleNumber></fixedLine>" +
+                "</territory></territories></phoneNumberMetadata>";
+            using var stream = new MemoryStream(Encoding.UTF8.GetBytes(xml));
+            var customUtil = PhoneNumberUtil.CreateInstance(stream);
+
+            var number = new PhoneNumber.Builder().SetCountryCode(46).SetNationalNumber(123456789L).Build();
+            Assert.Equal(number, customUtil.Parse("123456789", RegionCode.SE));
+            Assert.Equal(number, customUtil.Parse("0123456789", RegionCode.SE));
+            Assert.Equal(number, customUtil.Parse("46123456789", RegionCode.SE));
+            Assert.Equal(PhoneNumberUtil.ValidationResult.IS_POSSIBLE, customUtil.IsPossibleNumberWithReason(number));
+
+            // Without a pattern nothing is valid, whatever its length.
+            Assert.False(customUtil.IsValidNumber(number));
+            Assert.False(customUtil.IsValidNumberForRegion(number, RegionCode.SE));
+            Assert.Equal(PhoneNumberType.UNKNOWN, customUtil.GetNumberType(number));
         }
 
         [Fact]
