@@ -23,4 +23,23 @@ public static class RegionNames
         var name = For(regionCode);
         return name == regionCode ? regionCode : $"{name} ({regionCode})";
     }
+
+    // The accented Latin letters and the plain letter each sorts under, position for position.
+    private const string Accented = "ÀÁÂÃÄÅàáâãäåÇçÈÉÊËèéêëÌÍÎÏìíîïÑñÒÓÔÕÖØòóôõöøÙÚÛÜùúûüÝýÿ";
+    private const string Plain = "AAAAAAaaaaaaCcEEEEeeeeIIIIiiiiNnOOOOOOooooooUUUUuuuuYyy";
+
+    /// <summary>
+    /// The name with its accents removed, to sort by with an ordinal comparer so that "Åland
+    /// Islands" comes under A. Not a culture comparer: the app is published with
+    /// <c>InvariantGlobalization</c>, where those compare ordinally and put Å after Z.
+    /// </summary>
+    public static string SortKey(string name)
+        => string.Create(name.Length, name, static (key, source) =>
+        {
+            for (var i = 0; i < source.Length; i++)
+            {
+                var accented = Accented.IndexOf(source[i]);
+                key[i] = accented < 0 ? source[i] : Plain[accented];
+            }
+        });
 }

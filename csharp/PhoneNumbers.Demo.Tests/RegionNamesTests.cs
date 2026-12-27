@@ -20,6 +20,19 @@ public class RegionNamesTests
         Assert.Equal("001", RegionNames.WithCode("001"));
     }
 
+    // The published app runs with InvariantGlobalization, where a culture comparer is ordinal and
+    // would put these after Z. The key is what RegionSelect sorts by instead.
+    [Theory]
+    [InlineData("Åland Islands", "Aland Islands")]
+    [InlineData("Côte d’Ivoire", "Cote d’Ivoire")]
+    [InlineData("São Tomé & Príncipe", "Sao Tome & Principe")]
+    [InlineData("Türkiye", "Turkiye")]
+    [InlineData("Germany", "Germany")]
+    public void sort_key_drops_the_accents_from_a_name(string name, string key)
+    {
+        Assert.Equal(key, RegionNames.SortKey(name));
+    }
+
     [Fact]
     public void no_region_is_unknown()
     {

@@ -23,8 +23,7 @@
     {
         var util = PhoneNumberUtil.GetInstance();
         return util.GetSupportedRegions()
-            // Invariant rather than ordinal, so "Åland Islands" sorts under A, not after Z.
-            .OrderBy(RegionNames.For, StringComparer.InvariantCulture)
+            .OrderBy(r => RegionNames.SortKey(RegionNames.For(r)), StringComparer.OrdinalIgnoreCase)
             .Select(r => new RegionOption(r, $"{RegionNames.WithCode(r)} +{util.GetCountryCodeForRegion(r)}"))
             .ToList();
     }
