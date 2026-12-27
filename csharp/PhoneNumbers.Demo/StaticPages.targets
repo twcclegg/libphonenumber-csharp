@@ -1,0 +1,149 @@
+<Project>
+
+  <!-- Search-engine wiring, run at the end of a publish: one real HTML file per route, plus
+       sitemap.xml.
+
+       The app is a single index.html, and GitHub Pages answers any path without a file behind it
+       with status 404 (and the body of 404.html). That boots the app for a reader, but no search
+       engine indexes a 404. Pages does serve parse.html for /parse, with a 200 and no redirect
+       (parse/index.html would redirect to /parse/), so each route below gets a copy of the
+       published index.html carrying its own title, description, canonical URL and loading-screen
+       text.
+
+       The home page's own text is written directly in wwwroot/index.html, whose loading screen
+       also links to every route by its Heading; the publish fails when those links and this list
+       differ. A Title must equal the <PageTitle> of the route's .razor page, or the
+       tab's title changes when the app boots; an E2E test compares the two. Heading is the page's
+       <h1>. -->
+  <ItemGroup>
+    <DemoRoute Include="parse">
+      <Heading>Parse &amp; Validate</Heading>
+      <Title>Parse &amp; Validate Phone Numbers in C# | libphonenumber-csharp</Title>
+      <Description>Parse any phone number string in C#, check it against the rules of its region, and inspect its type, country code and national number. Try it in your browser.</Description>
+    </DemoRoute>
+    <DemoRoute Include="format">
+      <Heading>Formatting</Heading>
+      <Title>Format Phone Numbers as E.164 in C# | libphonenumber-csharp</Title>
+      <Description>Format phone numbers in C# and .NET as E.164, international, national or RFC 3966, or as dialled from another country or a mobile. Live, in your browser.</Description>
+    </DemoRoute>
+    <DemoRoute Include="live">
+      <Heading>Live Formatter</Heading>
+      <Title>As-You-Type Phone Number Formatter | libphonenumber-csharp</Title>
+      <Description>Format a phone number digit by digit as it is typed, with the AsYouTypeFormatter for C# and .NET. Try it for any region, step by step, in your browser.</Description>
+    </DemoRoute>
+    <DemoRoute Include="find">
+      <Heading>Find Numbers</Heading>
+      <Title>Find Phone Numbers in Text with C# | libphonenumber-csharp</Title>
+      <Description>Extract and parse every phone number in free-form text with C# and .NET, choosing how strictly to match. Paste your own text and try it in your browser.</Description>
+    </DemoRoute>
+    <DemoRoute Include="geo">
+      <Heading>Geocoding &amp; Timezone</Heading>
+      <Title>Phone Number Geocoding &amp; Carrier Lookup | libphonenumber-csharp</Title>
+      <Description>Look up the geographic area, time zones and original carrier of a phone number, offline, in C# and .NET. Try it in your browser: no server, no API calls.</Description>
+    </DemoRoute>
+  </ItemGroup>
+
+  <UsingTask TaskName="GenerateStaticPages" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <WebRoot Required="true" ParameterType="System.String" />
+      <Routes Required="true" ParameterType="Microsoft.Build.Framework.ITaskItem[]" />
+      <RazorPages Required="true" ParameterType="Microsoft.Build.Framework.ITaskItem[]" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System" />
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Linq" />
+      <Using Namespace="System.Net" />
+      <Using Namespace="System.Text.RegularExpressions" />
+      <Code Type="Fragment" Language="cs">
+        <![CDATA[
+        // A page added without an entry above would work and never be indexed, with nothing to
+        // say so. The home page, "/", is index.html itself.
+        var listed = Routes.Select(r => r.ItemSpec).OrderBy(r => r, StringComparer.Ordinal).ToList();
+        var routed = RazorPages
+            .SelectMany(p => Regex.Matches(File.ReadAllText(p.ItemSpec), "@page \"/([^\"]+)\"").Cast<Match>())
+            .Select(m => m.Groups[1].Value).OrderBy(r => r, StringComparer.Ordinal).ToList();
+        if (!listed.SequenceEqual(routed))
+            throw new InvalidOperationException(
+                $"The DemoRoute items in StaticPages.targets ({string.Join(", ", listed)}) differ from the @page routes in Pages/ ({string.Join(", ", routed)}).");
+
+        var indexFile = Path.Combine(WebRoot, "index.html");
+        var index = File.ReadAllText(indexFile);
+
+        // The loading screen's links to the demo's own pages, written by hand in index.html so
+        // that they are there under the dev server too. Links with a slash lead elsewhere: docs/,
+        // GitHub, NuGet.
+        var linked = Regex.Matches(index, "class=\"loading__link\" href=\"([^\"/]*)\">([^<]*)<").Cast<Match>()
+            .Select(m => $"{m.Groups[1].Value}: {WebUtility.HtmlDecode(m.Groups[2].Value)}").OrderBy(l => l, StringComparer.Ordinal).ToList();
+        var expected = Routes
+            .Select(r => $"{r.ItemSpec}: {r.GetMetadata("Heading")}").OrderBy(l => l, StringComparer.Ordinal).ToList();
+        if (!linked.SequenceEqual(expected))
+            throw new InvalidOperationException(
+                $"The loading screen in wwwroot/index.html links to ({string.Join(", ", linked)}), but the DemoRoute items in StaticPages.targets are ({string.Join(", ", expected)}).");
+
+        // The two groups are what surrounds the text to replace.
+        Func<string, string, string> find = (before, after) => $"({Regex.Escape(before)})([^<\"]*)({Regex.Escape(after)})";
+        Func<string, Match> single = pattern =>
+        {
+            var matches = Regex.Matches(index, pattern);
+            if (matches.Count != 1)
+                throw new InvalidOperationException($"Expected exactly one match for {pattern} in {indexFile}, found {matches.Count}.");
+            return matches[0];
+        };
+
+        var canonical = find("<link rel=\"canonical\" href=\"", "\" />");
+        var siteUrl = single(canonical).Groups[2].Value;
+
+        foreach (var route in Routes)
+        {
+            var html = index;
+            Action<string, string> set = (pattern, text) =>
+            {
+                if (string.IsNullOrWhiteSpace(text))
+                    throw new InvalidOperationException($"DemoRoute '{route.ItemSpec}' is missing its Title, Heading or Description.");
+                single(pattern);
+                html = Regex.Replace(html, pattern, m => m.Groups[1].Value + WebUtility.HtmlEncode(text) + m.Groups[3].Value);
+            };
+            var title = route.GetMetadata("Title");
+            var description = route.GetMetadata("Description");
+            var url = siteUrl + route.ItemSpec;
+
+            set(find("<title>", "</title>"), title);
+            set(find("<meta name=\"description\" content=\"", "\" />"), description);
+            set(canonical, url);
+            set(find("<meta property=\"og:url\" content=\"", "\" />"), url);
+            set(find("<meta property=\"og:title\" content=\"", "\" />"), title);
+            set(find("<meta property=\"og:description\" content=\"", "\" />"), description);
+            set(find("<meta name=\"twitter:title\" content=\"", "\" />"), title);
+            set(find("<meta name=\"twitter:description\" content=\"", "\" />"), description);
+            set(find("<h1 class=\"loading__title\">", "</h1>"), route.GetMetadata("Heading"));
+            set(find("<p class=\"loading__description\">", "</p>"), description);
+
+            File.WriteAllText(Path.Combine(WebRoot, route.ItemSpec + ".html"), html);
+        }
+
+        // No robots.txt to announce this from: crawlers read only the one at the root of the host,
+        // https://twcclegg.github.io/robots.txt, which a project site cannot publish. The sitemap
+        // is submitted to the search engines by hand instead.
+        var urls = new[] { siteUrl }.Concat(Routes.Select(r => siteUrl + r.ItemSpec));
+        File.WriteAllText(Path.Combine(WebRoot, "sitemap.xml"),
+            "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" +
+            "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n" +
+            string.Concat(urls.Select(u => $"  <url><loc>{WebUtility.HtmlEncode(u)}</loc></url>\n")) +
+            "</urlset>\n");
+        ]]>
+      </Code>
+    </Task>
+  </UsingTask>
+
+  <!-- After UpdateBaseHref (in the csproj) so the copies carry the rewritten base href. A target
+       skipped by its own condition still triggers the ones hooked after it, so this also runs for
+       a publish without a PathBase. -->
+  <Target Name="GenerateStaticPages" AfterTargets="UpdateBaseHref">
+    <ItemGroup>
+      <_DemoRazorPage Include="$(MSBuildThisFileDirectory)Pages\*.razor" />
+    </ItemGroup>
+    <GenerateStaticPages WebRoot="$(PublishDir)wwwroot" Routes="@(DemoRoute)" RazorPages="@(_DemoRazorPage)" />
+  </Target>
+
+</Project>
