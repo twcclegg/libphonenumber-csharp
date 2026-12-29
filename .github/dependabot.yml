@@ -19,10 +19,14 @@ updates:
       codeql-action:
         patterns:
         - "github/codeql-action*"
-  # Every package version lives in csharp/Directory.Packages.props, so one entry covers
-  # all projects instead of one per project directory.
+  # Every package version lives in csharp/Directory.Packages.props, but Dependabot only updates the
+  # packages of projects it discovers. Pointed at /csharp it finds PhoneNumbers.slnx and reads
+  # nothing else, silently skipping every project kept out of the solution (the demo and its tests,
+  # the benchmarks, the fuzz target). The glob visits each project directory instead, so a new
+  # project is covered whether or not it is in the solution.
   - package-ecosystem: "nuget"
-    directory: "/csharp"
+    directories:
+      - "/csharp/*"
     schedule:
       interval: "monthly"
     open-pull-requests-limit: 5

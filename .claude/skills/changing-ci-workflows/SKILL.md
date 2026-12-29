@@ -50,12 +50,14 @@ so don't "fix" such lines, but don't add bash-4 constructs to the helper either.
 
 ## Dependabot
 
-`.github/dependabot.yml` covers two ecosystems: `github-actions` at `/`, and `nuget` at `/csharp` —
-one entry, because every version lives in `csharp/Directory.Packages.props`. NuGet major updates
-are ignored deliberately and minor/patch NuGet updates are grouped; GitHub Actions majors are not
+`.github/dependabot.yml` covers two ecosystems: `github-actions` at `/`, and `nuget` at
+`/csharp/*`. Every version lives in `csharp/Directory.Packages.props`, but Dependabot only updates
+packages referenced by a project it discovers, and at `/csharp` it reads `PhoneNumbers.slnx` and
+nothing else — so the glob is what covers the projects kept out of the solution. Don't collapse it
+back to `/csharp`. NuGet major updates are ignored deliberately and minor/patch NuGet updates are grouped; GitHub Actions majors are not
 ignored, and `github/codeql-action*` is grouped because the CodeQL Action refuses to run with
 mismatched `init`/`analyze` versions. Adding a package
-manifest outside `/csharp` means adding an entry; adding another project inside it does not.
+manifest outside `/csharp` means adding an entry; adding another project directly under it does not.
 
 ## The build must be reproducible
 
