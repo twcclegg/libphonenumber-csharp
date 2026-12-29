@@ -40,14 +40,7 @@ public static class GeoTimezonePage
 {
     public const string Heading = "Geocoding & Timezone";
 
-    public const string LoadingMessage = "Loading geocoding data";
-
     public static string Route(string number, string region) => $"geo?n={Uri.EscapeDataString(number)}&r={region}";
-
-    public static ILocator LondonExample(IPage page) => page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "UK (London)" });
-
-    /// <summary>A looked-up description. Exact, because the example buttons name places too.</summary>
-    public static ILocator Description(IPage page, string text) => page.GetByText(text, new PageGetByTextOptions { Exact = true });
 }
 
 public static class ShortNumbersPage
