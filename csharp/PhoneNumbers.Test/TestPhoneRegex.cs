@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Xunit;
@@ -204,6 +205,55 @@ namespace PhoneNumbers.Test
 
             format.Format = "$1 $2";
             Assert.Equal("(8) 234 5678", util.FormatNsnUsingPattern("2345678", format, PhoneNumberFormat.NATIONAL));
+        }
+
+        /// <summary>
+        /// A region's metadata remembers the regexes for its IDD prefix, its national prefix for
+        /// parsing and its leading digits. Each has to follow a change to its pattern rather than
+        /// outlive it. The patterns here are all real regexes, not literals, because a literal
+        /// prefix is compared as text and never reaches a regex.
+        /// </summary>
+        [Fact]
+        public void RememberedMetadataRegexesFollowAChangedPattern()
+        {
+            var util = PhoneNumberUtil.GetInstance();
+            var metadata = new PhoneMetadata.Builder().Build();
+            metadata.CountryCode = 64;
+            metadata.GeneralDesc = new PhoneNumberDesc.Builder().SetNationalNumberPattern("\\d{4,8}").Build();
+            metadata.InternationalPrefix = "00[39]";
+            metadata.NationalPrefixForParsing = "0[12]";
+            metadata.LeadingDigits = "5[01]";
+
+            // Twice each, so the second call is answered from what the first one remembered.
+            Assert.Equal(1, CountryCodeAfterIdd(util, metadata, "00316502530000"));
+            Assert.Equal(1, CountryCodeAfterIdd(util, metadata, "00316502530000"));
+            Assert.Equal("12345", WithoutNationalPrefix(util, metadata, "0112345"));
+            Assert.Equal("12345", WithoutNationalPrefix(util, metadata, "0112345"));
+            Assert.True(metadata.IsMatchLeadingDigits("501"));
+            Assert.True(metadata.IsMatchLeadingDigits("501"));
+            Assert.False(metadata.IsMatchLeadingDigits("521"));
+
+            metadata.InternationalPrefix = "9[89]";
+            Assert.Equal(0, CountryCodeAfterIdd(util, metadata, "00316502530000"));
+            Assert.Equal(1, CountryCodeAfterIdd(util, metadata, "9816502530000"));
+
+            metadata.NationalPrefixForParsing = "9[12]";
+            Assert.Equal("0112345", WithoutNationalPrefix(util, metadata, "0112345"));
+            Assert.Equal("12345", WithoutNationalPrefix(util, metadata, "9112345"));
+
+            metadata.LeadingDigits = "5[23]";
+            Assert.False(metadata.IsMatchLeadingDigits("501"));
+            Assert.True(metadata.IsMatchLeadingDigits("521"));
+        }
+
+        private static int CountryCodeAfterIdd(PhoneNumberUtil util, PhoneMetadata metadata, string number) =>
+            util.MaybeExtractCountryCode(number, metadata, new StringBuilder(), false, new PhoneNumber.Builder());
+
+        private static string WithoutNationalPrefix(PhoneNumberUtil util, PhoneMetadata metadata, string number)
+        {
+            var digits = new StringBuilder(number);
+            util.MaybeStripNationalPrefixAndCarrierCode(digits, metadata, null);
+            return digits.ToString();
         }
     }
 }
