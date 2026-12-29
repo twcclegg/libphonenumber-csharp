@@ -37,8 +37,8 @@ Demo change:
   `layout.css` the sidebar + main scaffold. Page-only styles may use `Pages/Name.razor.css`.
 - Layout is sidebar + main; at `max-width: 860px` the sidebar collapses behind a toggle and the
   grids (`input-row`, `result-grid`, `feature-grid`) go single-column.
-- Light theme only today. If adding dark mode: light defaults in custom properties, overrides under
-  `[data-theme="dark"]`, contrast verified in both.
+- Two themes, light and dark: light defaults in the custom properties on `:root`, overrides under
+  `[data-theme="dark"]` in `app.css`. A new themable value needs both; verify contrast in both.
 
 ### SVG icons are components, never inline markup
 
