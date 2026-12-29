@@ -13,8 +13,6 @@ a phone, without having seen the rest of the site. Design around their
 immediate task. Keep the site's visual identity without making people learn its
 structure before they can use it.
 
-Adapted from `personal-website`'s `human-centered-design` skill.
-
 ## The rules
 
 1. **Start from the person and the moment.** Identify who is using the feature,
