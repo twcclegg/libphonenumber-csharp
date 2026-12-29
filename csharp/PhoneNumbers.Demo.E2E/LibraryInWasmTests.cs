@@ -57,19 +57,34 @@ public sealed class LibraryInWasmTests(SiteFixture site)
     }
 
     [Fact]
-    public async Task geo_page_shows_description_and_time_zones_from_the_embedded_data()
+    public async Task geo_page_paints_a_loading_message_then_shows_the_embedded_data()
     {
         var number = Util.GetExampleNumber("US");
         var description = PhoneNumberOfflineGeocoder.GetInstance().GetDescriptionForNumber(number, Locale.English);
         var zones = PhoneNumberToTimeZonesMapper.GetInstance().GetTimeZonesForNumber(number);
         Assert.False(string.IsNullOrEmpty(description), "The example number has no geocoding data: pick another.");
+        var london = PhoneNumberOfflineGeocoder.GetInstance().GetDescriptionForNumber(Util.Parse("+44 20 7946 0958", "GB"), Locale.English);
         await using var session = await site.OpenAsync();
+        // Reading the data blocks the browser, so the page has to get its loading message painted
+        // first (phoneDemo.afterPaint). An animation frame callback sees what is about to be painted.
+        await session.Page.AddInitScriptAsync($$"""
+            window.paintedLoadingMessage = false;
+            requestAnimationFrame(function check() {
+                if (document.body?.textContent.includes('{{GeoTimezonePage.LoadingMessage}}')) window.paintedLoadingMessage = true;
+                requestAnimationFrame(check);
+            });
+            """);
 
         var layout = await session.GoToAsync(GeoTimezonePage.Route(Util.Format(number, PhoneNumberFormat.E164), "US"));
 
         await Expect(layout.Main).ToContainTextAsync(description);
         foreach (var zone in zones)
             await Expect(layout.Main).ToContainTextAsync(zone);
+        Assert.True(await session.Page.EvaluateAsync<bool>("window.paintedLoadingMessage"), "The data was read before the loading message was painted.");
+
+        // Another country's data is read on demand.
+        await GeoTimezonePage.LondonExample(session.Page).ClickAsync();
+        await Expect(GeoTimezonePage.Description(session.Page, london)).ToBeVisibleAsync();
         session.AssertNoProblems();
     }
 

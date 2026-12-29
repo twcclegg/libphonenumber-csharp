@@ -203,6 +203,17 @@
             },
             setSidebarCollapsed: function (collapsed) {
                 try { localStorage.setItem('sidebar', collapsed ? 'collapsed' : 'expanded'); } catch (e) {}
+            },
+            // Resolves once the browser has painted what is in the DOM now. Await it between showing
+            // a loading message and work that blocks the only thread: Task.Yield() resumes before
+            // the next frame, so the message would never be seen. The timeout queued from the
+            // animation frame runs after that frame is painted. A background tab gets no animation
+            // frames and has nobody to show the message to, so there it only yields.
+            afterPaint: function () {
+                return new Promise(function (resolve) {
+                    if (document.hidden) setTimeout(resolve, 0);
+                    else requestAnimationFrame(function () { setTimeout(resolve, 0); });
+                });
             }
         };
         // Correct the favicon for a reload where the stored theme differs

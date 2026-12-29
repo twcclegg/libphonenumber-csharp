@@ -1,5 +1,6 @@
 @page "/geo"
 @inherits PhoneNumberPageBase
+@inject IJSRuntime JS
 
 <PageTitle>Phone Number Geocoding &amp; Carrier Lookup | libphonenumber-csharp</PageTitle>
 
@@ -52,95 +53,100 @@
     </div>
 </div>
 
-@if (_isLoading)
-{
-    <div class="card">
-        <div class="empty-state">
-            <div class="empty-state__icon" aria-hidden="true">
-                <GlobeIcon />
-            </div>
-            <p class="empty-state__message">Loading geocoding data&hellip;</p>
-        </div>
-    </div>
-}
-else if (ParseError != null)
+@if (ParseError != null)
 {
     <div class="error-message" role="alert">@ParseError</div>
 }
 else if (Parsed != null)
 {
+    @* The loading message shares the live region with the results that replace it, so both are
+       announced. *@
     <div aria-live="polite">
-        <div class="card">
-            <div class="card__header">
-                <div class="card__title">Geographic Location</div>
-            </div>
-
-            <div class="result-grid">
-                <div class="result-grid__item result-grid__item--full">
-                    <div class="result-grid__label">Description</div>
-                    <div class="result-grid__value result-grid__value--lg">
-                        @if (!string.IsNullOrEmpty(_geoDescription))
-                        {
-                            @_geoDescription
-                        }
-                        else
-                        {
-                            <span class="text-secondary">No geographic data available</span>
-                        }
+        @if (_isLoading)
+        {
+            <div class="card">
+                <div class="empty-state">
+                    <div class="empty-state__icon" aria-hidden="true">
+                        <GlobeIcon />
                     </div>
-                    @if (_locationNote != null)
-                    {
-                        <p class="text-sm text-secondary mt-1">@_locationNote</p>
-                    }
+                    <p class="empty-state__message">Loading geocoding data&hellip;</p>
                 </div>
             </div>
-        </div>
-
-        <div class="card">
-            <div class="card__header">
-                <div class="card__title">Time Zones</div>
-            </div>
-
-            @if (_timeZones.Count > 0)
-            {
-                <div class="flex gap-sm flex-wrap">
-                    @foreach (var tz in _timeZones)
-                    {
-                        <span class="badge badge--accent">@tz</span>
-                    }
+        }
+        else
+        {
+            <div class="card">
+                <div class="card__header">
+                    <div class="card__title">Geographic Location</div>
                 </div>
-            }
-            else
-            {
-                <p class="text-sm text-secondary">No timezone data available for this number</p>
-            }
-        </div>
 
-        <div class="card">
-            <div class="card__header">
-                <div class="card__title">Carrier</div>
-            </div>
-
-            <div class="result-grid">
-                <div class="result-grid__item result-grid__item--full">
-                    <div class="result-grid__label">Carrier Name</div>
-                    <div class="result-grid__value">
-                        @if (!string.IsNullOrEmpty(_carrierName))
+                <div class="result-grid">
+                    <div class="result-grid__item result-grid__item--full">
+                        <div class="result-grid__label">Description</div>
+                        <div class="result-grid__value result-grid__value--lg">
+                            @if (!string.IsNullOrEmpty(_geoDescription))
+                            {
+                                @_geoDescription
+                            }
+                            else
+                            {
+                                <span class="text-secondary">No geographic data available</span>
+                            }
+                        </div>
+                        @if (_locationNote != null)
                         {
-                            @_carrierName
-                        }
-                        else
-                        {
-                            <span class="text-secondary">No carrier data available</span>
+                            <p class="text-sm text-secondary mt-1">@_locationNote</p>
                         }
                     </div>
                 </div>
             </div>
-        </div>
 
-        <p class="mb-2">
-            <a class="text-link" href="@UrlState.Build("parse", PhoneInput, SelectedRegion)">Check this number in Parse &amp; Validate</a>
-        </p>
+            <div class="card">
+                <div class="card__header">
+                    <div class="card__title">Time Zones</div>
+                </div>
+
+                @if (_timeZones.Count > 0)
+                {
+                    <div class="flex gap-sm flex-wrap">
+                        @foreach (var tz in _timeZones)
+                        {
+                            <span class="badge badge--accent">@tz</span>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="text-sm text-secondary">No timezone data available for this number</p>
+                }
+            </div>
+
+            <div class="card">
+                <div class="card__header">
+                    <div class="card__title">Carrier</div>
+                </div>
+
+                <div class="result-grid">
+                    <div class="result-grid__item result-grid__item--full">
+                        <div class="result-grid__label">Carrier Name</div>
+                        <div class="result-grid__value">
+                            @if (!string.IsNullOrEmpty(_carrierName))
+                            {
+                                @_carrierName
+                            }
+                            else
+                            {
+                                <span class="text-secondary">No carrier data available</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <p class="mb-2">
+                <a class="text-link" href="@UrlState.Build("parse", PhoneInput, SelectedRegion)">Check this number in Parse &amp; Validate</a>
+            </p>
+        }
     </div>
 }
 else
@@ -162,15 +168,17 @@ else
 </div>
 
 @code {
-    private PhoneNumberOfflineGeocoder? _geocoder;
-    private PhoneNumberToTimeZonesMapper? _tzMapper;
-    private PhoneNumberToCarrierMapper? _carrierMapper;
-
     private string _geoDescription = "";
     private string? _locationNote;
     private List<string> _timeZones = new();
     private string _carrierName = "";
-    private bool _isLoading = true;
+    private bool _isLoading;
+
+    // The country calling codes and languages whose data this page has loaded.
+    private readonly HashSet<(int CountryCode, string Language)> _loadedData = new();
+
+    // Counts parses, so a load can tell that the input has changed since it started.
+    private int _parseVersion;
 
     // The languages the geocoding and carrier data are offered in: the option value, its label,
     // the Locale passed to the lookups and that field's name for the code sample, in one row so
@@ -190,20 +198,6 @@ else
     protected override string DefaultNumber => "+1 650 253 0000";
     protected override string DefaultRegion => "US";
 
-    protected override async Task OnInitializedAsync()
-    {
-        // Yield so the loading state renders before we block the thread loading
-        // the large geocoding/timezone/carrier embedded binary datasets.
-        await Task.Yield();
-
-        _geocoder = PhoneNumberOfflineGeocoder.GetInstance();
-        _tzMapper = PhoneNumberToTimeZonesMapper.GetInstance();
-        _carrierMapper = PhoneNumberToCarrierMapper.GetInstance();
-
-        _isLoading = false;
-        TryParse();
-    }
-
     private void OnLocaleChange(ChangeEventArgs e)
     {
         _language = Languages.FirstOrDefault(l => l.Code == e.Value?.ToString()) ?? Languages[0];
@@ -212,20 +206,71 @@ else
 
     protected override void OnParsed(PhoneNumber? number)
     {
-        _geoDescription = "";
-        _locationNote = null;
-        _timeZones.Clear();
-        _carrierName = "";
-        if (number == null) return;
+        _parseVersion++;
+        _isLoading = number != null && !_loadedData.Contains(DataFor(number));
+        if (_isLoading)
+            _ = LoadAndLookUpAsync(number!, _parseVersion);
+        else if (number != null)
+            LookUp(number);
+    }
 
+    private (int CountryCode, string Language) DataFor(PhoneNumber number) => (number.CountryCode, _language.Code);
+
+    // The library reads a country's data the first time it is needed, which can block the browser's
+    // only thread for seconds. That can't be avoided here, so first make sure the loading message
+    // is on screen.
+    private async Task LoadAndLookUpAsync(PhoneNumber number, int version)
+    {
+        try
+        {
+            await LetBrowserPaintAsync();
+            if (version != _parseVersion) return;
+
+            LoadData(number);
+            LookUp(number);
+            _isLoading = false;
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            // Nothing awaits this task, so hand the failure to Blazor to report.
+            await DispatchExceptionAsync(ex);
+        }
+    }
+
+    private async Task LetBrowserPaintAsync()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("phoneDemo.afterPaint");
+        }
+        catch (JSException)
+        {
+            // Only the loading message depends on it; the results don't.
+        }
+    }
+
+    // Looking up a number that isn't valid, as one still being typed isn't, reads no data. Load it
+    // explicitly, or the freeze would come at a later keystroke, without the loading message. The
+    // carrier mapper has no LoadDataFile, so look up a number with nothing but the country code.
+    private void LoadData(PhoneNumber number)
+    {
+        PhoneNumberOfflineGeocoder.GetInstance().LoadDataFile(_language.Locale, number.CountryCode);
+        var countryOnly = new PhoneNumber.Builder().SetCountryCode(number.CountryCode).Build();
+        PhoneNumberToCarrierMapper.GetInstance().GetNameForValidNumber(countryOnly, _language.Locale);
+        _loadedData.Add(DataFor(number));
+    }
+
+    private void LookUp(PhoneNumber number)
+    {
         var locale = _language.Locale;
-        _geoDescription = _geocoder?.GetDescriptionForNumber(number, locale) ?? "";
+        _geoDescription = PhoneNumberOfflineGeocoder.GetInstance().GetDescriptionForNumber(number, locale);
         _locationNote = LocationNote(number);
         // The mapper reports "no data" as a lone Etc/Unknown zone, never as an empty list.
-        var unknownZone = _tzMapper?.GetUnknownTimeZone();
-        _timeZones = _tzMapper?.GetTimeZonesForNumber(number).Where(tz => tz != unknownZone).ToList()
-                     ?? new List<string>();
-        _carrierName = _carrierMapper?.GetNameForNumber(number, locale) ?? "";
+        var tzMapper = PhoneNumberToTimeZonesMapper.GetInstance();
+        var unknownZone = tzMapper.GetUnknownTimeZone();
+        _timeZones = tzMapper.GetTimeZonesForNumber(number).Where(tz => tz != unknownZone).ToList();
+        _carrierName = PhoneNumberToCarrierMapper.GetInstance().GetNameForNumber(number, locale);
     }
 
     // Why there is no city or area to show, when the kind of number is the reason.

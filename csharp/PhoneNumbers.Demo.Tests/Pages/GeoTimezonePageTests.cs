@@ -1,6 +1,8 @@
 using Bunit;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
+using Microsoft.JSInterop;
 using PhoneNumbers.Demo.Pages;
 using Xunit;
 
@@ -11,10 +13,15 @@ public class GeoTimezonePageTests : BunitContext
     public GeoTimezonePageTests()
     {
         Services.AddSingleton<TimeProvider>(new FakeTimeProvider()); // the code sample's copy button
+        JSInterop.SetupVoid("phoneDemo.afterPaint", _ => true).SetVoidResult();
     }
 
-    // The component defers geocoder/timezone/carrier init via Task.Yield() so bUnit
-    // needs to wait for the loading state to clear before asserting on results.
+    // Replaces the instant "the browser has painted" answer above with one the test gives itself,
+    // through SetVoidResult() on the result.
+    private JSRuntimeInvocationHandler HoldPaint() => JSInterop.SetupVoid("phoneDemo.afterPaint", _ => true);
+
+    // The page loads its data once the browser has painted the loading message, so wait for the
+    // message to clear before asserting on results.
     private static IRenderedComponent<GeoTimezone> RenderAndWaitForLoad(BunitContext ctx)
     {
         var cut = ctx.Render<GeoTimezone>();
@@ -62,6 +69,7 @@ public class GeoTimezonePageTests : BunitContext
     [InlineData("+49 1512 3456789", "Germany", "Mobile numbers aren't tied to a place, so only the country is known.")]
     [InlineData("+1 800 356 9377", "No geographic data available", "Toll Free numbers aren't tied to a place.")]
     [InlineData("+1 555 555 5555", "No geographic data available", "This number isn't valid, so it has no location.")]
+    [InlineData("+98 12345678901234567", "No geographic data available", "This number isn't valid, so it has no location.")]
     public void says_why_a_number_has_no_exact_place(string number, string description, string why)
     {
         var cut = RenderAndWaitForLoad(this);
@@ -174,6 +182,115 @@ public class GeoTimezonePageTests : BunitContext
         var cardTitles = cut.FindAll(".card__title").Select(t => t.TextContent.Trim()).ToList();
         Assert.Contains("Geographic Location", cardTitles);
         Assert.Contains("Time Zones", cardTitles);
+    }
+
+    [Fact]
+    public void shows_loading_message_until_the_browser_has_painted_it()
+    {
+        var paint = HoldPaint();
+        var cut = Render<GeoTimezone>();
+
+        Assert.Contains("Loading geocoding data", cut.Markup);
+        Assert.DoesNotContain("Geographic Location", cut.Markup);
+        Assert.Equal("+1 650 253 0000", cut.Find("#geo-phone").GetAttribute("value"));
+
+        paint.SetVoidResult();
+
+        cut.WaitForAssertion(() => Assert.Contains("Mountain View", DescriptionText(cut)));
+        Assert.DoesNotContain("Loading geocoding data", cut.Markup);
+    }
+
+    [Fact]
+    public void number_in_a_country_not_loaded_yet_shows_loading_message_then_results()
+    {
+        var cut = RenderAndWaitForLoad(this);
+        var paint = HoldPaint();
+
+        cut.Find("#geo-phone").Input("+44 20 7946 0958");
+
+        Assert.Contains("Loading geocoding data", cut.Markup);
+        Assert.DoesNotContain("Geographic Location", cut.Markup);
+
+        paint.SetVoidResult();
+
+        cut.WaitForAssertion(() => Assert.Contains("London", DescriptionText(cut)));
+    }
+
+    [Fact]
+    public void language_not_loaded_yet_shows_loading_message_then_results()
+    {
+        var cut = RenderAndWaitForLoad(this);
+        cut.Find("#geo-phone").Input("+82 2 2100 2114");
+        var paint = HoldPaint();
+
+        cut.Find("#geo-locale").Change("ko");
+
+        Assert.Contains("Loading geocoding data", cut.Markup);
+
+        paint.SetVoidResult();
+
+        cut.WaitForAssertion(() => Assert.Contains("서울", DescriptionText(cut)));
+    }
+
+    [Fact]
+    public void typing_on_in_a_loaded_country_shows_results_without_the_loading_message()
+    {
+        var cut = RenderAndWaitForLoad(this);
+        cut.Find("#geo-phone").Input("+44 20");
+        HoldPaint();
+
+        cut.Find("#geo-phone").Input("+44 20 7946 0958");
+
+        Assert.Contains("London", DescriptionText(cut));
+    }
+
+    [Fact]
+    public void finished_load_does_not_replace_the_results_of_a_newer_number()
+    {
+        var cut = RenderAndWaitForLoad(this);
+        var paint = HoldPaint();
+        cut.Find("#geo-phone").Input("+44 20 7946 0958");
+        cut.Find("#geo-phone").Input("+1 650 253 0000");
+
+        paint.SetVoidResult();
+        cut.Render(); // queued behind the finished load, so it has had its chance to interfere
+
+        Assert.Contains("Mountain View", DescriptionText(cut));
+    }
+
+    [Fact]
+    public void number_typed_during_a_load_is_the_one_shown()
+    {
+        var cut = RenderAndWaitForLoad(this);
+        var paint = HoldPaint();
+        cut.Find("#geo-phone").Input("+44 20 7946 0958");
+        cut.Find("#geo-phone").Input("+49 30 123456");
+
+        paint.SetVoidResult();
+
+        cut.WaitForAssertion(() => Assert.Contains("Berlin", DescriptionText(cut)));
+    }
+
+    [Fact]
+    public void number_that_cannot_be_parsed_shows_the_error_without_loading_anything()
+    {
+        HoldPaint();
+        Services.GetRequiredService<NavigationManager>().NavigateTo("/geo?n=INVALID&r=US");
+
+        var cut = Render<GeoTimezone>();
+
+        cut.Find("[role='alert']");
+        Assert.DoesNotContain("Loading geocoding data", cut.Markup);
+    }
+
+    [Fact]
+    public void results_still_appear_when_the_browser_cannot_report_a_paint()
+    {
+        HoldPaint().SetException(new JSException("phoneDemo.afterPaint is not a function"));
+
+        var cut = Render<GeoTimezone>();
+
+        cut.WaitForAssertion(() => Assert.Contains("Mountain View", DescriptionText(cut)));
     }
 
     [Fact]
