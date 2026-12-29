@@ -74,7 +74,6 @@
     <BinaryCarrierDir>$(BaseIntermediateOutputPath)carrier</BinaryCarrierDir>
     <BinaryLocaleDir>$(BaseIntermediateOutputPath)locale</BinaryLocaleDir>
     <ResourcesDir>$(MSBuildThisFileDirectory)..\..\resources/</ResourcesDir>
-    <MetadataBuilderProject>$(MSBuildThisFileDirectory)..\PhoneNumbers.MetadataBuilder\PhoneNumbers.MetadataBuilder.csproj</MetadataBuilderProject>
     <MetadataBuilderDll>$(MSBuildThisFileDirectory)..\PhoneNumbers.MetadataBuilder\bin\$(Configuration)\net10.0\PhoneNumbers.MetadataBuilder.dll</MetadataBuilderDll>
   </PropertyGroup>
 
