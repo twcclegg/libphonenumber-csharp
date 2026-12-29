@@ -1436,5 +1436,19 @@ namespace PhoneNumbers.Test
             }
         }
 
+        /// <summary>
+        /// A lone digit is never a phone number. The matcher now says so before parsing rather than
+        /// by catching the parser's exception, and the answer has to stay the same.
+        /// </summary>
+        [Fact]
+        public void TestStrayDigitsAreNotMatches()
+        {
+            Assert.Empty(phoneUtil.FindNumbers("3 apples, 4 pears and 5 plums", RegionCode.US));
+            Assert.Empty(phoneUtil.FindNumbers("7", RegionCode.US, PhoneNumberUtil.Leniency.POSSIBLE, long.MaxValue));
+
+            var match = Assert.Single(phoneUtil.FindNumbers("3 calls to 650-253-4561 in 2 days", RegionCode.US));
+            Assert.Equal("650-253-4561", match.RawString);
+        }
+
     }
 }

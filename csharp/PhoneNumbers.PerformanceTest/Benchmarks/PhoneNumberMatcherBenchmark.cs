@@ -15,6 +15,7 @@ namespace PhoneNumbers.PerformanceTest.Benchmarks
         private PhoneNumberUtil _phoneNumberUtil = null!;
         private string _defaultRegion = null!;
         private string _text = null!;
+        private string _textWithStrayDigits = null!;
 
         [Params(100)]
         public int PhoneNumberCount { get; set; }
@@ -36,6 +37,16 @@ namespace PhoneNumbers.PerformanceTest.Benchmarks
                 sb.Append(cases[i].NumberToParse);
             }
             _text = sb.ToString();
+
+            // Ordinary prose has lone digits in it ("3 apples"), each of which the matcher has to
+            // consider and reject. The filler above has none, so that path went unmeasured.
+            sb.Clear();
+            for (var i = 0; i < cases.Length; i++)
+            {
+                sb.Append(" Lorem 3 ipsum dolor 7 sit amet, 2 consectetur 9 adipiscing elit. Call ");
+                sb.Append(cases[i].NumberToParse);
+            }
+            _textWithStrayDigits = sb.ToString();
         }
 
         [Benchmark]
@@ -43,6 +54,15 @@ namespace PhoneNumbers.PerformanceTest.Benchmarks
         {
             var checksum = 0;
             foreach (var match in _phoneNumberUtil.FindNumbers(_text, _defaultRegion))
+                checksum += match.RawString.Length;
+            return checksum;
+        }
+
+        [Benchmark]
+        public int FindNumbers_StrayDigits()
+        {
+            var checksum = 0;
+            foreach (var match in _phoneNumberUtil.FindNumbers(_textWithStrayDigits, _defaultRegion))
                 checksum += match.RawString.Length;
             return checksum;
         }

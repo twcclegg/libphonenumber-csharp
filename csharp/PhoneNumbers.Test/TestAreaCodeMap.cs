@@ -256,5 +256,50 @@ namespace PhoneNumbers.Test
                 .Build();
             Assert.Equal("Novara", areaCodeMapForIT.Lookup(number));
         }
+
+        /// <summary>
+        /// The prefix to look up is worked out arithmetically for ordinary numbers. It has to be the
+        /// same integer the original route produced by joining the calling code to the national
+        /// significant number and parsing the result.
+        /// </summary>
+        [Fact]
+        public void TestPrefixToLookUpMatchesJoiningTheDigits()
+        {
+            var util = PhoneNumberUtil.GetInstance();
+            var cases = new (int CountryCode, ulong NationalNumber, int LeadingZeros)[]
+            {
+                (1, 6502530000UL, 0),
+                (39, 236618300UL, 1),
+                (39, 321123UL, 1),
+                (39, 0UL, 3),
+                (44, 0UL, 0),
+                (800, 12345678UL, 0),
+                (998, 999999999999999UL, 0), // 18 digits in all: the longest the arithmetic handles
+                (1, 12345678901234567UL, 0), // 18 digits in all
+                (1, 1UL, 10),
+                (0, 6502530000UL, 0), // no calling code: takes the original route
+                (1, 123456789012345678UL, 0), // 19 digits in all: takes the original route
+            };
+
+            foreach (var (countryCode, nationalNumber, leadingZeros) in cases)
+            {
+                var number = new PhoneNumber.Builder().SetCountryCode(countryCode).SetNationalNumber(nationalNumber)
+                    .SetNumberOfLeadingZeros(leadingZeros).Build();
+                var joined = long.Parse(
+                    countryCode.ToString(CultureInfo.InvariantCulture) + util.GetNationalSignificantNumber(number),
+                    CultureInfo.InvariantCulture);
+
+                Assert.Equal(joined, AreaCodeMap.GetPrefixToLookUp(number, util));
+            }
+        }
+
+        [Fact]
+        public void TestPrefixToLookUpStillOverflowsWhereJoiningTheDigitsDid()
+        {
+            var number = new PhoneNumber.Builder().SetCountryCode(998).SetNationalNumber(ulong.MaxValue).Build();
+
+            Assert.Throws<System.OverflowException>(
+                () => AreaCodeMap.GetPrefixToLookUp(number, PhoneNumberUtil.GetInstance()));
+        }
     }
 }

@@ -111,6 +111,10 @@ namespace PhoneNumbers
         public bool HasInternationalPrefix => InternationalPrefix?.Length > 0;
         public string InternationalPrefix { get; internal set; } = "";
 
+        private PhoneRegex _internationalPrefixRegex;
+        internal PhoneRegex GetInternationalPrefixRegex() =>
+            PhoneRegex.GetCached(ref _internationalPrefixRegex, InternationalPrefix);
+
         public bool HasPreferredInternationalPrefix => PreferredInternationalPrefix?.Length > 0;
         public string PreferredInternationalPrefix { get; internal set; } = "";
 
@@ -124,6 +128,10 @@ namespace PhoneNumbers
         public string NationalPrefixForParsing { get; internal set; } = "";
 
         private sbyte _nationalPrefixForParsingLiteral;
+        private PhoneRegex _nationalPrefixForParsingRegex;
+        private PhoneRegex GetNationalPrefixForParsingRegex() =>
+            PhoneRegex.GetCached(ref _nationalPrefixForParsingRegex, NationalPrefixForParsing);
+
         internal Match MatchNationalPrefixForParsing(string value)
         {
             if (_nationalPrefixForParsingLiteral == 0)
@@ -133,7 +141,7 @@ namespace PhoneNumbers
                 && !value.StartsWith(NationalPrefixForParsing, StringComparison.Ordinal))
                 return null;
 
-            return PhoneRegex.Get(NationalPrefixForParsing).MatchBeginning(value);
+            return GetNationalPrefixForParsingRegex().MatchBeginning(value);
         }
 
         /// <summary>
@@ -153,9 +161,9 @@ namespace PhoneNumbers
                     : -1;
 
 #if NET7_0_OR_GREATER
-            return PhoneRegex.Get(NationalPrefixForParsing).MatchBeginningLength(value.AsSpan());
+            return GetNationalPrefixForParsingRegex().MatchBeginningLength(value.AsSpan());
 #else
-            var match = PhoneRegex.Get(NationalPrefixForParsing).MatchBeginning(value);
+            var match = GetNationalPrefixForParsingRegex().MatchBeginning(value);
             return match.Success ? match.Length : -1;
 #endif
         }
@@ -181,6 +189,7 @@ namespace PhoneNumbers
         public string LeadingDigits { get; internal set; } = "";
 
         private sbyte _leadingDigitsLiteral;
+        private PhoneRegex _leadingDigitsRegex;
         internal bool IsMatchLeadingDigits(string value)
         {
             if (_leadingDigitsLiteral == 0)
@@ -188,7 +197,7 @@ namespace PhoneNumbers
 
             return _leadingDigitsLiteral > 0
                 ? value.StartsWith(LeadingDigits, StringComparison.Ordinal)
-                : PhoneRegex.Get(LeadingDigits).IsMatchBeginning(value);
+                : PhoneRegex.GetCached(ref _leadingDigitsRegex, LeadingDigits).IsMatchBeginning(value);
         }
 
         public bool HasMobileNumberPortableRegion => MobileNumberPortableRegion;

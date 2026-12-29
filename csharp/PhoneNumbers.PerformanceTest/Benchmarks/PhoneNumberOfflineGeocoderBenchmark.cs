@@ -16,6 +16,7 @@ namespace PhoneNumbers.PerformanceTest.Benchmarks
     public class PhoneNumberOfflineGeocoderBenchmark
     {
         private PhoneNumberOfflineGeocoder _geocoder = null!;
+        private PhoneNumberToTimeZonesMapper _timeZonesMapper = null!;
         private PhoneNumber[] _numbers = null!;
         private Locale[] _locales = null!;
 
@@ -27,6 +28,7 @@ namespace PhoneNumbers.PerformanceTest.Benchmarks
         {
             var phoneNumberUtil = PhoneNumberUtil.GetInstance();
             _geocoder = PhoneNumberOfflineGeocoder.GetInstance();
+            _timeZonesMapper = PhoneNumberToTimeZonesMapper.GetInstance();
 
             var numbers = new List<PhoneNumber>(PhoneNumberCount);
             foreach (var benchmarkCase in PhoneNumberBenchmarkData.Create(phoneNumberUtil, PhoneNumberCount))
@@ -66,6 +68,20 @@ namespace PhoneNumbers.PerformanceTest.Benchmarks
             var checksum = 0;
             for (var i = 0; i < _numbers.Length; i++)
                 checksum += _geocoder.GetDescriptionForNumber(_numbers[i], Locale.English).Length;
+            return checksum;
+        }
+
+        /// <summary>
+        /// The time zone lookup shares the geocoder's prefix arithmetic but had no benchmark of
+        /// its own. The geographical overload, so the lookup is measured without the number-type
+        /// check in front of it.
+        /// </summary>
+        [Benchmark]
+        public int GetTimeZonesForGeographicalNumber()
+        {
+            var checksum = 0;
+            for (var i = 0; i < _numbers.Length; i++)
+                checksum += _timeZonesMapper.GetTimeZonesForGeographicalNumber(_numbers[i]).Count;
             return checksum;
         }
 

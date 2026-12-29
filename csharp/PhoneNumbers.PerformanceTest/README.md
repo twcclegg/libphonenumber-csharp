@@ -28,18 +28,23 @@ against the same data, so a cost — allocation especially — can be attributed
 only being visible as a total. `ParseNationalFormat` and `ParseWithExtension` re-render those same
 numbers the way callers usually supply them: the seed data is E164, which is the cheapest input
 `Parse` can take, since the national-prefix and extension patterns both fail and cost nothing.
+`FormatNational` covers the national prefix formatting rule, which `FormatOnly` (INTERNATIONAL)
+never applies.
 
 Other available benchmarks:
 
 - `*AsYouTypeFormatterBenchmark*` — per-keystroke cost of `AsYouTypeFormatter.InputDigit` over
   a representative set of regional numbers.
 - `*PhoneNumberMatcherBenchmark*` — `PhoneNumberUtil.FindNumbers` over a synthetic text body
-  with phone numbers embedded between filler sentences.
+  with phone numbers embedded between filler sentences. `FindNumbers_StrayDigits` runs the same
+  numbers through filler that has lone digits in it, as ordinary prose does, each of which the
+  matcher has to consider and reject.
 - `*ParsingHelpersBenchmark*` — `PhoneNumberUtil.ExtractPossibleNumber` measured separately
   for clean inputs (no leading junk) and inputs that force the strip path.
 - `*PhoneNumberOfflineGeocoderBenchmark*` — `PhoneNumberOfflineGeocoder.GetDescriptionForNumber`
   end-to-end, plus `Locale.GetDisplayCountry` on its own to isolate the country-name table that
-  backs the fallback path when a number has no finer-grained area description.
+  backs the fallback path when a number has no finer-grained area description, and
+  `PhoneNumberToTimeZonesMapper.GetTimeZonesForGeographicalNumber` over the same numbers.
 - `*ColdStartBenchmark*` — cost a consumer pays the first time they touch the library: bare
   `PhoneNumberUtil` construction, construction plus lazy-load of every region's metadata, an
   isolated first-region metadata lookup, and four `FirstUse*` benchmarks

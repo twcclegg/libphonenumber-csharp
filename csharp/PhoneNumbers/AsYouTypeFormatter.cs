@@ -232,8 +232,11 @@ namespace PhoneNumbers
                 {
                     var lastLeadingDigitsPattern =
                         Math.Min(indexOfLeadingDigitsPattern, format.LeadingDigitsPatternCount - 1);
-                    var leadingDigitsPattern = PhoneRegex.Get(
-                        format.GetLeadingDigitsPattern(lastLeadingDigitsPattern));
+                    // Once enough digits are typed this is always the last pattern, whose regex the
+                    // format already holds.
+                    var leadingDigitsPattern = lastLeadingDigitsPattern == format.LeadingDigitsPatternCount - 1
+                        ? format.GetLastLeadingDigitsPatternRegex()
+                        : PhoneRegex.Get(format.GetLeadingDigitsPattern(lastLeadingDigitsPattern));
                     if (!leadingDigitsPattern.IsMatchBeginning(leadingDigits))
                     {
                         possibleFormats.RemoveAt(i);
@@ -247,9 +250,8 @@ namespace PhoneNumbers
 
         private bool CreateFormattingTemplate(NumberFormat format)
         {
-            var numberPattern = format.Pattern;
             formattingTemplate.Length = 0;
-            var tempTemplate = GetFormattingTemplate(numberPattern, format.Format);
+            var tempTemplate = GetFormattingTemplate(format.GetPatternRegex(), format.Format);
             if (tempTemplate.Length > 0)
             {
                 formattingTemplate.Append(tempTemplate);
@@ -260,12 +262,12 @@ namespace PhoneNumbers
 
         // Gets a formatting template which can be used to efficiently format a partial number where
         // digits are added one by one.
-        private string GetFormattingTemplate(string numberPattern, string numberFormat)
+        private string GetFormattingTemplate(PhoneRegex numberPattern, string numberFormat)
         {
             // Creates a phone number consisting only of the digit 9 that matches the
             // numberPattern by applying the pattern to the longestPhoneNumber string.
             var longestPhoneNumber = "999999999999999";
-            var m = PhoneRegex.Get(numberPattern).Match(longestPhoneNumber);
+            var m = numberPattern.Match(longestPhoneNumber);
             // No formatting template can be created if the number of digits entered so far is longer than
             // the maximum the current formatting rule can accommodate.
             if (m.Length < nationalNumber.Length)
@@ -485,7 +487,7 @@ namespace PhoneNumbers
         {
             foreach (var numFormat in possibleFormats)
             {
-                var m = PhoneRegex.Get(numFormat.Pattern).MatchAll(nationalNumber.ToString());
+                var m = numFormat.GetPatternRegex().MatchAll(nationalNumber.ToString());
                 if (m.Success)
                 {
                     shouldAddSpaceAfterNationalPrefix = numFormat.NationalPrefixFormattingRule.IndexOfAny(NationalPrefixSeparators) >= 0;

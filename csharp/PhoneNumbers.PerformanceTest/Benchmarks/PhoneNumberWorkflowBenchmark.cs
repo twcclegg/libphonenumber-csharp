@@ -155,5 +155,21 @@ namespace PhoneNumbers.PerformanceTest.Benchmarks
 
             return checksum;
         }
+
+        /// <summary>
+        /// NATIONAL applies the national prefix formatting rule on top of what INTERNATIONAL does,
+        /// which FormatOnly never reaches.
+        /// </summary>
+        [Benchmark]
+        public int FormatNational()
+        {
+            var checksum = 0;
+            for (var i = 0; i < _parsedNumbers.Length; i++)
+            {
+                checksum += _phoneNumberUtil.Format(_parsedNumbers[i], PhoneNumberFormat.NATIONAL).Length;
+            }
+
+            return checksum;
+        }
     }
 }
