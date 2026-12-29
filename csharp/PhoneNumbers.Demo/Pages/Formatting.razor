@@ -73,7 +73,7 @@ else if (Parsed != null)
         <div class="card">
             <div class="card__header">
                 <div class="card__title">Contextual Formats</div>
-                <div class="card__subtitle">Formatted for dialing from @_callingFrom</div>
+                <div class="card__subtitle">Formatted for dialing from @RegionNames.WithCode(_callingFrom)</div>
             </div>
 
             <div class="format-list">
@@ -83,12 +83,19 @@ else if (Parsed != null)
                 </div>
                 <div class="format-list__item">
                     <div class="format-list__name">Mobile Dialing</div>
-                    <div class="format-list__value">@PhoneUtil.FormatNumberForMobileDialing(Parsed, _callingFrom, true)</div>
+                    @MobileDialing(Parsed, withFormatting: true)
                 </div>
                 <div class="format-list__item">
                     <div class="format-list__name">Mobile (No Format)</div>
-                    <div class="format-list__value">@PhoneUtil.FormatNumberForMobileDialing(Parsed, _callingFrom, false)</div>
+                    @MobileDialing(Parsed, withFormatting: false)
                 </div>
+                @if (_parsedWithRawInput != null)
+                {
+                    <div class="format-list__item">
+                        <div class="format-list__name">Original Format</div>
+                        <div class="format-list__value">@PhoneUtil.FormatInOriginalFormat(_parsedWithRawInput, _callingFrom)</div>
+                    </div>
+                }
             </div>
         </div>
 
@@ -121,14 +128,50 @@ else
         </div>
     </div>
 }
+
+@if (!string.IsNullOrWhiteSpace(PhoneInput))
+{
+    <CodeSample Code="@CodeSnippets.Format(PhoneInput, SelectedRegion, _callingFrom)" />
+}
 </div>
 
 @code {
     private const string DefaultCallingFrom = "GB";
     private string _callingFrom = DefaultCallingFrom;
+    private PhoneNumber? _parsedWithRawInput;
 
     protected override string DefaultNumber => "+1 650 253 0000";
     protected override string DefaultRegion => "US";
+
+    // Only FormatInOriginalFormat needs to know how the number was written. The other rows format
+    // Parsed: with the raw input kept, Format returns that text as typed for a number that is all
+    // zeros (Australia's 000). Text that Parse accepted, ParseAndKeepRawInput accepts too, and a
+    // failed parse is already shown as the error, so nothing throws here.
+    protected override void OnParsed(PhoneNumber? number)
+        => _parsedWithRawInput = number == null ? null : PhoneUtil.ParseAndKeepRawInput(PhoneInput, SelectedRegion);
+
+    private RenderFragment MobileDialing(PhoneNumber number, bool withFormatting)
+    {
+        var formatted = PhoneUtil.FormatNumberForMobileDialing(number, _callingFrom, withFormatting);
+        return formatted.Length > 0
+            ? @<div class="format-list__value">@formatted</div>
+            : @<div class="format-list__value format-list__value--none">@WhyNoMobileFormat(number)</div>;
+    }
+
+    // The library returns "" for three reasons. Within the main region of the number's calling code,
+    // the number only connects with a carrier code in front (Brazil). From a region with another
+    // calling code, it cannot be reached. But a region that shares the calling code without being
+    // its main one (Canada, for +1) counts as another country too, so 911 comes back empty there
+    // although it can be dialled: say only that there is no format.
+    private string WhyNoMobileFormat(PhoneNumber number)
+    {
+        var from = RegionNames.WithCode(_callingFrom);
+        if (PhoneUtil.GetRegionCodeForCountryCode(number.CountryCode) == _callingFrom)
+            return $"Needs a carrier code to dial within {from}";
+        return PhoneUtil.GetCountryCodeForRegion(_callingFrom) == number.CountryCode
+            ? $"No mobile dialing format from {from}"
+            : $"Not diallable from {from}";
+    }
 
     // Only the rendered formats depend on this; the parsed number does not, so no re-parse.
     private void OnCallingFromChange(string region) => _callingFrom = region;

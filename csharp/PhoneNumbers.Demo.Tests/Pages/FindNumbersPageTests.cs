@@ -1,4 +1,6 @@
 using Bunit;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
 using PhoneNumbers.Demo.Pages;
 using Xunit;
 
@@ -6,13 +8,42 @@ namespace PhoneNumbers.Demo.Tests.Pages;
 
 public class FindNumbersPageTests : BunitContext
 {
+    public FindNumbersPageTests()
+    {
+        Services.AddSingleton<TimeProvider>(new FakeTimeProvider()); // the code sample's copy button
+    }
+
     [Fact]
-    public void shows_no_results_when_text_is_empty()
+    public void opens_with_sample_text_and_its_matches()
     {
         var cut = Render<FindNumbers>();
 
-        Assert.Empty(cut.FindAll(".match-list__item"));
-        Assert.Empty(cut.FindAll(".empty-state__message"));
+        Assert.Contains("+1 (650) 253-0000", cut.Find("#find-text").GetAttribute("value"));
+        Assert.Contains("Found 6 numbers", cut.Markup);
+    }
+
+    [Fact]
+    public void each_match_shows_its_international_format()
+    {
+        var cut = Render<FindNumbers>();
+
+        cut.Find("#find-text").Input("Call (415) 555-2671 today.");
+
+        Assert.Contains("+1 415-555-2671", cut.Find(".match-list__item").TextContent);
+    }
+
+    [Fact]
+    public void code_sample_searches_the_visitors_text_at_the_chosen_leniency()
+    {
+        var cut = Render<FindNumbers>();
+
+        cut.Find("#find-text").Input("Ring \"020 7946 0958\"\nnow");
+        cut.Find("#find-region").Change("GB");
+        cut.Find("#find-leniency").Change("VALID");
+
+        var code = cut.Find("pre").TextContent;
+        Assert.Contains("var text = \"Ring \\\"020 7946 0958\\\"\\nnow\";", code);
+        Assert.Contains("util.FindNumbers(text, \"GB\", PhoneNumberUtil.Leniency.VALID, long.MaxValue)", code);
     }
 
     [Fact]
@@ -103,14 +134,15 @@ public class FindNumbersPageTests : BunitContext
     }
 
     [Fact]
-    public void load_sample_button_populates_text_and_finds_numbers()
+    public void sample_text_can_be_brought_back_after_a_clear()
     {
         var cut = Render<FindNumbers>();
+        Button(cut, "Clear").Click();
 
-        cut.Find("button").Click();
+        Button(cut, "Use sample text").Click();
 
-        var items = cut.FindAll(".match-list__item");
-        Assert.NotEmpty(items);
+        Assert.NotEmpty(cut.Find("#find-text").GetAttribute("value")!);
+        Assert.NotEmpty(cut.FindAll(".match-list__item"));
     }
 
     [Fact]
@@ -118,13 +150,15 @@ public class FindNumbersPageTests : BunitContext
     {
         var cut = Render<FindNumbers>();
 
-        cut.Find("button").Click(); // Load sample
-        var buttons = cut.FindAll("button");
-        buttons[1].Click(); // Clear
+        Button(cut, "Clear").Click();
 
+        Assert.Equal("", cut.Find("#find-text").GetAttribute("value"));
         Assert.Empty(cut.FindAll(".match-list__item"));
         Assert.Empty(cut.FindAll(".empty-state__message"));
     }
+
+    private static AngleSharp.Dom.IElement Button(IRenderedComponent<FindNumbers> cut, string text) =>
+        cut.FindAll("button").Single(b => b.TextContent.Trim() == text);
 
     [Fact]
     public void header_links_find_numbers_in_the_api_reference()

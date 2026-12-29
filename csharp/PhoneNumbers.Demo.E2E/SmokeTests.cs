@@ -25,6 +25,7 @@ public sealed class SmokeTests(SiteFixture site)
         { "format", FormattingPage.Heading },
         { "find", FindNumbersPage.Heading },
         { "geo", GeoTimezonePage.Heading },
+        { "short", ShortNumbersPage.Heading },
         { "live", LiveFormatterPage.Heading },
     };
 
@@ -57,7 +58,8 @@ public sealed class SmokeTests(SiteFixture site)
             ("format", FormattingPage.Heading),
             ("live", LiveFormatterPage.Heading),
             ("find", FindNumbersPage.Heading),
-            ("geo", "Geo & Timezone"),
+            ("geo", GeoTimezonePage.Heading),
+            ("short", ShortNumbersPage.Heading),
             (HomePage.Route, "Home"),
         ];
         await using var session = await site.OpenAsync();

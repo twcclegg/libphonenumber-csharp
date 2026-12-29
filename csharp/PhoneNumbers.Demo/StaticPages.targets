@@ -41,6 +41,11 @@
       <Title>Phone Number Geocoding &amp; Carrier Lookup | libphonenumber-csharp</Title>
       <Description>Look up the geographic area, time zones and original carrier of a phone number, offline, in C# and .NET. Try it in your browser: no server, no API calls.</Description>
     </DemoRoute>
+    <DemoRoute Include="short">
+      <Heading>Short Numbers</Heading>
+      <Title>Emergency &amp; Short Number Lookup in C# | libphonenumber-csharp</Title>
+      <Description>Check whether a short number is an emergency number, a helpline or another short code in a region, and what it costs to call, in C# and .NET. Try it in your browser.</Description>
+    </DemoRoute>
   </ItemGroup>
 
   <UsingTask TaskName="GenerateStaticPages" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">

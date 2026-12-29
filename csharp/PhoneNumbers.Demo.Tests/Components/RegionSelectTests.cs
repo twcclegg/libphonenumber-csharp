@@ -7,15 +7,20 @@ namespace PhoneNumbers.Demo.Tests.Components;
 public class RegionSelectTests : BunitContext
 {
     [Fact]
-    public void lists_every_supported_region_in_code_order_with_its_calling_code()
+    public void lists_every_supported_region_by_country_name_with_its_codes()
     {
         var cut = Render<RegionSelect>(p => p.Add(s => s.Value, "US"));
 
         var options = cut.FindAll("option").Select(o => o.TextContent).ToList();
 
         Assert.Equal(PhoneNumberUtil.GetInstance().GetSupportedRegions().Count, options.Count);
-        Assert.Equal(options.OrderBy(o => o, StringComparer.Ordinal), options);
-        Assert.Contains("GB (+44)", options);
+        Assert.Contains("United Kingdom (GB) +44", options);
+        Assert.All(new[] { "Åland Islands (AX) +358", "Germany (DE) +49", "Türkiye (TR) +90" }, o => Assert.Contains(o, options));
+        // By name, not code (DE, ES, GB, US), with an accented initial among its plain letter.
+        var picked = options.Where(o => o.StartsWith("Afgh", StringComparison.Ordinal) || o.StartsWith("Åland", StringComparison.Ordinal)
+            || o.StartsWith("Albania", StringComparison.Ordinal) || o.StartsWith("Germany", StringComparison.Ordinal)
+            || o.StartsWith("Spain", StringComparison.Ordinal) || o.StartsWith("United Kingdom", StringComparison.Ordinal));
+        Assert.Equal(new[] { "AF", "AX", "AL", "DE", "ES", "GB" }, picked.Select(o => o[(o.IndexOf('(') + 1)..o.IndexOf(')')]));
     }
 
     [Fact]

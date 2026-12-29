@@ -94,7 +94,7 @@ per-route HTML files, `404.html`, fingerprinted assets), the `window.phoneDemo` 
 deployment-related needs an E2E test, not a bUnit one.
 
 **Keep it deterministic.** Anything timed runs on the injected `TimeProvider`, as the copy-button
-confirmation does (`Task.Delay(ConfirmationTime, Time)` in `Home.razor` and `MainLayout.razor`). A
+confirmation does (`Task.Delay(ConfirmationTime, Time)` in `Components/CopyButton.razor` and `MainLayout.razor`). A
 test advances its `FakeTimeProvider` instead of waiting. Wait for
 async rendering with `cut.WaitForAssertion(...)`, never `Thread.Sleep` or `Task.Delay`. The
 `writing-tests` skill's "Keep tests deterministic" section has the rest.
