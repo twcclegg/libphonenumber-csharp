@@ -2506,12 +2506,14 @@ namespace PhoneNumbers
             return 0;
         }
 
+        // Passed as the IDD prefix when there is no default region. Recognised by reference, never
+        // turned into a regex.
+        private const string NoIddPrefix = "NonMatch";
+
         /// <summary>
         /// Strips the IDD from the start of the number if present. Helper function used by
         /// <see cref="MaybeStripInternationalPrefixAndNormalize(StringBuilder, string)" />.
         /// </summary>
-        private const string NoIddPrefix = "NonMatch";
-
         private static bool ParsePrefixAsIdd(PhoneRegex iddPattern, StringBuilder number)
         {
             var m = iddPattern.MatchBeginning(number.ToString());

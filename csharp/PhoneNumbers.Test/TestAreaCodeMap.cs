@@ -278,6 +278,7 @@ namespace PhoneNumbers.Test
                 (1, 12345678901234567UL, 0), // 18 digits in all
                 (1, 1UL, 10),
                 (0, 6502530000UL, 0), // no calling code: takes the original route
+                (1, 1UL, 11), // more leading zeros than are ever written: takes the original route
                 (1, 123456789012345678UL, 0), // 19 digits in all: takes the original route
             };
 
