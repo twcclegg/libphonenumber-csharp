@@ -8,7 +8,7 @@
     <!-- Placeholder only. The real version comes from the release tag: publish_nuget.yml -->
     <VersionPrefix>0.0.0</VersionPrefix>
     <Authors>Patrick Mézard;Thomas Clegg;Jarrod Alexander;Google;libphonenumber contributors</Authors>
-    <TargetFrameworks>netstandard2.0;net8.0;net10.0</TargetFrameworks>
+    <TargetFrameworks>netstandard2.0;net10.0</TargetFrameworks>
     <PackageTags>phonenumber phone libphonenumber e164 e.164 international</PackageTags>
     <PackageIcon>icon.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
@@ -22,6 +22,14 @@
     <AnalysisLevel>latest</AnalysisLevel>
     <NoWarn>$(NoWarn);CA1062</NoWarn>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- net8.0 was dropped once .NET 8 went out of support, but the baseline release still has it.
+         Without this its assembly is compared with the netstandard2.0 one and fails on
+         ISpanFormattable, which System.Enum implements only on modern .NET. The other targets are
+         still compared. Remove this when the baseline moves to a release without net8.0. -->
+    <PackageValidationBaselineFrameworkToIgnore Include="net8.0" />
+  </ItemGroup>
 
   <PropertyGroup Condition="'$(TargetFramework)' != 'netstandard2.0'">
     <Nullable>enable</Nullable>
@@ -211,7 +219,7 @@
   <!--
     Make the generated files visible to clean. Runs only on the outer cross-targeting build (where
     TargetFramework is empty) or on a genuine single-TFM project: the bins are shared across TFMs,
-    so letting all three inner cleans fire would race three RemoveDir calls on one directory and
+    so letting every inner clean fire would race several RemoveDir calls on one directory and
     fail with MSB3231 when one enumerates a file another has already deleted.
   -->
   <Target Name="CleanBinaryMetadata" AfterTargets="Clean"

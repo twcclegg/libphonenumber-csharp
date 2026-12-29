@@ -31,10 +31,9 @@ namespace PhoneNumbers.Test
 
         private static readonly ApiGeneratorOptions Options = new()
         {
-            // net8.0 and net10.0 are compared against the same approved file, and package validation
-            // already requires the targets to agree. What still tells the two builds apart is build
-            // metadata rather than API: the framework the assembly was compiled for, and the
-            // AssemblyMetadata the SDK stamps per target (IsAotCompatible appears on net10.0 only).
+            // Every target the tests run on is compared against the same approved file, so leave out
+            // what is build metadata rather than API: the framework the assembly was compiled for,
+            // and the AssemblyMetadata the SDK stamps per target (such as IsAotCompatible).
             ExcludeAttributes = new[]
             {
                 typeof(TargetFrameworkAttribute).FullName!,

@@ -17,8 +17,8 @@ automatically every ~two weeks; the library compiles it to binaries at build tim
   `TreatWarningsAsErrors`, `NoWarn` baseline, NuGet audit, Source Link, `.snupkg`). Set things
   here, not per csproj. `global.json` pins the SDK (`10.0.100`, `latestFeature` roll-forward).
 - `csharp/Directory.Packages.props` — Central Package Management; every package version lives here.
-- `csharp/PhoneNumbers/` — main library (NuGet `libphonenumber-csharp`), `netstandard2.0;net8.0;net10.0`.
-- `csharp/PhoneNumbers.Test/` — xUnit tests ported from Java, `net8.0;net10.0`.
+- `csharp/PhoneNumbers/` — main library (NuGet `libphonenumber-csharp`), `netstandard2.0;net10.0`.
+- `csharp/PhoneNumbers.Test/` — xUnit tests ported from Java, `net10.0`.
 - `csharp/PhoneNumbers.Extensions/` (+ `.Test/`) — NuGet `libphonenumber-csharp.extensions`:
   C#-idiomatic helpers with no Java counterpart.
 - `csharp/PhoneNumbers.MetadataBuilder/` — build-time tool that turns `resources/` into per-region
@@ -64,7 +64,7 @@ Run from the repository root.
 dotnet restore csharp
 dotnet build csharp --no-restore
 dotnet test csharp/PhoneNumbers.slnx -p:TargetFrameworks=net10.0   # what the PR check runs
-dotnet test csharp/PhoneNumbers.slnx                                # every TFM
+dotnet test csharp/PhoneNumbers.slnx                                # same tests, also builds netstandard2.0
 dotnet test csharp/PhoneNumbers.Test --filter "FullyQualifiedName~TestPhoneNumberUtil.TestParseNationalNumber"
 ```
 
@@ -129,7 +129,7 @@ dotnet test csharp/PhoneNumbers.Test --filter "FullyQualifiedName~TestPhoneNumbe
   the legacy `PhoneNumberUtil(Stream)` constructor only. `LocaleNames` reads country display names
   one country at a time; `LocaleData` exposes the whole table only for callers outside the library.
 - `PhoneNumberUtil` is a partial class split by TFM: `PhoneNumberUtil.net.cs` (modern BCL) and
-  `PhoneNumberUtil.netstandard.cs` (fallbacks). Every public signature must exist on all three TFMs.
+  `PhoneNumberUtil.netstandard.cs` (fallbacks). Every public signature must exist on both TFMs.
 - Subsystems mirror Java types of the same name: `AsYouTypeFormatter`, `PhoneNumberMatcher`,
   `ShortNumberInfo`, `PhoneNumberOfflineGeocoder` / `PhoneNumberToCarrierMapper` /
   `PhoneNumberToTimeZonesMapper` (backed by `AreaCodeMap` prefix maps, stored via

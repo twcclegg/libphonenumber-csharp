@@ -47,7 +47,7 @@ finding into a `TestPublicApiRobustness` case so it stays fixed.
 ## Keep tests deterministic
 
 A test must give the same result on every run: on its own or in the full suite, in any order, on
-`net8.0` and `net10.0`, on Windows and on the Linux arm64 CI runners. A test that sometimes fails
+Windows and on the Linux arm64 CI runners. A test that sometimes fails
 is a bug in the test (or the library), never noise to rerun past.
 
 **Assume every other test class is running at the same time.** xUnit runs test collections in
@@ -122,7 +122,7 @@ metadata it cannot be the sync — look for a code change.
 dotnet test csharp/PhoneNumbers.Test --filter "FullyQualifiedName~TestPhoneNumberUtil.TestParseNationalNumber"
 dotnet test csharp/PhoneNumbers.Test --filter "FullyQualifiedName~TestPublicApiRobustness"
 dotnet test csharp/PhoneNumbers.slnx -p:TargetFrameworks=net10.0     # the PR check
-dotnet test csharp/PhoneNumbers.slnx                                  # adds net8.0
+dotnet test csharp/PhoneNumbers.slnx                                  # also builds netstandard2.0
 ```
 
 Tests never run on `netstandard2.0`; a broken fallback in `PhoneNumberUtil.netstandard.cs` only

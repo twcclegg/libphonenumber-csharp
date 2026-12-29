@@ -67,9 +67,8 @@ belongs elsewhere — the `writing-tests` skill covers the split.
 dotnet test csharp/PhoneNumbers.slnx -p:TargetFrameworks=net10.0
 ```
 
-Before opening a PR run the full matrix (`dotnet test csharp/PhoneNumbers.slnx`, which adds
-net8.0) and a plain `dotnet build csharp` — the tests never run on netstandard2.0, so a broken
-fallback in `PhoneNumberUtil.netstandard.cs` shows up only in the build. If the change touches a
+Before opening a PR also run a plain `dotnet build csharp` — the tests never run on
+netstandard2.0, so a broken fallback in `PhoneNumberUtil.netstandard.cs` shows up only in the build. If the change touches a
 parse/format/match hot path, follow the `tuning-hot-paths` skill as well.
 
 In the commit or PR body, link the upstream commit or issue you ported from.

@@ -30,7 +30,7 @@ dotnet add package libphonenumber-csharp
 
 Available on NuGet as package [`libphonenumber-csharp`](https://www.nuget.org/packages/libphonenumber-csharp).
 
-Targets `netstandard2.0`, `net8.0` and `net10.0`.
+Targets `netstandard2.0` and `net10.0`.
 
 [`libphonenumber-csharp.extensions`](https://www.nuget.org/packages/libphonenumber-csharp.extensions) is an optional companion package with helpers that suit C# better than the ported Java API — `PhoneNumber.TryParse` and `PhoneNumber.TryParseValid` return a `bool` instead of throwing, and `PhoneNumberConverter` is a `System.Text.Json` converter for `PhoneNumber`.
 

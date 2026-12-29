@@ -36,7 +36,7 @@ member or a helper in `PhoneNumbers.Extensions` usually serves.
 
 ## The constraints
 
-Both projects target `netstandard2.0;net8.0;net10.0`.
+Both projects target `netstandard2.0;net10.0`.
 
 - **TFM parity is mandatory.** A member that exists on `net10.0` but not `netstandard2.0` fails
   package validation. If the implementation needs a modern BCL API, ship the same signature on every
@@ -67,7 +67,7 @@ dotnet pack -c Release csharp/PhoneNumbers           # publish_nuget.yml adds -p
 dotnet pack -c Release csharp/PhoneNumbers.Extensions
 ```
 
-`dotnet build` matters more than `dotnet test` here: the tests only run on `net8.0`/`net10.0`, so a
+`dotnet build` matters more than `dotnet test` here: the tests only run on `net10.0`, so a
 netstandard2.0 gap is invisible to them and shows up only in the build.
 
 ## The approved surface
@@ -89,10 +89,9 @@ mv csharp/PhoneNumbers.Test/PublicApi/PhoneNumbers.net10.0.received.txt \
 - **Never update the approved file to make the test pass.** For `csharp/PhoneNumbers/` the diff to
   it is the thing that needs sign-off; reviewers read it to see the API change without hunting
   through the code.
-- One file per package covers both `net8.0` and `net10.0`; `TargetFrameworkAttribute` and
-  `AssemblyMetadataAttribute` are left out because they differ between the builds without being
-  API. A real difference between the two targets fails one of them — fix the code, don't split the
-  file. `netstandard2.0` is not snapshotted (the tests never run there); package validation holds it
+- There is one file per package, not one per target; `TargetFrameworkAttribute` and
+  `AssemblyMetadataAttribute` are left out because they differ between builds without being API.
+  `netstandard2.0` is not snapshotted (the tests never run there); package validation holds it
   to the same surface.
 - Obsolete-but-public types (`RegexCache`, `EmbeddedResourceMetadataLoader`, …) are in the snapshot
   on purpose. Making one `internal` is a breaking change and shows up there as a removal.
