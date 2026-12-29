@@ -55,19 +55,21 @@ patch updates are grouped and each major version gets a PR of its own, so a brea
 reviewed and reverted alone. `github/codeql-action*` is always one group because the CodeQL Action
 refuses to run with mismatched `init`/`analyze` versions.
 
-NuGet has three rules that are easy to break:
+NuGet has two entries: `/csharp`, where Dependabot sees only the projects in `PhoneNumbers.slnx`, and
+one listing the directories of the projects kept out of it. Three rules are easy to break, because
+every version lives in `Directory.Packages.props`:
 
-- **It reads `.github/dependabot/all-projects.proj`, not `/csharp`.** At `/csharp` Dependabot sees
-  only the projects in `PhoneNumbers.slnx`. With a list or glob of project directories it edits the
-  shared `Directory.Packages.props` once per directory and keeps only the last edit, so a grouped PR
-  claims updates it does not contain.
-- **Groups are by area (`library`, `tests`, `demo`, `tooling`) and must not overlap.** The NuGet
-  updater does not stop at the first match, whatever GitHub's docs say. A new package lands in
-  `tooling`; to move it, add its pattern to a group *and* to `tooling`'s `exclude-patterns`.
-- **Majors of `System.*` and `Microsoft.AspNetCore.*` are ignored deliberately**: they are decisions
-  about .NET versions.
+- **A package matches at most one group.** The NuGet updater does not stop at the first match,
+  whatever GitHub's docs say, so an overlap puts the same update in two PRs.
+- **A group's packages all come from one directory.** Dependabot edits the shared file once per
+  directory and keeps only the last edit, so a group spanning directories opens a PR that claims
+  updates it does not contain.
+- **The second entry ignores every package the first one owns**, or each gets a duplicate PR. A new
+  package used on both sides belongs in that `ignore` list.
 
-A new project directly under `/csharp` is picked up by itself.
+Majors of `System.*` and `Microsoft.AspNetCore.*` are ignored deliberately: they are decisions about
+.NET versions. A package in no group gets PRs of its own. A new project outside the solution needs its
+directory added to the second entry.
 
 ## The build must be reproducible
 
