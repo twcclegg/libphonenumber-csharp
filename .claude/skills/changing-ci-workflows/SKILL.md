@@ -50,14 +50,24 @@ so don't "fix" such lines, but don't add bash-4 constructs to the helper either.
 
 ## Dependabot
 
-`.github/dependabot.yml` covers two ecosystems: `github-actions` at `/`, and `nuget` at
-`/csharp/*`. Every version lives in `csharp/Directory.Packages.props`, but Dependabot only updates
-packages referenced by a project it discovers, and at `/csharp` it reads `PhoneNumbers.slnx` and
-nothing else — so the glob is what covers the projects kept out of the solution. Don't collapse it
-back to `/csharp`. NuGet major updates are ignored deliberately and minor/patch NuGet updates are grouped; GitHub Actions majors are not
-ignored, and `github/codeql-action*` is grouped because the CodeQL Action refuses to run with
-mismatched `init`/`analyze` versions. Adding a package
-manifest outside `/csharp` means adding an entry; adding another project directly under it does not.
+`.github/dependabot.yml` covers two ecosystems, `github-actions` and `nuget`. In both, minor and
+patch updates are grouped and each major version gets a PR of its own, so a breaking change is
+reviewed and reverted alone. `github/codeql-action*` is always one group because the CodeQL Action
+refuses to run with mismatched `init`/`analyze` versions.
+
+NuGet has three rules that are easy to break:
+
+- **It reads `.github/dependabot/all-projects.proj`, not `/csharp`.** At `/csharp` Dependabot sees
+  only the projects in `PhoneNumbers.slnx`. With a list or glob of project directories it edits the
+  shared `Directory.Packages.props` once per directory and keeps only the last edit, so a grouped PR
+  claims updates it does not contain.
+- **Groups are by area (`library`, `tests`, `demo`, `tooling`) and must not overlap.** The NuGet
+  updater does not stop at the first match, whatever GitHub's docs say. A new package lands in
+  `tooling`; to move it, add its pattern to a group *and* to `tooling`'s `exclude-patterns`.
+- **Majors of `System.*` and `Microsoft.AspNetCore.*` are ignored deliberately**: they are decisions
+  about .NET versions.
+
+A new project directly under `/csharp` is picked up by itself.
 
 ## The build must be reproducible
 

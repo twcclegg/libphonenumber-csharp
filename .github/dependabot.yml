@@ -10,7 +10,7 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
-    open-pull-requests-limit: 2
+    open-pull-requests-limit: 5
     cooldown:
       default-days: 7
     groups:
@@ -19,24 +19,87 @@ updates:
       codeql-action:
         patterns:
         - "github/codeql-action*"
-  # Every package version lives in csharp/Directory.Packages.props, but Dependabot only updates the
-  # packages of projects it discovers. Pointed at /csharp it finds PhoneNumbers.slnx and reads
-  # nothing else, silently skipping every project kept out of the solution (the demo and its tests,
-  # the benchmarks, the fuzz target). The glob visits each project directory instead, so a new
-  # project is covered whether or not it is in the solution.
+      # Other minor and patch updates share a PR; each major gets its own.
+      actions:
+        patterns:
+        - "*"
+        exclude-patterns:
+        - "github/codeql-action*"
+        update-types:
+        - "minor"
+        - "patch"
+  # Minor and patch updates arrive as one PR per area of the repo. A major version may be breaking,
+  # so each one gets a PR of its own.
+  #
+  # Groups are by area rather than strictly by project because every version lives in
+  # csharp/Directory.Packages.props: a package several projects use can only be bumped for all of
+  # them. A package must match exactly one group. The NuGet updater does not stop at the first
+  # match, so an overlap puts the same update in two PRs.
   - package-ecosystem: "nuget"
-    directories:
-      - "/csharp/*"
+    # Holds all-projects.proj, which references every project. Its comment says why not /csharp.
+    directory: "/.github/dependabot"
     schedule:
       interval: "monthly"
     open-pull-requests-limit: 5
     cooldown:
       default-days: 7
     groups:
-      nuget_minor_patch_updates:
+      # Dependencies of the published packages.
+      library:
+        patterns:
+        - "System.*"
+        update-types:
+        - "minor"
+        - "patch"
+      # Test packages, including those the demo's test projects share.
+      tests:
+        patterns:
+        - "coverlet.*"
+        - "FsCheck*"
+        - "Microsoft.NET.Test.Sdk"
+        - "PublicApiGenerator"
+        - "xunit*"
+        update-types:
+        - "minor"
+        - "patch"
+      # The demo site, and packages only its test projects use.
+      demo:
+        patterns:
+        - "bunit"
+        - "Deque.AxeCore.*"
+        - "Microsoft.AspNetCore.*"
+        - "Microsoft.CodeAnalysis.BannedApiAnalyzers"
+        - "Microsoft.Extensions.*"
+        - "Microsoft.Playwright"
+        update-types:
+        - "minor"
+        - "patch"
+      # Everything else: benchmarks, fuzzing, docfx, and any new package until it is given a group.
+      # Excludes every pattern above; keep the two in step.
+      tooling:
+        patterns:
+        - "*"
+        exclude-patterns:
+        - "System.*"
+        - "coverlet.*"
+        - "FsCheck*"
+        - "Microsoft.NET.Test.Sdk"
+        - "PublicApiGenerator"
+        - "xunit*"
+        - "bunit"
+        - "Deque.AxeCore.*"
+        - "Microsoft.AspNetCore.*"
+        - "Microsoft.CodeAnalysis.BannedApiAnalyzers"
+        - "Microsoft.Extensions.*"
+        - "Microsoft.Playwright"
         update-types:
         - "minor"
         - "patch"
     ignore:
-      - dependency-name: "*"
+      # A major of these is a decision about .NET versions, not a routine bump: System.* raises the
+      # minimum for netstandard2.0 consumers of the packages, and ASP.NET Core's major must match
+      # the demo's target framework.
+      - dependency-name: "System.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.AspNetCore.*"
         update-types: ["version-update:semver-major"]

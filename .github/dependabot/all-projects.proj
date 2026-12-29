@@ -1,0 +1,13 @@
+<Project>
+
+  <!-- What Dependabot reads to find the NuGet packages; see .github/dependabot.yml. Never built.
+
+       It must see every project from one directory. Pointed at /csharp it reads PhoneNumbers.slnx and
+       misses the projects kept out of the solution. Pointed at each project directory it edits the
+       shared Directory.Packages.props once per directory and keeps only the last edit. It can't sit
+       in csharp/, where `dotnet build csharp` would find two things to build and fail. -->
+  <ItemGroup>
+    <ProjectReference Include="../../csharp/*/*.csproj" />
+  </ItemGroup>
+
+</Project>
