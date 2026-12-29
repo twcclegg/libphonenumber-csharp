@@ -45,32 +45,16 @@ updates:
     cooldown:
       default-days: 7
     groups:
-      # Dependencies of the published packages.
-      library:
-        patterns:
-        - "System.*"
-        update-types:
-        - "minor"
-        - "patch"
-      # Test packages, including those the demo's test projects share.
-      tests:
-        patterns:
-        - "coverlet.*"
-        - "Microsoft.NET.Test.Sdk"
-        - "PublicApiGenerator"
-        - "xunit*"
-        update-types:
-        - "minor"
-        - "patch"
       # Majors included: FsCheck.Xunit requires the exact same version of FsCheck.
       fscheck:
         patterns:
         - "FsCheck*"
-      # .config/dotnet-tools.json
-      dotnet-tools:
+      # Everything else this entry sees: the solution's packages and .config/dotnet-tools.json.
+      minor-and-patch:
         patterns:
-        - "docfx"
-        - "sharpfuzz.commandline"
+        - "*"
+        exclude-patterns:
+        - "FsCheck*"
         update-types:
         - "minor"
         - "patch"
