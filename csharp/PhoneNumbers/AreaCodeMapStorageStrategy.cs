@@ -14,8 +14,10 @@
  * limitations under the License.
  */
 
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.IO;
 using System.Text;
 
 namespace PhoneNumbers
@@ -72,6 +74,36 @@ namespace PhoneNumbers
         /// </summary>
         /// <returns>The set containing the possible lengths of prefixes.</returns>
         public List<int> GetPossibleLengths() => PossibleLengths;
+
+        /// <summary>
+        /// Sets the possible lengths from the prefixes, given in ascending order.
+        /// </summary>
+        internal void SetPossibleLengths(int[] sortedPrefixes)
+        {
+            PossibleLengths.Clear();
+            if (sortedPrefixes.Length == 0)
+                return;
+            if (sortedPrefixes[0] <= 0)
+                throw new InvalidDataException($"Phone number prefix {sortedPrefixes[0]} is not positive.");
+
+            // Prefixes with the same number of digits are next to each other, so search for where each
+            // group starts instead of counting the digits of every prefix.
+            var start = 0;
+            var length = 1;
+            for (var limit = 10L; start < sortedPrefixes.Length; limit *= 10, length++)
+            {
+                var next = sortedPrefixes.Length;
+                if (limit <= int.MaxValue)
+                {
+                    next = Array.BinarySearch(sortedPrefixes, (int)limit);
+                    if (next < 0)
+                        next = ~next;
+                }
+                if (next > start)
+                    PossibleLengths.Add(length);
+                start = next;
+            }
+        }
 
         public override string ToString()
         {

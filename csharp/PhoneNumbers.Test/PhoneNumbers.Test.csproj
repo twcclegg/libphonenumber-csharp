@@ -107,7 +107,7 @@
   -->
   <Target Name="GenerateTestGeocodingBins"
           BeforeTargets="AssignTargetPaths"
-          Inputs="@(_TestGeocodingTextFile)"
+          Inputs="@(_TestGeocodingTextFile);$(MetadataBuilderDll)"
           Outputs="$(BinaryTestGeocodingDir)/en.1">
     <MakeDir Directories="$(BinaryTestGeocodingDir)" />
     <Exec Command="dotnet &quot;$(MetadataBuilderDll)&quot; geocoding &quot;$(TestResourcesGeocodingDir)&quot; &quot;$(BinaryTestGeocodingDir)&quot;" />
@@ -129,7 +129,7 @@
 
   <Target Name="GenerateTestCarrierBins"
           BeforeTargets="AssignTargetPaths"
-          Inputs="@(_TestCarrierTextFile)"
+          Inputs="@(_TestCarrierTextFile);$(MetadataBuilderDll)"
           Outputs="$(BinaryTestCarrierDir)/en.1">
     <MakeDir Directories="$(BinaryTestCarrierDir)" />
     <Exec Command="dotnet &quot;$(MetadataBuilderDll)&quot; carrier &quot;$(TestResourcesCarrierDir)&quot; &quot;$(BinaryTestCarrierDir)&quot;" />

@@ -75,6 +75,12 @@ and the other must move in the same commit — there is no format version negoti
 mismatch surfaces as garbage data or an exception on first metadata load, not as a build error.
 `TestBuildMetadataFromBin.cs` and `TestBuildPrefixMapFromBin.cs` cover the readers.
 
+Bump the version byte (`AreaCodeMapFormatVersion` for the geocoding and carrier maps) so that a
+mismatch throws. Bins an older tool left in `obj/` must not survive the change either: the geocoding
+and carrier targets, here and in `PhoneNumbers.Test.csproj`, list the tool's dll as an input, and
+the tool rewrites bins older than itself. The other targets don't; add the same there when their
+format changes.
+
 `BuildMetadataFromXml.cs` still ships, but only for build time and the legacy
 `PhoneNumberUtil(Stream)` constructor that consumers use to load custom XML. Don't delete it as
 dead code, and remember it is public surface — see `changing-public-api`.

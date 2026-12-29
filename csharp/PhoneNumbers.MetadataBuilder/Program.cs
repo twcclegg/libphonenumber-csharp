@@ -138,6 +138,10 @@ internal static class Program
         if (IsGeocodingOutputUpToDate(inputDir, outputDir))
             return 0;
         Directory.CreateDirectory(outputDir);
+        // Everything in the directory gets embedded, so a bin whose .txt is gone must go too: it would
+        // keep the format of the tool that wrote it.
+        foreach (var file in Directory.GetFiles(outputDir))
+            File.Delete(file);
 
         var written = 0;
         foreach (var langDir in Directory.EnumerateDirectories(inputDir))
@@ -262,7 +266,8 @@ internal static class Program
 
     /// <summary>
     /// Geocoding analog: every existing bin under <paramref name="outputDir"/> must be at least
-    /// as new as the newest .txt under <paramref name="inputDir"/>'s tree.
+    /// as new as the newest .txt under <paramref name="inputDir"/>'s tree, and as this tool, whose
+    /// newer build may write a newer format.
     /// </summary>
     private static bool IsGeocodingOutputUpToDate(string inputDir, string outputDir)
     {
@@ -270,7 +275,8 @@ internal static class Program
         var existing = Directory.GetFiles(outputDir);
         if (existing.Length == 0) return false;
         var newestInput = Directory.EnumerateFiles(inputDir, "*.txt", SearchOption.AllDirectories)
-            .Select(File.GetLastWriteTimeUtc).DefaultIfEmpty(DateTime.MinValue).Max();
+            .Append(typeof(Program).Assembly.Location)
+            .Select(File.GetLastWriteTimeUtc).Max();
         return !existing.Any(file => File.GetLastWriteTimeUtc(file) < newestInput);
     }
 

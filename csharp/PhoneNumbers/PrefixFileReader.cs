@@ -18,9 +18,9 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.IO.Compression;
-using System.Linq;
 using System.Reflection;
 
 namespace PhoneNumbers
@@ -61,26 +61,20 @@ namespace PhoneNumbers
             Assembly asm, string prefix)
         {
             var files = new SortedDictionary<int, HashSet<string>>();
-            var names = asm.GetManifestResourceNames()
-                .Where(n => n.StartsWith(prefix, StringComparison.Ordinal));
-            foreach (var n in names)
+            foreach (var name in asm.GetManifestResourceNames())
             {
-                // filePart e.g. "en.44" or "zh_Hant.852"
-                var filePart = n.Substring(prefix.Length);
-                var parts = filePart.Split('.');
-                // Minimum: [lang, cc] => length 2
-                if (parts.Length < 2)
+                if (!name.StartsWith(prefix, StringComparison.Ordinal))
+                    continue;
+                // The last segment is the country calling code; everything between it and the prefix is
+                // the language, e.g. "en.44" or "zh_Hant.852".
+                var separator = name.LastIndexOf('.');
+                if (separator <= prefix.Length)
+                    continue;
+                if (!int.TryParse(name.Substring(separator + 1), NumberStyles.None, CultureInfo.InvariantCulture,
+                    out var country))
                     continue;
 
-                // Last segment is the country calling code; everything before is the language.
-                var ccIdx = parts.Length - 1;
-                if (!int.TryParse(parts[ccIdx], out var country))
-                    continue;
-
-                var lang = string.Join(".", parts, 0, ccIdx);
-                if (lang.Length == 0)
-                    continue;
-
+                var lang = name.Substring(prefix.Length, separator - prefix.Length);
                 if (!files.TryGetValue(country, out var languages))
                     files[country] = languages = new HashSet<string>();
                 languages.Add(lang);
@@ -128,9 +122,9 @@ namespace PhoneNumbers
                     $"Prefix map resource '{resName}' not found on assembly '{assembly.GetName().Name}'.");
             using var fp = new GZipStream(raw, CompressionMode.Decompress);
 
-            var sortedMap = BuildPrefixMapFromBin.ReadAreaCodeMap(fp);
+            var data = BuildPrefixMapFromBin.ReadAreaCodeMapData(fp);
             var areaCodeMap = new AreaCodeMap();
-            areaCodeMap.ReadAreaCodeMap(sortedMap);
+            areaCodeMap.ReadAreaCodeMapData(data);
             return areaCodeMap;
         }
     }

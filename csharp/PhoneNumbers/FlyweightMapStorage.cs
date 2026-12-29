@@ -16,7 +16,6 @@
  */
 
 using System;
-using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -35,56 +34,65 @@ namespace PhoneNumbers
     [EditorBrowsable(EditorBrowsableState.Never)]
     public class FlyweightMapStorage : AreaCodeMapStorageStrategy
     {
-        // Size of short and integer types in bytes.
-        private const int ShortNumBytes = sizeof(short);
-
-        private static readonly int IntNumBytes = sizeof(int);
-
-        // The number of bytes used to store a description index. It is computed from the size of the
-        // description pool containing all the strings.
-        private int descIndexSizeInBytes;
-
-        private ByteBuffer descriptionIndexes;
+        // For each phone number prefix, the index of its description in the pool.
+        private WordArray descriptionIndexes;
 
         // Sorted string array of unique description strings.
         private string[] descriptionPool;
 
-        private ByteBuffer phoneNumberPrefixes;
+        private WordArray phoneNumberPrefixes;
 
-        // The number of bytes used to store a phone number prefix.
-        private int prefixSizeInBytes;
+        /// <summary>
+        /// Creates a storage with the same content as <see cref="ReadFromSortedMap"/> would give it.
+        /// </summary>
+        internal static FlyweightMapStorage FromData(AreaCodeMapData data)
+        {
+            var storage = new FlyweightMapStorage
+            {
+                NumOfEntries = data.Prefixes.Length,
+                phoneNumberPrefixes = NarrowIfPossible(data.Prefixes),
+                descriptionIndexes = data.DescriptionIndexes,
+                descriptionPool = data.DescriptionPool
+            };
+            storage.SetPossibleLengths(data.Prefixes);
+            return storage;
+        }
 
-        public override int GetPrefix(int index) => ReadWordFromBuffer(phoneNumberPrefixes, prefixSizeInBytes, index);
+        private static WordArray NarrowIfPossible(int[] sortedPrefixes)
+        {
+            if (sortedPrefixes.Length == 0 || !WordArray.FitsInShort(sortedPrefixes[sortedPrefixes.Length - 1]))
+                return new WordArray(sortedPrefixes);
+            var shorts = new short[sortedPrefixes.Length];
+            for (var i = 0; i < shorts.Length; i++)
+                shorts[i] = (short)sortedPrefixes[i];
+            return new WordArray(shorts);
+        }
+
+        public override int GetPrefix(int index) => phoneNumberPrefixes[index];
 
         public override int GetStorageSize() =>
-            phoneNumberPrefixes.GetCapacity() + descriptionIndexes.GetCapacity() + descriptionPool.Sum(d => d.Length);
+            phoneNumberPrefixes.SizeInBytes + descriptionIndexes.SizeInBytes + descriptionPool.Sum(d => d.Length);
 
         /// <summary>
         /// This implementation returns the same string (same identity) when called for multiple indexes
         /// corresponding to prefixes that have the same description.
         /// </summary>
-        public override string GetDescription(int index)
-        {
-            var indexInDescriptionPool =
-                ReadWordFromBuffer(descriptionIndexes, descIndexSizeInBytes, index);
-            return descriptionPool[indexInDescriptionPool];
-        }
+        public override string GetDescription(int index) => descriptionPool[descriptionIndexes[index]];
 
         public override void ReadFromSortedMap(SortedDictionary<int, string> areaCodeMap)
         {
             var descriptionsSet = new HashSet<string>();
             NumOfEntries = areaCodeMap.Count;
-            prefixSizeInBytes = GetOptimalNumberOfBytesForValue(areaCodeMap.Keys.Last());
-            phoneNumberPrefixes = new ByteBuffer(NumOfEntries * prefixSizeInBytes);
+            phoneNumberPrefixes = WordArray.Create(NumOfEntries, areaCodeMap.Keys.Last());
 
-            // Fill the phone number prefixes byte buffer, the set of possible lengths of prefixes and the
+            // Fill the phone number prefixes, the set of possible lengths of prefixes and the
             // description set.
             var index = 0;
             var possibleLengthsSet = new HashSet<int>();
             foreach (var entry in areaCodeMap)
             {
                 var prefix = entry.Key;
-                StoreWordInBuffer(phoneNumberPrefixes, prefixSizeInBytes, index, prefix);
+                phoneNumberPrefixes[index] = prefix;
                 var lengthOfPrefixRef = (int) Math.Log10(prefix) + 1;
                 possibleLengthsSet.Add(lengthOfPrefixRef);
                 descriptionsSet.Add(entry.Value);
@@ -102,87 +110,17 @@ namespace PhoneNumbers
         private void CreateDescriptionPool(HashSet<string> descriptionsSet, SortedDictionary<int, string> areaCodeMap)
         {
             // Create the description pool.
-            descIndexSizeInBytes = GetOptimalNumberOfBytesForValue(descriptionsSet.Count - 1);
-            descriptionIndexes = new ByteBuffer(NumOfEntries * descIndexSizeInBytes);
+            descriptionIndexes = WordArray.Create(NumOfEntries, descriptionsSet.Count - 1);
             descriptionPool = descriptionsSet.ToArray();
             // Match Java's String ordering and keep linguistically equivalent names distinct.
             Array.Sort(descriptionPool, StringComparer.Ordinal);
 
             // Map the phone number prefixes to the descriptions.
-            var index = 0;
             for (var i = 0; i < NumOfEntries; i++)
             {
-                var prefix = ReadWordFromBuffer(phoneNumberPrefixes, prefixSizeInBytes, i);
-                var description = areaCodeMap[prefix];
-                var positionInDescriptionPool = Array.BinarySearch(descriptionPool, description, StringComparer.Ordinal);
-                StoreWordInBuffer(descriptionIndexes, descIndexSizeInBytes, index,
-                    positionInDescriptionPool);
-                index++;
+                var description = areaCodeMap[phoneNumberPrefixes[i]];
+                descriptionIndexes[i] = Array.BinarySearch(descriptionPool, description, StringComparer.Ordinal);
             }
-        }
-
-        /// <summary>
-        /// Gets the minimum number of bytes that can be used to store the provided <c>value</c>.
-        /// </summary>
-        private static int GetOptimalNumberOfBytesForValue(int value) =>
-            value <= short.MaxValue ? ShortNumBytes : IntNumBytes;
-
-        /// <summary>
-        /// Stores the provided <c>value</c> to the provided byte <c>buffer</c> at the specified <c>index</c> using the provided <c>wordSize</c> in bytes. Note that only integer and short sizes are
-        /// supported.
-        /// </summary>
-        /// <param name="buffer">the byte buffer to which the value is stored</param>
-        /// <param name="wordSize">the number of bytes used to store the provided value</param>
-        /// <param name="index">the index to which the value is stored</param>
-        /// <param name="value">the value that is stored assuming it does not require more than the specified number of bytes.</param>
-        private static void StoreWordInBuffer(ByteBuffer buffer, int wordSize, int index, int value)
-        {
-            index *= wordSize;
-            if (wordSize == ShortNumBytes)
-                buffer.PutShort(index, (short) value);
-            else
-                buffer.PutInt(index, value);
-        }
-
-        /// <summary>
-        /// Reads the <c>value</c> at the specified <c>index</c> from the provided byte <c>buffer</c>.
-        /// Note that only integer and short sizes are supported.
-        /// </summary>
-        /// <param name="buffer">the byte buffer from which the value is read</param>
-        /// <param name="wordSize">the number of bytes used to store the value</param>
-        /// <param name="index">the index where the value is read from</param>
-        /// <returns>the value read from the buffer</returns>
-        private static int ReadWordFromBuffer(ByteBuffer buffer, int wordSize, int index)
-        {
-            index *= wordSize;
-            return wordSize == ShortNumBytes ? buffer.GetShort(index) : buffer.GetInt(index);
-        }
-
-        /// <summary>
-        /// Fixed-size scratch buffer of 16- and 32-bit words. Reads land on the binary-search path in
-        /// <see cref="AreaCodeMap.Lookup"/>, so each one is a pair of array reads rather than a stream
-        /// seek through a BinaryReader. Byte order is little-endian, matching what the BinaryWriter
-        /// this replaced produced; the buffer never leaves the process, so only self-consistency
-        /// actually matters.
-        /// </summary>
-        private sealed class ByteBuffer
-        {
-            private readonly byte[] bytes;
-
-            public ByteBuffer(int size)
-            {
-                bytes = new byte[size];
-            }
-
-            public void PutShort(int offset, short value) => BinaryPrimitives.WriteInt16LittleEndian(bytes.AsSpan(offset), value);
-
-            public void PutInt(int offset, int value) => BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(offset), value);
-
-            public short GetShort(int offset) => BinaryPrimitives.ReadInt16LittleEndian(bytes.AsSpan(offset));
-
-            public int GetInt(int offset) => BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(offset));
-
-            public int GetCapacity() => bytes.Length;
         }
     }
 }
