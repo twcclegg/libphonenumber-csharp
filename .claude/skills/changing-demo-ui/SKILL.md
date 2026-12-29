@@ -31,7 +31,7 @@ Demo change:
   base class (`class="badge badge--success"`); no descendant selectors across blocks — if
   `.foo .bar` is tempting, it is `.foo__bar`; never deeper than block > element > modifier.
 - **Custom properties** on `:root` in `wwwroot/css/app.css` hold every themable value
-  (`--primary`, `--text`, `--border`, `--radius`, …). Never hard-code a colour or size.
+  (`--accent`, `--text`, `--border`, `--radius`, …). Never hard-code a colour or size.
 - **One CSS file per component** in `wwwroot/css/` (`card.css`, `sidebar.css`, …), added to
   `index.html`. `app.css` holds only the reset, custom properties, base typography and utilities;
   `layout.css` the sidebar + main scaffold. Page-only styles may use `Pages/Name.razor.css`.

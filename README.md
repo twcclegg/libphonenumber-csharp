@@ -186,7 +186,7 @@ For more information on metadata usage, please refer to the [main repository faq
 ## Running tests locally
 
 ```bash
-# Both packages, every target framework.
+# Both packages, on .NET 8 and .NET 10. The netstandard2.0 build is compiled but not tested.
 dotnet test csharp/PhoneNumbers.slnx
 
 # Faster, and what the pull request check runs.

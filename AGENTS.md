@@ -64,7 +64,7 @@ Run from the repository root.
 dotnet restore csharp
 dotnet build csharp --no-restore
 dotnet test csharp/PhoneNumbers.slnx -p:TargetFrameworks=net10.0   # what the PR check runs
-dotnet test csharp/PhoneNumbers.slnx                                # every TFM
+dotnet test csharp/PhoneNumbers.slnx                                # net8.0 and net10.0
 dotnet test csharp/PhoneNumbers.Test --filter "FullyQualifiedName~TestPhoneNumberUtil.TestParseNationalNumber"
 ```
 

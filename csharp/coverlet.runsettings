@@ -4,7 +4,7 @@
     <DataCollectors>
       <DataCollector friendlyName="XPlat code coverage">
         <Configuration>
-          <!-- CountryCodeToRegionCodeMap: generated data table, not code under test.
+          <!-- CountryCodeToRegionCodeMap: data table (maintained by hand), not code under test.
                The five PhoneMetadata/PhoneNumber/NumberFormat/PhoneNumberDesc/PhoneMetadataCollection
                entries each target that type's nested Builder: hand-ported protobuf-style builders.
                Each is dozens of near-identical Get/Set/Has/Clear blocks per field (over a
