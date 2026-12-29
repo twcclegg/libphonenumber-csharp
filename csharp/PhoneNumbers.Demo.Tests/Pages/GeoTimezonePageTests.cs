@@ -90,7 +90,42 @@ public class GeoTimezonePageTests : BunitContext
 
         cut.Find("#geo-phone").Input("INVALID");
 
-        cut.Find("[role='alert']");
+        Assert.NotEmpty(cut.Find("[role='alert']").TextContent.Trim());
+    }
+
+    // The page shows one of three things: an error, the results or the prompt to enter a number.
+    [Fact]
+    public void shows_only_the_results_for_a_valid_number()
+    {
+        var cut = Render<GeoTimezone>();
+
+        Assert.Contains("Time Zones", cut.Markup);
+        Assert.Empty(cut.FindAll("[role='alert']"));
+        Assert.DoesNotContain("Enter a phone number above", cut.Markup);
+        Assert.DoesNotContain("ParseError", cut.Markup);
+    }
+
+    [Fact]
+    public void shows_only_the_error_for_unparseable_input()
+    {
+        var cut = Render<GeoTimezone>();
+
+        cut.Find("#geo-phone").Input("INVALID");
+
+        Assert.DoesNotContain("Time Zones", cut.Markup);
+        Assert.DoesNotContain("Enter a phone number above", cut.Markup);
+    }
+
+    [Fact]
+    public void shows_only_the_prompt_when_input_cleared()
+    {
+        var cut = Render<GeoTimezone>();
+
+        cut.Find("#geo-phone").Input("");
+
+        Assert.Contains("Enter a phone number above", cut.Markup);
+        Assert.Empty(cut.FindAll("[role='alert']"));
+        Assert.DoesNotContain("Time Zones", cut.Markup);
     }
 
     [Fact]
