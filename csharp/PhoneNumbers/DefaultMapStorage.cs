@@ -15,7 +15,6 @@
  * limitations under the License.
  */
 
-using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -73,8 +72,7 @@ namespace PhoneNumbers
                 phoneNumberPrefixes[index] = prefix;
                 descriptions[index] = sortedAreaCodeMap[prefix];
                 index++;
-                var lengthOfPrefix = (int)Math.Log10(prefix) + 1;
-                possibleLengthsSet.Add(lengthOfPrefix);
+                possibleLengthsSet.Add(GetLengthOfPrefix(prefix));
             }
             PossibleLengths.Clear();
             PossibleLengths.AddRange(possibleLengthsSet);

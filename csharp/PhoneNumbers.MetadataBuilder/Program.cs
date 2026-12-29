@@ -48,11 +48,14 @@ internal static class Program
             // owns each tree at a time.
             var mutexName = ComputeMutexName(args);
             using var mutex = new Mutex(initiallyOwned: false, name: mutexName);
-            // Mutex.WaitOne returns true once acquired; abandoned mutex (prior process crashed
-            // mid-write) throws AbandonedMutexException — we catch and proceed since on retry the
-            // new process will overwrite the partial files cleanly.
+            // Mutex.WaitOne returns true once acquired; an abandoned mutex (the prior process died
+            // while holding it) throws AbandonedMutexException, but is ours all the same. What the
+            // dead process left behind is then up to the subcommand. geocoding and carrier redo an
+            // interrupted run. The others write their bins in place and compare timestamps only, so
+            // they can take a bin that was cut short for an up-to-date one; deleting the output
+            // directory is the way out of that.
             try { mutex.WaitOne(); }
-            catch (AbandonedMutexException) { /* prior writer crashed; safe to proceed. */ }
+            catch (AbandonedMutexException) { /* acquired nevertheless; see above. */ }
 
             try { return Run(args); }
             finally { mutex.ReleaseMutex(); }
@@ -131,34 +134,66 @@ internal static class Program
     /// (the layout used by libphonenumber's geocoding/ and carrier/ trees) and emits one binary
     /// file per (lang, countryCode) pair as <c>&lt;outputDir&gt;/&lt;lang&gt;.&lt;countryCode&gt;</c>.
     /// </summary>
+    /// <remarks>
+    /// Being killed at any point must not leave a set of bins that a later build embeds as it is.
+    /// Bins are therefore written elsewhere and moved into place whole, and
+    /// <see cref="GeocodingGateBin"/> comes last, after the rest of the directory is right.
+    /// </remarks>
     private static int BuildGeocoding(string inputDir, string outputDir)
     {
         if (!Directory.Exists(inputDir))
             throw new DirectoryNotFoundException($"Input directory not found: {inputDir}");
-        if (IsGeocodingOutputUpToDate(inputDir, outputDir))
+        var inputs = FindGeocodingInputs(inputDir);
+        if (IsGeocodingOutputUpToDate(inputs, outputDir))
             return 0;
-        Directory.CreateDirectory(outputDir);
-        // Everything in the directory gets embedded, so a bin whose .txt is gone must go too: it would
-        // keep the format of the tool that wrote it.
-        foreach (var file in Directory.GetFiles(outputDir))
-            File.Delete(file);
 
-        var written = 0;
+        // Next to the output directory, not in it: everything in that one gets embedded. A previous
+        // run that was killed may have left files here.
+        var stagingDir = Path.TrimEndingDirectorySeparator(outputDir) + ".tmp";
+        if (Directory.Exists(stagingDir))
+            Directory.Delete(stagingDir, recursive: true);
+        Directory.CreateDirectory(stagingDir);
+        foreach (var input in inputs)
+        {
+            var map = ParseAreaCodeText(input.Value);
+            using var gz = new GZipStream(File.Create(Path.Join(stagingDir, input.Key)), CompressionLevel.SmallestSize);
+            BuildPrefixMapFromBin.WriteAreaCodeMap(gz, map);
+        }
+
+        Directory.CreateDirectory(outputDir);
+        foreach (var name in inputs.Keys.Where(name => name != GeocodingGateBin))
+            MoveIntoPlace(name);
+        // Bins whose .txt is gone. A deleted .txt does not make MSBuild run this tool, so they go the
+        // next time something else does: a changed or added .txt, or a new build of the tool.
+        foreach (var file in Directory.GetFiles(outputDir).Where(file => !inputs.ContainsKey(Path.GetFileName(file))))
+            File.Delete(file);
+        if (inputs.ContainsKey(GeocodingGateBin))
+            MoveIntoPlace(GeocodingGateBin);
+        Directory.Delete(stagingDir, recursive: true);
+
+        Console.Out.WriteLine($"PhoneNumbers.MetadataBuilder: wrote {inputs.Count} geocoding bin file(s) to {outputDir}");
+        return 0;
+
+        void MoveIntoPlace(string name) =>
+            File.Move(Path.Join(stagingDir, name), Path.Join(outputDir, name), overwrite: true);
+    }
+
+    /// <summary>
+    /// The bin the MSBuild targets that run geocoding and carrier name as their output. While it is
+    /// missing or old MSBuild runs the tool again, and once it is new it doesn't.
+    /// </summary>
+    private const string GeocodingGateBin = "en.1";
+
+    /// <summary>Returns the .txt files by the name of the bin each one becomes.</summary>
+    private static SortedDictionary<string, string> FindGeocodingInputs(string inputDir)
+    {
+        var inputs = new SortedDictionary<string, string>(StringComparer.Ordinal);
         foreach (var langDir in Directory.EnumerateDirectories(inputDir))
         {
-            var lang = Path.GetFileName(langDir);
             foreach (var txtPath in Directory.EnumerateFiles(langDir, "*.txt"))
-            {
-                var countryCode = Path.GetFileNameWithoutExtension(txtPath);
-                var map = ParseAreaCodeText(txtPath);
-                var outPath = Path.Join(outputDir, Path.GetFileName($"{lang}.{countryCode}"));
-                using var gz = new GZipStream(File.Create(outPath), CompressionLevel.SmallestSize);
-                BuildPrefixMapFromBin.WriteAreaCodeMap(gz, map);
-                written++;
-            }
+                inputs.Add($"{Path.GetFileName(langDir)}.{Path.GetFileNameWithoutExtension(txtPath)}", txtPath);
         }
-        Console.Out.WriteLine($"PhoneNumbers.MetadataBuilder: wrote {written} geocoding bin file(s) to {outputDir}");
-        return 0;
+        return inputs;
     }
 
     /// <summary>
@@ -265,17 +300,17 @@ internal static class Program
     }
 
     /// <summary>
-    /// Geocoding analog: every existing bin under <paramref name="outputDir"/> must be at least
-    /// as new as the newest .txt under <paramref name="inputDir"/>'s tree, and as this tool, whose
-    /// newer build may write a newer format.
+    /// Geocoding analog: <paramref name="outputDir"/> must hold a bin for each of the
+    /// <paramref name="inputs"/> and nothing else, all at least as new as the newest input and as
+    /// this tool, whose newer build may write a newer format.
     /// </summary>
-    private static bool IsGeocodingOutputUpToDate(string inputDir, string outputDir)
+    private static bool IsGeocodingOutputUpToDate(SortedDictionary<string, string> inputs, string outputDir)
     {
         if (!Directory.Exists(outputDir)) return false;
         var existing = Directory.GetFiles(outputDir);
-        if (existing.Length == 0) return false;
-        var newestInput = Directory.EnumerateFiles(inputDir, "*.txt", SearchOption.AllDirectories)
-            .Append(typeof(Program).Assembly.Location)
+        if (existing.Length != inputs.Count || !existing.All(file => inputs.ContainsKey(Path.GetFileName(file))))
+            return false;
+        var newestInput = inputs.Values.Append(typeof(Program).Assembly.Location)
             .Select(File.GetLastWriteTimeUtc).Max();
         return !existing.Any(file => File.GetLastWriteTimeUtc(file) < newestInput);
     }

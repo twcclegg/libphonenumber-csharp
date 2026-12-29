@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using Xunit;
 
@@ -181,26 +182,36 @@ namespace PhoneNumbers.Test
 
             for (var length = 0; length < bytes.Length; length++)
             {
-                AssertInvalid(bytes.Take(length).ToArray());
+                AssertInvalidAreaCodeMap(bytes.Take(length).ToArray());
                 // Not only the stream but the map inside it cut short.
                 if (length >= AreaCodeMapPayloadStart)
                 {
                     var truncated = bytes.Take(length).ToArray();
                     BitConverter.GetBytes(length - AreaCodeMapPayloadStart).CopyTo(truncated, AreaCodeMapPayloadStart - 4);
-                    AssertInvalid(truncated);
+                    AssertInvalidAreaCodeMap(truncated);
                 }
             }
 
-            static void AssertInvalid(byte[] data)
+        }
+
+        private static void AssertInvalidAreaCodeMap(byte[] data)
+        {
+            foreach (var stream in PlainAndCompressed(data))
             {
-                using var seekable = new MemoryStream(data);
-                Assert.Throws<InvalidDataException>(() => BuildPrefixMapFromBin.ReadAreaCodeMapData(seekable));
-                // The library reads from a GZipStream, which can't tell how long it is.
-                using var compressed = new MemoryStream(Compress(data));
-                using var unseekable = new GZipStream(compressed, CompressionMode.Decompress);
-                Assert.Throws<InvalidDataException>(() => BuildPrefixMapFromBin.ReadAreaCodeMapData(unseekable));
+                using (stream)
+                    Assert.Throws<InvalidDataException>(() => BuildPrefixMapFromBin.ReadAreaCodeMapData(stream));
             }
         }
+
+        /// <summary>
+        /// The library reads from a <see cref="GZipStream"/>, which can't tell how long it is and may
+        /// return less than it is asked for; a <see cref="MemoryStream"/> does neither.
+        /// </summary>
+        private static Stream[] PlainAndCompressed(byte[] data) => new Stream[]
+        {
+            new MemoryStream(data),
+            new GZipStream(new MemoryStream(Compress(data)), CompressionMode.Decompress)
+        };
 
         [Fact]
         public void CorruptAreaCodeMapNeverFailsWithAnythingButInvalidDataException()
@@ -213,17 +224,22 @@ namespace PhoneNumbers.Test
                 {
                     var corrupt = (byte[])bytes.Clone();
                     corrupt[position] = value;
-                    try
+                    foreach (var stream in PlainAndCompressed(corrupt))
                     {
-                        using var stream = new MemoryStream(corrupt);
-                        var map = new AreaCodeMap();
-                        map.ReadAreaCodeMapData(BuildPrefixMapFromBin.ReadAreaCodeMapData(stream));
-                        // What is accepted has to be usable to the last entry.
-                        _ = map.ToString();
-                    }
-                    catch (InvalidDataException)
-                    {
-                        rejected++;
+                        using (stream)
+                        {
+                            try
+                            {
+                                var map = new AreaCodeMap();
+                                map.ReadAreaCodeMapData(BuildPrefixMapFromBin.ReadAreaCodeMapData(stream));
+                                // What is accepted has to be usable to the last entry.
+                                _ = map.ToString();
+                            }
+                            catch (InvalidDataException)
+                            {
+                                rejected++;
+                            }
+                        }
                     }
                 }
             }
@@ -237,33 +253,108 @@ namespace PhoneNumbers.Test
             // Three 16-bit indexes, followed by the descriptions "Bern" and "Bonn".
             bytes[bytes.Length - "BernBonn".Length - 2] = 2;
 
-            using var stream = new MemoryStream(bytes);
-            Assert.Throws<InvalidDataException>(() => BuildPrefixMapFromBin.ReadAreaCodeMapData(stream));
+            AssertInvalidAreaCodeMap(bytes);
+        }
+
+        [Theory]
+        [InlineData(-1)]
+        [InlineData(int.MinValue)]
+        [InlineData(1 << 30)]
+        [InlineData(int.MaxValue)]
+        public void AreaCodeMapWithACorruptLengthThrowsInvalidDataException(int length)
+        {
+            var bytes = SmallAreaCodeMapBytes();
+            BitConverter.GetBytes(length).CopyTo(bytes, AreaCodeMapPayloadStart - 4);
+
+            AssertInvalidAreaCodeMap(bytes);
         }
 
         [Fact]
-        public void EveryShippedAreaCodeMapLoadsLikeItsSortedMap()
+        public void AreaCodeMapLargerThanTheTrustedLengthLoadsFromACompressedStream()
         {
-            var assembly = typeof(PhoneNumberUtil).Assembly;
-            var names = assembly.GetManifestResourceNames()
-                .Where(name => name.StartsWith("PhoneNumbers.geocoding.", StringComparison.Ordinal)
-                    || name.StartsWith("PhoneNumbers.carrier.", StringComparison.Ordinal))
-                .ToList();
-            Assert.Contains("PhoneNumbers.geocoding.en.1", names);
-            Assert.Contains("PhoneNumbers.geocoding.zh.86", names);
-            Assert.Contains("PhoneNumbers.carrier.en.44", names);
+            var map = new SortedDictionary<int, string>();
+            for (var i = 0; i < 100000; i++)
+                map[1000000 + i] = "Description number " + i.ToString(CultureInfo.InvariantCulture);
+            using var stream = new MemoryStream();
+            BuildPrefixMapFromBin.WriteAreaCodeMap(stream, map);
+            Assert.True(stream.Length > 2 * 1024 * 1024);
 
-            foreach (var name in names)
+            using var compressed = new MemoryStream(Compress(stream.ToArray()));
+            using var gzip = new GZipStream(compressed, CompressionMode.Decompress);
+
+            Assert.Equal(map, BuildPrefixMapFromBin.ReadAreaCodeMap(gzip));
+        }
+
+        [Theory]
+        [InlineData(0, 5)]
+        [InlineData(-5, 5)]
+        [InlineData(-5, 0)]
+        [InlineData(int.MinValue, int.MaxValue)]
+        public void AreaCodeMapWithPrefixesThatAreNotPositiveLoadsLikeItsSortedMap(int first, int last)
+        {
+            var map = new SortedDictionary<int, string> { { first, "First" }, { last, "Last" } };
+
+            Assert.Equal(map, ReadBack(map));
+            AssertLoadsLikeSortedMap(map);
+        }
+
+        [Fact]
+        public void FlyweightStorageKeepsNegativePrefixesThatDoNotFitIn16Bits()
+        {
+            // FlyweightMapStorage.ReadFromSortedMap cannot take this one at all.
+            var storage = FlyweightMapStorage.FromData(RoundTrip(new SortedDictionary<int, string> { { -40000, "A" }, { 5, "B" } }));
+
+            Assert.Equal("-40000|A\n5|B\n", storage.ToString());
+        }
+
+        [Theory]
+        [InlineData("geocoding")]
+        [InlineData("carrier")]
+        public void EveryShippedAreaCodeMapHoldsWhatItsTextFileSays(string kind)
+        {
+            var sources = new SortedDictionary<string, string>(StringComparer.Ordinal);
+            foreach (var languageDirectory in Directory.GetDirectories(Path.Join(ResourcesDirectory(), kind)))
             {
-                var bytes = Decompress(assembly, name);
-                using var stream = new MemoryStream(bytes);
-                var sortedMap = BuildPrefixMapFromBin.ReadAreaCodeMap(stream);
-                stream.Position = 0;
+                foreach (var file in Directory.GetFiles(languageDirectory, "*.txt"))
+                {
+                    sources.Add($"PhoneNumbers.{kind}.{Path.GetFileName(languageDirectory)}."
+                        + Path.GetFileNameWithoutExtension(file), file);
+                }
+            }
+            var assembly = typeof(PhoneNumberUtil).Assembly;
+
+            Assert.Contains($"PhoneNumbers.{kind}.en.1", sources.Keys);
+            Assert.Equal(sources.Keys, assembly.GetManifestResourceNames()
+                .Where(name => name.StartsWith($"PhoneNumbers.{kind}.", StringComparison.Ordinal))
+                .OrderBy(name => name, StringComparer.Ordinal));
+            foreach (var source in sources)
+            {
+                var expected = ParseAreaCodeText(source.Value);
+                using var stream = new MemoryStream(Decompress(assembly, source.Key));
                 var loaded = new AreaCodeMap();
                 loaded.ReadAreaCodeMapData(BuildPrefixMapFromBin.ReadAreaCodeMapData(stream));
 
-                AssertSameStorage(new AreaCodeMap().GetSmallerMapStorage(sortedMap), loaded.GetAreaCodeMapStorage());
+                // GetSmallerMapStorage builds from the dictionary, without the binary format.
+                AssertSameStorage(new AreaCodeMap().GetSmallerMapStorage(expected), loaded.GetAreaCodeMapStorage());
             }
+        }
+
+        private static string ResourcesDirectory() =>
+            typeof(TestBuildPrefixMapFromBin).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
+                .Single(attribute => attribute.Key == "ResourcesDirectory").Value!;
+
+        /// <summary>Reads lines of <c>prefix|description</c>, skipping comments and blank lines.</summary>
+        private static SortedDictionary<int, string> ParseAreaCodeText(string path)
+        {
+            var map = new SortedDictionary<int, string>();
+            foreach (var line in File.ReadLines(path).Select(line => line.Trim()))
+            {
+                if (line.Length == 0 || line[0] == '#')
+                    continue;
+                var parts = line.Split('|', 2);
+                map.Add(int.Parse(parts[0], CultureInfo.InvariantCulture), parts[1]);
+            }
+            return map;
         }
 
         private const int AreaCodeMapPayloadStart = 9;
@@ -282,6 +373,14 @@ namespace PhoneNumbers.Test
             BuildPrefixMapFromBin.WriteAreaCodeMap(stream, map);
             stream.Position = 0;
             return BuildPrefixMapFromBin.ReadAreaCodeMapData(stream);
+        }
+
+        private static SortedDictionary<int, string> ReadBack(SortedDictionary<int, string> map)
+        {
+            using var stream = new MemoryStream();
+            BuildPrefixMapFromBin.WriteAreaCodeMap(stream, map);
+            stream.Position = 0;
+            return BuildPrefixMapFromBin.ReadAreaCodeMap(stream);
         }
 
         private static void AssertLoadsLikeSortedMap(SortedDictionary<int, string> map)
@@ -310,7 +409,7 @@ namespace PhoneNumbers.Test
             Assert.Equal(expected.ToString(), actual.ToString());
         }
 
-        private static byte[] Decompress(System.Reflection.Assembly assembly, string resourceName)
+        private static byte[] Decompress(Assembly assembly, string resourceName)
         {
             using var resource = assembly.GetManifestResourceStream(resourceName)!;
             using var gzip = new GZipStream(resource, CompressionMode.Decompress);

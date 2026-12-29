@@ -34,7 +34,7 @@ namespace PhoneNumbers
     }
 
     /// <summary>
-    /// A fixed-size array of non-negative integers, held as 16-bit words when they all fit.
+    /// A fixed-size array of integers, held as 16-bit words when they all fit.
     /// </summary>
     internal readonly struct WordArray
     {

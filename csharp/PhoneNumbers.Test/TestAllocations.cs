@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using Xunit;
 
@@ -126,6 +128,30 @@ namespace PhoneNumbers.Test
             AssertWithinBudget($"{nameof(PhoneNumberUtil.Format)}(E164)",
                 n => SizeOf(PhoneUtil.Format(n, PhoneNumberFormat.E164)),
                 n => PhoneUtil.Format(n, PhoneNumberFormat.E164));
+        }
+
+        /// <summary>
+        /// A corrupt area code map can state any length, and the stream it comes from cannot
+        /// contradict it before it ends.
+        /// </summary>
+        [Fact]
+        public void CorruptAreaCodeMapLengthDoesNotAllocateThatMuch()
+        {
+            var map = new byte[9];
+            BitConverter.GetBytes(BuildPrefixMapFromBin.AreaCodeMapMagic).CopyTo(map, 0);
+            map[4] = BuildPrefixMapFromBin.AreaCodeMapFormatVersion;
+            BitConverter.GetBytes(1 << 30).CopyTo(map, 5);
+            using var compressed = new MemoryStream();
+            using (var gzip = new GZipStream(compressed, CompressionLevel.Fastest))
+                gzip.Write(map, 0, map.Length);
+
+            var allocated = Measure(() =>
+            {
+                using var stream = new GZipStream(new MemoryStream(compressed.ToArray()), CompressionMode.Decompress);
+                Assert.Throws<InvalidDataException>(() => BuildPrefixMapFromBin.ReadAreaCodeMapData(stream));
+            });
+
+            Assert.InRange(allocated, 0, 2 * 1024 * 1024);
         }
     }
 }

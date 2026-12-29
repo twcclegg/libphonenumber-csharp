@@ -281,15 +281,20 @@ namespace PhoneNumbers
                     $"Unsupported {kind} version {version} (expected {expectedVersion}).");
         }
 
+        // The length may come from corrupt data, and a GZipStream can't tell how much there really is.
+        // So beyond a size no shipped map comes near, memory is only taken as the bytes turn up.
         private static byte[] ReadExactly(Stream stream, int length)
         {
-            if (length < 0 || (stream.CanSeek && length > stream.Length - stream.Position))
+            const int trustedLength = 1024 * 1024;
+            if (length < 0)
                 throw CorruptMap();
-            var bytes = new byte[length];
+            var bytes = new byte[Math.Min(length, trustedLength)];
             var count = 0;
             while (count < length)
             {
-                var read = stream.Read(bytes, count, length - count);
+                if (count == bytes.Length)
+                    Array.Resize(ref bytes, (int)Math.Min(length, 2L * count));
+                var read = stream.Read(bytes, count, bytes.Length - count);
                 if (read == 0)
                     throw CorruptMap();
                 count += read;

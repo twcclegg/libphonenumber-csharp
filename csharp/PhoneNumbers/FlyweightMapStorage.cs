@@ -60,7 +60,8 @@ namespace PhoneNumbers
 
         private static WordArray NarrowIfPossible(int[] sortedPrefixes)
         {
-            if (sortedPrefixes.Length == 0 || !WordArray.FitsInShort(sortedPrefixes[sortedPrefixes.Length - 1]))
+            if (sortedPrefixes.Length == 0 || sortedPrefixes[0] < short.MinValue
+                || !WordArray.FitsInShort(sortedPrefixes[sortedPrefixes.Length - 1]))
                 return new WordArray(sortedPrefixes);
             var shorts = new short[sortedPrefixes.Length];
             for (var i = 0; i < shorts.Length; i++)
@@ -93,8 +94,7 @@ namespace PhoneNumbers
             {
                 var prefix = entry.Key;
                 phoneNumberPrefixes[index] = prefix;
-                var lengthOfPrefixRef = (int) Math.Log10(prefix) + 1;
-                possibleLengthsSet.Add(lengthOfPrefixRef);
+                possibleLengthsSet.Add(GetLengthOfPrefix(prefix));
                 descriptionsSet.Add(entry.Value);
                 index++;
             }

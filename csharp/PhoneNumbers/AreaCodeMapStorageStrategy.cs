@@ -17,7 +17,6 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.IO;
 using System.Text;
 
 namespace PhoneNumbers
@@ -76,19 +75,19 @@ namespace PhoneNumbers
         public List<int> GetPossibleLengths() => PossibleLengths;
 
         /// <summary>
-        /// Sets the possible lengths from the prefixes, given in ascending order.
+        /// Sets the possible lengths from the prefixes, given in ascending order, to what
+        /// <see cref="ReadFromSortedMap"/> makes of them.
         /// </summary>
         internal void SetPossibleLengths(int[] sortedPrefixes)
         {
             PossibleLengths.Clear();
-            if (sortedPrefixes.Length == 0)
-                return;
-            if (sortedPrefixes[0] <= 0)
-                throw new InvalidDataException($"Phone number prefix {sortedPrefixes[0]} is not positive.");
+            var start = 0;
+            // No phone number starts with these, but a map may hold them.
+            for (; start < sortedPrefixes.Length && sortedPrefixes[start] <= 0; start++)
+                AddPossibleLength(GetLengthOfPrefix(sortedPrefixes[start]));
 
             // Prefixes with the same number of digits are next to each other, so search for where each
             // group starts instead of counting the digits of every prefix.
-            var start = 0;
             var length = 1;
             for (var limit = 10L; start < sortedPrefixes.Length; limit *= 10, length++)
             {
@@ -100,10 +99,23 @@ namespace PhoneNumbers
                         next = ~next;
                 }
                 if (next > start)
-                    PossibleLengths.Add(length);
+                    AddPossibleLength(length);
                 start = next;
             }
+            PossibleLengths.Sort();
         }
+
+        private void AddPossibleLength(int length)
+        {
+            if (!PossibleLengths.Contains(length))
+                PossibleLengths.Add(length);
+        }
+
+        /// <summary>
+        /// The number of digits of a prefix. For one that isn't positive it is a number without a
+        /// meaning, and which one depends on the platform.
+        /// </summary>
+        internal static int GetLengthOfPrefix(int prefix) => (int)Math.Log10(prefix) + 1;
 
         public override string ToString()
         {
