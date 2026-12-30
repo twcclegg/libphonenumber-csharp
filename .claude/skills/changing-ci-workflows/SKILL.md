@@ -50,12 +50,26 @@ so don't "fix" such lines, but don't add bash-4 constructs to the helper either.
 
 ## Dependabot
 
-`.github/dependabot.yml` covers two ecosystems: `github-actions` at `/`, and `nuget` at `/csharp` —
-one entry, because every version lives in `csharp/Directory.Packages.props`. NuGet major updates
-are ignored deliberately and minor/patch NuGet updates are grouped; GitHub Actions majors are not
-ignored, and `github/codeql-action*` is grouped because the CodeQL Action refuses to run with
-mismatched `init`/`analyze` versions. Adding a package
-manifest outside `/csharp` means adding an entry; adding another project inside it does not.
+`.github/dependabot.yml` covers two ecosystems, `github-actions` and `nuget`. In both, minor and
+patch updates are grouped and each major version gets a PR of its own, so a breaking change is
+reviewed and reverted alone. `github/codeql-action*` is always one group because the CodeQL Action
+refuses to run with mismatched `init`/`analyze` versions.
+
+NuGet has two entries: `/csharp`, where Dependabot sees only the projects in `PhoneNumbers.slnx`, and
+one listing the directories of the projects kept out of it. Three rules are easy to break, because
+every version lives in `Directory.Packages.props`:
+
+- **A package matches at most one group.** The NuGet updater does not stop at the first match,
+  whatever GitHub's docs say, so an overlap puts the same update in two PRs.
+- **A group's packages all come from one directory.** Dependabot edits the shared file once per
+  directory and keeps only the last edit, so a group spanning directories opens a PR that claims
+  updates it does not contain.
+- **The second entry ignores every package the first one owns**, or each gets a duplicate PR. A new
+  package used on both sides belongs in that `ignore` list.
+
+Majors of `System.*` and `Microsoft.AspNetCore.*` are ignored deliberately: they are decisions about
+.NET versions. A package in no group gets PRs of its own. A new project outside the solution needs its
+directory added to the second entry.
 
 ## The build must be reproducible
 

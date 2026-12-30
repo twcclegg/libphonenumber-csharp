@@ -10,7 +10,7 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
-    open-pull-requests-limit: 2
+    open-pull-requests-limit: 5
     cooldown:
       default-days: 7
     groups:
@@ -19,20 +19,93 @@ updates:
       codeql-action:
         patterns:
         - "github/codeql-action*"
-  # Every package version lives in csharp/Directory.Packages.props, so one entry covers
-  # all projects instead of one per project directory.
+      # Other minor and patch updates share a PR; each major gets its own.
+      actions:
+        patterns:
+        - "*"
+        exclude-patterns:
+        - "github/codeql-action*"
+        update-types:
+        - "minor"
+        - "patch"
+  # NuGet has two entries: the projects in PhoneNumbers.slnx, and the ones kept out of it, which
+  # Dependabot can't see from /csharp. In both, minor and patch updates are grouped, and a major
+  # version may be breaking, so each one gets a PR of its own.
+  #
+  # Two rules, because every version lives in csharp/Directory.Packages.props:
+  # - A package must match at most one group. The NuGet updater does not stop at the first match, so
+  #   an overlap puts the same update in two PRs.
+  # - A group's packages must all come from one directory. Dependabot edits the shared file once per
+  #   directory and keeps only the last edit, so the PR would claim updates it does not contain.
   - package-ecosystem: "nuget"
     directory: "/csharp"
     schedule:
       interval: "monthly"
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 10
     cooldown:
       default-days: 7
     groups:
-      nuget_minor_patch_updates:
+      # Majors included: FsCheck.Xunit requires the exact same version of FsCheck.
+      fscheck:
+        patterns:
+        - "FsCheck*"
+      # Everything else this entry sees: the solution's packages and .config/dotnet-tools.json.
+      minor-and-patch:
+        patterns:
+        - "*"
+        exclude-patterns:
+        - "FsCheck*"
         update-types:
         - "minor"
         - "patch"
     ignore:
-      - dependency-name: "*"
+      # Raising these raises the minimum for netstandard2.0 consumers of the packages, so a major is
+      # a deliberate decision, not a routine bump.
+      - dependency-name: "System.*"
         update-types: ["version-update:semver-major"]
+  - package-ecosystem: "nuget"
+    directories:
+      # Covers PhoneNumbers.Demo too: Dependabot follows its project reference.
+      - "/csharp/PhoneNumbers.Demo.Tests"
+      - "/csharp/PhoneNumbers.Demo.E2E"
+      # One package each, so nothing to group.
+      - "/csharp/PhoneNumbers.PerformanceTest"
+      - "/csharp/PhoneNumbers.BenchmarkTools"
+      - "/csharp/PhoneNumbers.Fuzz"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 10
+    cooldown:
+      default-days: 7
+    groups:
+      # PhoneNumbers.Demo and PhoneNumbers.Demo.Tests
+      demo:
+        patterns:
+        - "bunit"
+        - "Microsoft.AspNetCore.*"
+        - "Microsoft.Extensions.*"
+        update-types:
+        - "minor"
+        - "patch"
+      # PhoneNumbers.Demo.E2E
+      demo-e2e:
+        patterns:
+        - "Deque.AxeCore.*"
+        - "Microsoft.CodeAnalysis.BannedApiAnalyzers"
+        - "Microsoft.Playwright"
+        update-types:
+        - "minor"
+        - "patch"
+    ignore:
+      # ASP.NET Core's major must match the demo's target framework.
+      - dependency-name: "Microsoft.AspNetCore.*"
+        update-types: ["version-update:semver-major"]
+      # The entry above owns these. Without this list each would get a second PR here.
+      - dependency-name: "System.*"
+      - dependency-name: "coverlet.*"
+      - dependency-name: "Microsoft.NET.Test.Sdk"
+      - dependency-name: "PublicApiGenerator"
+      - dependency-name: "xunit*"
+      - dependency-name: "FsCheck*"
+      - dependency-name: "docfx"
+      - dependency-name: "sharpfuzz.commandline"
