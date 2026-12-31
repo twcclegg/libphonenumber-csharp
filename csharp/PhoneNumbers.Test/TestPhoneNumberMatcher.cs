@@ -337,6 +337,27 @@ namespace PhoneNumbers.Test
             DoTestFindInContext("+64 3 331 6005", null);
         }
 
+        // Java's PATTERN lets the leading "(?:[lead][punctuation]{0,4}){0,2}" backtrack, so when the
+        // first lead character's punctuation run swallows an opening bracket the second iteration
+        // needs, it gives the bracket back and the candidate still starts at the plus sign.
+        [Theory]
+        [InlineData("+   (  64) 3 331 6005")]
+        [InlineData("+ (    64) 3 331 6005")]
+        public void TestFindNumbersWithPunctuationRunAfterLeadingPlus(string text)
+        {
+            foreach (var leniency in new[]
+            {
+                PhoneNumberUtil.Leniency.POSSIBLE, PhoneNumberUtil.Leniency.VALID,
+                PhoneNumberUtil.Leniency.STRICT_GROUPING, PhoneNumberUtil.Leniency.EXACT_GROUPING,
+            })
+            {
+                var match = Assert.Single(phoneUtil.FindNumbers(text, RegionCode.ZZ, leniency, long.MaxValue));
+                Assert.Equal(0, match.Start);
+                Assert.Equal(text, match.RawString);
+                Assert.Equal(phoneUtil.Parse("+64 3 331 6005", RegionCode.ZZ), match.Number);
+            }
+        }
+
         /** See {@link PhoneNumberUtilTest#testParseExtensions()}. */
         [Fact]
         public void TestFindExtensions()
