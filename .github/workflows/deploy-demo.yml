@@ -26,8 +26,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -40,9 +38,7 @@ jobs:
   # re-run alone ("Re-run failed jobs") against the artifact already uploaded.
   build:
     runs-on: ubuntu-24.04-arm
-    # Replaces the workflow's pages/id-token grants, which only the deploy needs.
-    permissions:
-      contents: read
+    timeout-minutes: 15
     outputs:
       # An output, not an expression repeated in the deploy job: when only the deploy is re-run,
       # run_attempt goes up but the artifact keeps the name it was uploaded under.
@@ -98,6 +94,12 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    # Granted here alone: pages to create the deployment, id-token because Pages checks through OIDC
+    # that it came from an allowed branch. Nothing is checked out, so contents isn't needed.
+    permissions:
+      pages: write
+      id-token: write
     outputs:
       page_url: ${{ steps.deployment.outputs.page_url }}
     steps:
@@ -115,9 +117,6 @@ jobs:
     needs: deploy
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 15
-    # Replaces the workflow's pages/id-token grants, which only the deploy needs.
-    permissions:
-      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
