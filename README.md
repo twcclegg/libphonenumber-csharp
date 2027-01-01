@@ -159,6 +159,22 @@ Console.WriteLine(carrierName); // Aircel
 
 > **Note:** Carrier data reflects the original network allocation. If the country supports mobile number portability, the number may have since moved to a different carrier. Use `GetSafeDisplayName` to return an empty string in those regions.
 
+### Format a phone number input as the user edits it
+This one is in the companion package, [`libphonenumber-csharp.extensions`](https://www.nuget.org/packages/libphonenumber-csharp.extensions).
+
+```csharp
+using PhoneNumbers;
+
+// The user typed a 9 after the area code in "(650) 253-222", so the input now holds this text,
+// with the cursor after the 9.
+var (text, cursor) = PhoneNumberInputFormatter.Format("(650) 9253-222", 7, "US");
+
+Console.WriteLine(text); // (650) 925-3222
+Console.WriteLine(cursor); // 7
+```
+
+Call it whenever the text or the selected region changes, then put both results back into the input. It handles typing, deleting, pasting and editing in the middle, where `AsYouTypeFormatter` only accepts the next digit at the end. Text that is more than a number, such as one with letters or an extension, is returned unchanged.
+
 ## Features
 
 * Parsing/formatting/validating phone numbers for all countries/regions of the world.

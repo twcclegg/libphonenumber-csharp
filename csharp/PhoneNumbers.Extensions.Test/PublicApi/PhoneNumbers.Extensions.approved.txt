@@ -66,3 +66,16 @@ namespace PhoneNumbers.Extensions
         public override object ConvertTo(System.ComponentModel.ITypeDescriptorContext context, System.Globalization.CultureInfo culture, object value, System.Type destinationType) { }
     }
 }
+namespace PhoneNumbers
+{
+    public sealed class FormattedPhoneNumberInput
+    {
+        public int CursorPosition { get; }
+        public string Text { get; }
+        public void Deconstruct(out string text, out int cursorPosition) { }
+    }
+    public static class PhoneNumberInputFormatter
+    {
+        public static PhoneNumbers.FormattedPhoneNumberInput Format(string? text, int cursorPosition, string? regionCode) { }
+    }
+}
