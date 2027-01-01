@@ -56,7 +56,7 @@ namespace PhoneNumbers
     public sealed partial class PhoneNumberUtil
     {
         // The minimum and maximum length of the national significant number.
-        private const int MIN_LENGTH_FOR_NSN = 2;
+        internal const int MIN_LENGTH_FOR_NSN = 2;
         // The ITU says the maximum length should be 15, but we have found longer numbers in Germany.
         internal const int MAX_LENGTH_FOR_NSN = 17;
 
@@ -1584,11 +1584,9 @@ namespace PhoneNumbers
             foreach (var numFormat in availableFormats)
             {
                 var size = numFormat.LeadingDigitsPatternCount;
-                if ((size == 0 || PhoneRegex.Get(
-                    // We always use the last leading_digits_pattern, as it is the most detailed.
-                    numFormat.GetLeadingDigitsPattern(size - 1))
-                    .IsMatchBeginning(nationalNumber))
-                    && PhoneRegex.Get(numFormat.Pattern).IsMatchAll(nationalNumber))
+                // We always use the last leading_digits_pattern, as it is the most detailed.
+                if ((size == 0 || numFormat.GetLastLeadingDigitsPatternRegex().IsMatchBeginning(nationalNumber))
+                    && numFormat.GetPatternRegex().IsMatchAll(nationalNumber))
                 {
                     return numFormat;
                 }
@@ -1628,11 +1626,11 @@ namespace PhoneNumbers
                 if (numberFormat == PhoneNumberFormat.NATIONAL &&
                     !string.IsNullOrEmpty(nationalPrefixFormattingRule))
                 {
-                    numberFormatRule = FirstGroupPattern().Replace(numberFormatRule, nationalPrefixFormattingRule, 1);
+                    numberFormatRule = formattingPattern.GetFormatWithNationalPrefixRule(FirstGroupPattern());
                 }
             }
 
-            nationalNumber = PhoneRegex.Get(formattingPattern.Pattern).Replace(nationalNumber, numberFormatRule);
+            nationalNumber = formattingPattern.GetPatternRegex().Replace(nationalNumber, numberFormatRule);
             if (numberFormat == PhoneNumberFormat.RFC3966)
             {
                 // Strip any leading punctuation. Replace the rest with a dash between each number group.
@@ -2440,15 +2438,9 @@ namespace PhoneNumbers
         {
             if (fullNumber.Length == 0)
                 return 0;
-            // Set the default prefix to be something that will never match.
-            var possibleCountryIddPrefix = "NonMatch";
-            if (defaultRegionMetadata is not null)
-            {
-                possibleCountryIddPrefix = defaultRegionMetadata.InternationalPrefix;
-            }
-
+            // Without a default region the prefix is something that will never match.
             var countryCodeSource =
-                MaybeStripInternationalPrefixAndNormalize(fullNumber, possibleCountryIddPrefix);
+                MaybeStripInternationalPrefixAndNormalize(fullNumber, NoIddPrefix, defaultRegionMetadata);
             if (keepRawInput)
             {
                 phoneNumber.CountryCodeSource = countryCodeSource;
@@ -2514,9 +2506,13 @@ namespace PhoneNumbers
             return 0;
         }
 
+        // Passed as the IDD prefix when there is no default region. Recognised by reference, never
+        // turned into a regex.
+        private const string NoIddPrefix = "NonMatch";
+
         /// <summary>
         /// Strips the IDD from the start of the number if present. Helper function used by
-        /// <see cref="MaybeStripInternationalPrefixAndNormalize" />.
+        /// <see cref="MaybeStripInternationalPrefixAndNormalize(StringBuilder, string)" />.
         /// </summary>
         private static bool ParsePrefixAsIdd(PhoneRegex iddPattern, StringBuilder number)
         {
@@ -2555,6 +2551,15 @@ namespace PhoneNumbers
         public PhoneNumber.Types.CountryCodeSource MaybeStripInternationalPrefixAndNormalize(StringBuilder number,
           string possibleIddPrefix)
         {
+            return MaybeStripInternationalPrefixAndNormalize(number, possibleIddPrefix, null);
+        }
+
+        // The parse path passes the region's metadata, which remembers the regex for its own IDD
+        // prefix; possibleIddPrefix is then unused. Either way the pattern is only fetched once
+        // the number is known not to start with a plus sign, as before.
+        private static PhoneNumber.Types.CountryCodeSource MaybeStripInternationalPrefixAndNormalize(StringBuilder number,
+          string possibleIddPrefix, PhoneMetadata regionMetadata)
+        {
             if (number.Length == 0)
                 return PhoneNumber.Types.CountryCodeSource.FROM_DEFAULT_COUNTRY;
             // Check to see if the number begins with one or more plus signs.
@@ -2569,12 +2574,21 @@ namespace PhoneNumbers
             }
             // Attempt to parse the first digits as an international prefix.
             Normalize(number);
-            // Reference equality, not value equality: this only matches the specific sentinel object
-            // assigned above, not any region's real prefix that happens to equal the literal text.
-            if (ReferenceEquals(possibleIddPrefix, "NonMatch"))
-                return PhoneNumber.Types.CountryCodeSource.FROM_DEFAULT_COUNTRY;
+            PhoneRegex iddPattern;
+            if (regionMetadata is not null)
+            {
+                iddPattern = regionMetadata.GetInternationalPrefixRegex();
+            }
+            else
+            {
+                // Reference equality, not value equality: this only matches the specific sentinel
+                // object passed for "no region", not any region's real prefix that happens to equal
+                // the literal text.
+                if (ReferenceEquals(possibleIddPrefix, NoIddPrefix))
+                    return PhoneNumber.Types.CountryCodeSource.FROM_DEFAULT_COUNTRY;
+                iddPattern = PhoneRegex.Get(possibleIddPrefix);
+            }
 
-            var iddPattern = PhoneRegex.Get(possibleIddPrefix);
             return ParsePrefixAsIdd(iddPattern, number)
                 ? PhoneNumber.Types.CountryCodeSource.FROM_NUMBER_WITH_IDD
                 : PhoneNumber.Types.CountryCodeSource.FROM_DEFAULT_COUNTRY;

@@ -52,6 +52,46 @@ namespace PhoneNumbers
 
         public string GetLeadingDigitsPattern(int index) => leadingDigitsPattern_[index];
 
+        private PhoneRegex _patternRegex;
+        private PhoneRegex _lastLeadingDigitsPatternRegex;
+        private NationalPrefixedFormat _nationalPrefixedFormat;
+
+        internal PhoneRegex GetPatternRegex() => PhoneRegex.GetCached(ref _patternRegex, Pattern);
+
+        /// <summary>
+        /// The regex for the last leading-digits pattern, which is the most detailed one. Only valid
+        /// when <see cref="LeadingDigitsPatternCount"/> is not zero.
+        /// </summary>
+        internal PhoneRegex GetLastLeadingDigitsPatternRegex() =>
+            PhoneRegex.GetCached(ref _lastLeadingDigitsPatternRegex, leadingDigitsPattern_[leadingDigitsPattern_.Count - 1]);
+
+        /// <summary>
+        /// <see cref="Format"/> with its first group replaced by <see cref="NationalPrefixFormattingRule"/>,
+        /// which depends only on those two strings and so is worked out once rather than on every
+        /// national format. Held as one immutable object so a concurrent reader never sees a result
+        /// paired with the wrong inputs. The first-group pattern is passed in because this file is
+        /// also compiled into the metadata builder, which has no PhoneNumberUtil.
+        /// </summary>
+        internal string GetFormatWithNationalPrefixRule(System.Text.RegularExpressions.Regex firstGroupPattern)
+        {
+            var format = Format;
+            var rule = NationalPrefixFormattingRule;
+            var cached = _nationalPrefixedFormat;
+            if (cached is null || !string.Equals(cached.Format, format) || !string.Equals(cached.Rule, rule))
+            {
+                _nationalPrefixedFormat = cached = new NationalPrefixedFormat(format, rule,
+                    firstGroupPattern.Replace(format, rule, 1));
+            }
+            return cached.Result;
+        }
+
+        private sealed class NationalPrefixedFormat(string format, string rule, string result)
+        {
+            public readonly string Format = format;
+            public readonly string Rule = rule;
+            public readonly string Result = result;
+        }
+
         public static Builder CreateBuilder() => new Builder();
 
         public Builder ToBuilder() => CreateBuilder(this);

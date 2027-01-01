@@ -68,10 +68,7 @@ namespace PhoneNumbers
         /// </returns>
         public List<string> GetTimeZonesForGeographicalNumber(PhoneNumber number)
         {
-            return LookUpPrefix(long.Parse(
-                string.Concat(number.CountryCode.ToString(CultureInfo.InvariantCulture),
-                    phoneUtil.GetNationalSignificantNumber(number)),
-                CultureInfo.InvariantCulture));
+            return LookUpPrefix(AreaCodeMap.GetPrefixToLookUp(number, phoneUtil));
         }
 
         /// <summary>

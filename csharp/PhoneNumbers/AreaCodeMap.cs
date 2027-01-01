@@ -110,9 +110,7 @@ namespace PhoneNumbers
             {
                 return null;
             }
-            var phonePrefix =
-                long.Parse(number.CountryCode + phoneUtil.GetNationalSignificantNumber(number),
-                    CultureInfo.InvariantCulture);
+            var phonePrefix = GetPrefixToLookUp(number, phoneUtil);
             var currentIndex = numOfEntries - 1;
             var currentSetOfLengths = areaCodeMapStorage.GetPossibleLengths();
             var length = currentSetOfLengths.Count;
@@ -140,6 +138,33 @@ namespace PhoneNumbers
                     length--;
             }
             return null;
+        }
+
+        /// <summary>
+        /// The country calling code followed by the national significant number, as one integer.
+        /// For an ordinary number this is arithmetic. Anything else (no calling code, an out-of-range
+        /// count of leading zeros, more digits than are known to fit) takes the original route through
+        /// a string, so those inputs keep doing exactly what they did, exceptions included.
+        /// </summary>
+        internal static long GetPrefixToLookUp(PhoneNumber number, PhoneNumberUtil phoneUtil)
+        {
+            var countryCode = number.CountryCode;
+            var leadingZeros = number.NumberOfLeadingZeros;
+            if (countryCode > 0 && (uint)leadingZeros <= 10)
+            {
+                var nationalNumber = number.NationalNumber;
+                // Leading zeros add digits to the national significant number but not to its value.
+                var nationalDigits = leadingZeros;
+                var n = nationalNumber;
+                do nationalDigits++; while ((n /= 10) != 0);
+                if (CountDigits(countryCode) + nationalDigits <= 18)
+                    return countryCode * PowersOfTen[nationalDigits] + (long)nationalNumber;
+            }
+
+            return long.Parse(
+                string.Concat(countryCode.ToString(CultureInfo.InvariantCulture),
+                    phoneUtil.GetNationalSignificantNumber(number)),
+                CultureInfo.InvariantCulture);
         }
 
         /// <summary>

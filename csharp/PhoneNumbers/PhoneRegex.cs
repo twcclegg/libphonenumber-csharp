@@ -58,6 +58,21 @@ namespace PhoneNumbers
         internal static PhoneRegex Get(string regex) => cache.GetOrAdd(regex, factory);
 
         /// <summary>
+        /// <see cref="Get(string)"/>, remembered in a field of the metadata object that owns the
+        /// pattern, so a hot path does not hash the whole pattern string on every call. The slot is
+        /// checked against the pattern each time rather than trusted, because the metadata types are
+        /// publicly mutable (their pattern lists are exposed as <c>IList</c>); a pattern that is the
+        /// same string instance - the normal case - costs one reference comparison.
+        /// </summary>
+        internal static PhoneRegex GetCached(ref PhoneRegex slot, string regex)
+        {
+            var cached = slot;
+            if (cached is null || !string.Equals(cached.pattern, regex))
+                slot = cached = Get(regex);
+            return cached;
+        }
+
+        /// <summary>
         /// This constructor, like the type it belongs to, is public only because the obsolete
         /// <see cref="RegexCache"/> shim returns <see cref="PhoneRegex"/> instances -- see the class
         /// remarks. It was never meant to be called directly.

@@ -408,6 +408,12 @@ namespace PhoneNumbers
                     }
                 }
 
+                // Anything this short is rejected by the parser as not viable. Saying so here gives the
+                // same answer without throwing and catching an exception for every stray digit in
+                // the text.
+                if (candidate.Length < PhoneNumberUtil.MIN_LENGTH_FOR_NSN)
+                    return null;
+
                 var number = phoneUtil.ParseAndKeepRawInput(candidate, preferredRegion);
                 if (leniency.Verify(number, candidate, phoneUtil, this))
                 {
@@ -616,8 +622,9 @@ namespace PhoneNumbers
                     if (alternateFormat.LeadingDigitsPatternCount > 0)
                     {
                         // There is only one leading digits pattern for alternate formats.
-                        var pattern =
-                            PhoneRegex.Get(alternateFormat.GetLeadingDigitsPattern(0));
+                        var pattern = alternateFormat.LeadingDigitsPatternCount == 1
+                            ? alternateFormat.GetLastLeadingDigitsPatternRegex()
+                            : PhoneRegex.Get(alternateFormat.GetLeadingDigitsPattern(0));
                         if (!pattern.IsMatchBeginning(nationalSignificantNumber))
                         {
                             // Leading digits don't match; try another one.
