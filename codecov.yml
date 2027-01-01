@@ -1,4 +1,4 @@
-# Generated data table, not code under test.
+# Data table (maintained by hand), not code under test.
 ignore:
   - "csharp/PhoneNumbers/CountryCodeToRegionCodeMap.cs"
 

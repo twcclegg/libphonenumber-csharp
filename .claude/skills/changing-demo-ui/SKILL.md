@@ -31,14 +31,14 @@ Demo change:
   base class (`class="badge badge--success"`); no descendant selectors across blocks — if
   `.foo .bar` is tempting, it is `.foo__bar`; never deeper than block > element > modifier.
 - **Custom properties** on `:root` in `wwwroot/css/app.css` hold every themable value
-  (`--primary`, `--text`, `--border`, `--radius`, …). Never hard-code a colour or size.
+  (`--accent`, `--text`, `--border`, `--radius`, …). Never hard-code a colour or size.
 - **One CSS file per component** in `wwwroot/css/` (`card.css`, `sidebar.css`, …), added to
   `index.html`. `app.css` holds only the reset, custom properties, base typography and utilities;
   `layout.css` the sidebar + main scaffold. Page-only styles may use `Pages/Name.razor.css`.
 - Layout is sidebar + main; at `max-width: 860px` the sidebar collapses behind a toggle and the
   grids (`input-row`, `result-grid`, `feature-grid`) go single-column.
-- Light theme only today. If adding dark mode: light defaults in custom properties, overrides under
-  `[data-theme="dark"]`, contrast verified in both.
+- Two themes, light and dark: light defaults in the custom properties on `:root`, overrides under
+  `[data-theme="dark"]` in `app.css`. A new themable value needs both; verify contrast in both.
 
 ### SVG icons are components, never inline markup
 

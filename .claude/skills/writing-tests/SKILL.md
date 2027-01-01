@@ -128,7 +128,7 @@ dotnet test csharp/PhoneNumbers.slnx                                  # adds net
 Tests never run on `netstandard2.0`; a broken fallback in `PhoneNumberUtil.netstandard.cs` only
 shows up in `dotnet build csharp`, so run that too when a change touches it.
 
-`csharp/coverlet.runsettings` excludes the generated `CountryCodeToRegionCodeMap` and the
+`csharp/coverlet.runsettings` excludes the `CountryCodeToRegionCodeMap` data table and the
 protobuf-style `*Builder` nested types from coverage; don't write tests whose only purpose is to
 lift the percentage on those.
 

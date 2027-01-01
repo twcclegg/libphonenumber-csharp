@@ -186,11 +186,14 @@ For more information on metadata usage, please refer to the [main repository faq
 ## Running tests locally
 
 ```bash
-# Every project, every target framework.
+# Both packages, on .NET 8 and .NET 10. The netstandard2.0 build is compiled but not tested.
 dotnet test csharp/PhoneNumbers.slnx
 
 # Faster, and what the pull request check runs.
 dotnet test csharp/PhoneNumbers.slnx -p:TargetFrameworks=net10.0
+
+# The demo site's component tests, which are not in the solution.
+dotnet test csharp/PhoneNumbers.Demo.Tests
 ```
 
 The binary metadata the library reads at run time is generated during the build, so a plain
