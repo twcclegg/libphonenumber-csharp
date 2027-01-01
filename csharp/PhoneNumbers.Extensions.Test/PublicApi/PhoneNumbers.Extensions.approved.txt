@@ -66,3 +66,18 @@ namespace PhoneNumbers.Extensions
         public override object ConvertTo(System.ComponentModel.ITypeDescriptorContext context, System.Globalization.CultureInfo culture, object value, System.Type destinationType) { }
     }
 }
+namespace PhoneNumbers
+{
+    public sealed class PhoneNumberRegion
+    {
+        public int CountryCallingCode { get; }
+        public string DisplayName { get; }
+        public string RegionCode { get; }
+        public PhoneNumbers.PhoneNumber? GetExampleNumberForType(PhoneNumbers.PhoneNumberType type) { }
+        public override string ToString() { }
+    }
+    public static class PhoneNumberRegions
+    {
+        public static System.Collections.Generic.IReadOnlyList<PhoneNumbers.PhoneNumberRegion> GetAll(System.Globalization.CultureInfo culture) { }
+    }
+}

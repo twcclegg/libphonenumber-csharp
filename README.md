@@ -159,6 +159,27 @@ Console.WriteLine(carrierName); // Aircel
 
 > **Note:** Carrier data reflects the original network allocation. If the country supports mobile number portability, the number may have since moved to a different carrier. Use `GetSafeDisplayName` to return an empty string in those regions.
 
+### List the countries for a country picker
+This one is in the companion package, [`libphonenumber-csharp.extensions`](https://www.nuget.org/packages/libphonenumber-csharp.extensions).
+
+```csharp
+using System.Globalization;
+using PhoneNumbers;
+
+var phoneNumberUtil = PhoneNumberUtil.GetInstance();
+var regions = PhoneNumberRegions.GetAll(CultureInfo.CurrentUICulture);
+
+foreach (var region in regions)
+    Console.WriteLine($"{region.RegionCode}: {region.DisplayName} +{region.CountryCallingCode}"); // GB: United Kingdom +44
+
+// Once the user picks one, show an example as the input's placeholder.
+var example = regions.First(region => region.RegionCode == "GB").GetExampleNumberForType(PhoneNumberType.MOBILE);
+if (example != null)
+    Console.WriteLine(phoneNumberUtil.Format(example, PhoneNumberFormat.NATIONAL)); // 07400 123456
+```
+
+Regions are named in the culture's language and sorted in its order. Use `RegionCode` to identify the user's choice, not the calling code: several countries can share one, such as the US and Canada.
+
 ## Features
 
 * Parsing/formatting/validating phone numbers for all countries/regions of the world.
