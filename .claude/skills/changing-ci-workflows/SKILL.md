@@ -26,9 +26,8 @@ follows all of them; a new one that doesn't will lower the score or break the pu
 - **`persist-credentials: false` on every `actions/checkout`** unless the job genuinely pushes
   (today only the metadata sync does, with `BOT_ACCESS_TOKEN`).
 - **Default to `runs-on: ubuntu-24.04-arm`.** Five workflows run on x64 `ubuntu-latest` — the
-  metadata sync, `finalize_metadata_release`, `scorecard`, `triage_metadata_issues` and `codeql`
-  (whose `macos-latest` branch is dead template residue; the matrix has only `csharp`) — and only
-  `triage_metadata_issues` documents why (the Copilot CLI's npm package lacks reliable arm64
+  metadata sync, `finalize_metadata_release`, `scorecard`, `triage_metadata_issues` and `codeql` —
+  and only `triage_metadata_issues` documents why (the Copilot CLI's npm package lacks reliable arm64
   binaries). A new x64 job should carry a reason in a comment. **There are no Windows or macOS
   runners**, so never write a step that only works on Windows.
 - **No new secrets for publishing.** `publish_nuget.yml` exchanges the workflow's OIDC token
