@@ -26,21 +26,23 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  # Kept apart from the deploy because deploy-pages looks the artifact up by name, once, and fails
+  # unless it finds exactly one. Straight after the upload that lookup can come back empty, and
+  # re-running a job that does both uploads a second artifact. As its own job, a failed deploy can be
+  # re-run alone ("Re-run failed jobs") against the artifact already uploaded.
+  build:
     runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
     outputs:
-      page_url: ${{ steps.deployment.outputs.page_url }}
+      # An output, not an expression repeated in the deploy job: when only the deploy is re-run,
+      # run_attempt goes up but the artifact keeps the name it was uploaded under.
+      artifact_name: ${{ steps.artifact.outputs.name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -76,14 +78,37 @@ jobs:
           touch release/wwwroot/.nojekyll
           cp -r docfx/_site release/wwwroot/docs
 
-      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      # Per attempt, so that "Re-run all jobs" doesn't upload a second artifact of the same name.
+      - name: Name the Pages artifact
+        id: artifact
+        run: echo "name=github-pages-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
+          name: ${{ steps.artifact.outputs.name }}
           path: release/wwwroot
+
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    # Granted here alone: pages to create the deployment, id-token because Pages checks through OIDC
+    # that it came from an allowed branch. Nothing is checked out, so contents isn't needed.
+    permissions:
+      pages: write
+      id-token: write
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact_name }}
 
   # The E2E smoke tests against the site just deployed: what the PR's in-process stand-in for
   # Pages can only imitate (Pages' own 404 handling and caching, the docs beside the demo). It
@@ -92,9 +117,6 @@ jobs:
     needs: deploy
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 15
-    # Replaces the workflow's pages/id-token grants, which only the deploy needs.
-    permissions:
-      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
