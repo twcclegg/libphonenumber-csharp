@@ -1892,14 +1892,6 @@ namespace PhoneNumbers
                 return false;
             }
 
-            // For regions where we don't have metadata for PhoneNumberDesc, we treat any number passed in
-            // as a valid number if its national significant number is between the minimum and maximum
-            // lengths defined by ITU for a national significant number.
-            if (!metadata.GeneralDesc.HasNationalNumberPattern)
-            {
-                var numberLength = GetNationalSignificantNumberLength(number);
-                return numberLength > MIN_LENGTH_FOR_NSN && numberLength <= MAX_LENGTH_FOR_NSN;
-            }
             return GetNumberTypeHelper(nationalSignificantNumber ?? GetNationalSignificantNumber(number), metadata) != PhoneNumberType.UNKNOWN;
         }
 

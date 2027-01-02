@@ -44,7 +44,11 @@ namespace PhoneNumbers
         }
 
         private PhoneRegex _nationalNumberPatternRegex;
-        internal PhoneRegex GetNationalNumberPattern() => _nationalNumberPatternRegex ??= PhoneRegex.Get(_nationalNumberPattern);
+        // Java's MatcherApi.matchNationalNumber() returns false when a description has no national number
+        // pattern. Give such a description a regex that never matches, so every caller gets that result.
+        private const string NeverMatches = "(?!)";
+        internal PhoneRegex GetNationalNumberPattern() => _nationalNumberPatternRegex ??=
+            PhoneRegex.Get(string.IsNullOrEmpty(_nationalNumberPattern) ? NeverMatches : _nationalNumberPattern);
 
         public IList<int> PossibleLengthList => possibleLength_;
 
