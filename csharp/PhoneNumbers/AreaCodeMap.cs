@@ -96,6 +96,16 @@ namespace PhoneNumbers
         }
 
         /// <summary>
+        /// Initializes this map from data whose storage strategy was chosen when it was written, so
+        /// unlike <see cref="ReadAreaCodeMap"/> this only builds the one that is used.
+        /// </summary>
+        internal void ReadAreaCodeMapData(AreaCodeMapData data)
+        {
+            areaCodeMapStorage = data.IsFlyweightSmaller
+                ? FlyweightMapStorage.FromData(data) : DefaultMapStorage.FromData(data);
+        }
+
+        /// <summary>
         /// Returns the description of the geographical area the number corresponds to. This method
         /// distinguishes the case of an invalid prefix and a prefix for which the name is not available in
         /// the current language. If the description is not available in the current language an empty

@@ -13,19 +13,10 @@ public class GeoTimezonePageTests : BunitContext
         Services.AddSingleton<TimeProvider>(new FakeTimeProvider()); // the code sample's copy button
     }
 
-    // The component defers geocoder/timezone/carrier init via Task.Yield() so bUnit
-    // needs to wait for the loading state to clear before asserting on results.
-    private static IRenderedComponent<GeoTimezone> RenderAndWaitForLoad(BunitContext ctx)
-    {
-        var cut = ctx.Render<GeoTimezone>();
-        cut.WaitForState(() => !cut.Markup.Contains("Loading geocoding data"), TimeSpan.FromSeconds(15));
-        return cut;
-    }
-
     [Fact]
     public void shows_geographic_description_for_us_mountain_view_number()
     {
-        var cut = RenderAndWaitForLoad(this);
+        var cut = Render<GeoTimezone>();
 
         var labels = cut.FindAll(".result-grid__label").Select(l => l.TextContent.Trim()).ToList();
         Assert.Contains("Description", labels);
@@ -40,7 +31,7 @@ public class GeoTimezonePageTests : BunitContext
     [Fact]
     public void shows_timezone_badges_for_us_number()
     {
-        var cut = RenderAndWaitForLoad(this);
+        var cut = Render<GeoTimezone>();
 
         var timezoneBadges = cut.FindAll(".badge--accent");
         Assert.NotEmpty(timezoneBadges);
@@ -49,7 +40,7 @@ public class GeoTimezonePageTests : BunitContext
     [Fact]
     public void links_to_parse_and_validate_for_the_same_number()
     {
-        var cut = RenderAndWaitForLoad(this);
+        var cut = Render<GeoTimezone>();
 
         cut.Find("#geo-phone").Input("+44 20 7946 0958");
 
@@ -64,7 +55,7 @@ public class GeoTimezonePageTests : BunitContext
     [InlineData("+1 555 555 5555", "No geographic data available", "This number isn't valid, so it has no location.")]
     public void says_why_a_number_has_no_exact_place(string number, string description, string why)
     {
-        var cut = RenderAndWaitForLoad(this);
+        var cut = Render<GeoTimezone>();
 
         cut.Find("#geo-phone").Input(number);
 
@@ -75,7 +66,7 @@ public class GeoTimezonePageTests : BunitContext
     [Fact]
     public void gives_no_reason_for_a_number_that_has_a_place()
     {
-        var cut = RenderAndWaitForLoad(this);
+        var cut = Render<GeoTimezone>();
 
         Assert.DoesNotContain("tied to a place", cut.Markup);
     }
@@ -83,7 +74,7 @@ public class GeoTimezonePageTests : BunitContext
     [Fact]
     public void code_sample_looks_names_up_in_the_chosen_language()
     {
-        var cut = RenderAndWaitForLoad(this);
+        var cut = Render<GeoTimezone>();
 
         cut.Find("#geo-locale").Change("zh");
 
@@ -95,17 +86,52 @@ public class GeoTimezonePageTests : BunitContext
     [Fact]
     public void shows_error_for_unparseable_input()
     {
-        var cut = RenderAndWaitForLoad(this);
+        var cut = Render<GeoTimezone>();
 
         cut.Find("#geo-phone").Input("INVALID");
 
-        cut.Find("[role='alert']");
+        Assert.NotEmpty(cut.Find("[role='alert']").TextContent.Trim());
+    }
+
+    // The page shows one of three things: an error, the results or the prompt to enter a number.
+    [Fact]
+    public void shows_only_the_results_for_a_valid_number()
+    {
+        var cut = Render<GeoTimezone>();
+
+        Assert.Contains("Time Zones", cut.Markup);
+        Assert.Empty(cut.FindAll("[role='alert']"));
+        Assert.DoesNotContain("Enter a phone number above", cut.Markup);
+        Assert.DoesNotContain("ParseError", cut.Markup);
+    }
+
+    [Fact]
+    public void shows_only_the_error_for_unparseable_input()
+    {
+        var cut = Render<GeoTimezone>();
+
+        cut.Find("#geo-phone").Input("INVALID");
+
+        Assert.DoesNotContain("Time Zones", cut.Markup);
+        Assert.DoesNotContain("Enter a phone number above", cut.Markup);
+    }
+
+    [Fact]
+    public void shows_only_the_prompt_when_input_cleared()
+    {
+        var cut = Render<GeoTimezone>();
+
+        cut.Find("#geo-phone").Input("");
+
+        Assert.Contains("Enter a phone number above", cut.Markup);
+        Assert.Empty(cut.FindAll("[role='alert']"));
+        Assert.DoesNotContain("Time Zones", cut.Markup);
     }
 
     [Fact]
     public void shows_empty_state_when_input_cleared()
     {
-        var cut = RenderAndWaitForLoad(this);
+        var cut = Render<GeoTimezone>();
 
         cut.Find("#geo-phone").Input("");
 
@@ -115,7 +141,7 @@ public class GeoTimezonePageTests : BunitContext
     [Fact]
     public void clicking_uk_example_shows_london_description()
     {
-        var cut = RenderAndWaitForLoad(this);
+        var cut = Render<GeoTimezone>();
 
         var ukButton = cut.FindAll("button").FirstOrDefault(b => b.TextContent.Contains("UK"));
         Assert.NotNull(ukButton);
@@ -131,7 +157,7 @@ public class GeoTimezonePageTests : BunitContext
     [Fact]
     public void number_with_no_timezone_data_says_so_instead_of_showing_etc_unknown()
     {
-        var cut = RenderAndWaitForLoad(this);
+        var cut = Render<GeoTimezone>();
 
         cut.Find("#geo-phone").Input("+800 1234 5678");
 
@@ -142,7 +168,7 @@ public class GeoTimezonePageTests : BunitContext
     [Fact]
     public void switching_language_shows_the_description_in_that_language()
     {
-        var cut = RenderAndWaitForLoad(this);
+        var cut = Render<GeoTimezone>();
         cut.Find("#geo-phone").Input("+82 2 2100 2114");
         Assert.Contains("Seoul", DescriptionText(cut));
 
@@ -160,7 +186,7 @@ public class GeoTimezonePageTests : BunitContext
     [Fact]
     public void shows_carrier_section()
     {
-        var cut = RenderAndWaitForLoad(this);
+        var cut = Render<GeoTimezone>();
 
         var cardTitles = cut.FindAll(".card__title").Select(t => t.TextContent.Trim()).ToList();
         Assert.Contains("Carrier", cardTitles);
@@ -169,7 +195,7 @@ public class GeoTimezonePageTests : BunitContext
     [Fact]
     public void shows_geographic_location_section()
     {
-        var cut = RenderAndWaitForLoad(this);
+        var cut = Render<GeoTimezone>();
 
         var cardTitles = cut.FindAll(".card__title").Select(t => t.TextContent.Trim()).ToList();
         Assert.Contains("Geographic Location", cardTitles);

@@ -52,18 +52,7 @@
     </div>
 </div>
 
-@if (_isLoading)
-{
-    <div class="card">
-        <div class="empty-state">
-            <div class="empty-state__icon" aria-hidden="true">
-                <GlobeIcon />
-            </div>
-            <p class="empty-state__message">Loading geocoding data&hellip;</p>
-        </div>
-    </div>
-}
-else if (ParseError != null)
+@if (ParseError != null)
 {
     <div class="error-message" role="alert">@ParseError</div>
 }
@@ -162,15 +151,14 @@ else
 </div>
 
 @code {
-    private PhoneNumberOfflineGeocoder? _geocoder;
-    private PhoneNumberToTimeZonesMapper? _tzMapper;
-    private PhoneNumberToCarrierMapper? _carrierMapper;
+    private readonly PhoneNumberOfflineGeocoder _geocoder = PhoneNumberOfflineGeocoder.GetInstance();
+    private readonly PhoneNumberToTimeZonesMapper _tzMapper = PhoneNumberToTimeZonesMapper.GetInstance();
+    private readonly PhoneNumberToCarrierMapper _carrierMapper = PhoneNumberToCarrierMapper.GetInstance();
 
     private string _geoDescription = "";
     private string? _locationNote;
     private List<string> _timeZones = new();
     private string _carrierName = "";
-    private bool _isLoading = true;
 
     // The languages the geocoding and carrier data are offered in: the option value, its label,
     // the Locale passed to the lookups and that field's name for the code sample, in one row so
@@ -190,20 +178,6 @@ else
     protected override string DefaultNumber => "+1 650 253 0000";
     protected override string DefaultRegion => "US";
 
-    protected override async Task OnInitializedAsync()
-    {
-        // Yield so the loading state renders before we block the thread loading
-        // the large geocoding/timezone/carrier embedded binary datasets.
-        await Task.Yield();
-
-        _geocoder = PhoneNumberOfflineGeocoder.GetInstance();
-        _tzMapper = PhoneNumberToTimeZonesMapper.GetInstance();
-        _carrierMapper = PhoneNumberToCarrierMapper.GetInstance();
-
-        _isLoading = false;
-        TryParse();
-    }
-
     private void OnLocaleChange(ChangeEventArgs e)
     {
         _language = Languages.FirstOrDefault(l => l.Code == e.Value?.ToString()) ?? Languages[0];
@@ -219,13 +193,12 @@ else
         if (number == null) return;
 
         var locale = _language.Locale;
-        _geoDescription = _geocoder?.GetDescriptionForNumber(number, locale) ?? "";
+        _geoDescription = _geocoder.GetDescriptionForNumber(number, locale);
         _locationNote = LocationNote(number);
         // The mapper reports "no data" as a lone Etc/Unknown zone, never as an empty list.
-        var unknownZone = _tzMapper?.GetUnknownTimeZone();
-        _timeZones = _tzMapper?.GetTimeZonesForNumber(number).Where(tz => tz != unknownZone).ToList()
-                     ?? new List<string>();
-        _carrierName = _carrierMapper?.GetNameForNumber(number, locale) ?? "";
+        var unknownZone = _tzMapper.GetUnknownTimeZone();
+        _timeZones = _tzMapper.GetTimeZonesForNumber(number).Where(tz => tz != unknownZone).ToList();
+        _carrierName = _carrierMapper.GetNameForNumber(number, locale);
     }
 
     // Why there is no city or area to show, when the kind of number is the reason.

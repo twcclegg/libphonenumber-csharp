@@ -15,7 +15,6 @@
  * limitations under the License.
  */
 
-using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -37,6 +36,24 @@ namespace PhoneNumbers
         private int[] phoneNumberPrefixes;
         private string[] descriptions;
 
+        /// <summary>
+        /// Creates a storage with the same content as <see cref="ReadFromSortedMap"/> would give it,
+        /// except that equal descriptions share one string.
+        /// </summary>
+        internal static DefaultMapStorage FromData(AreaCodeMapData data)
+        {
+            var storage = new DefaultMapStorage
+            {
+                NumOfEntries = data.Prefixes.Length,
+                phoneNumberPrefixes = data.Prefixes,
+                descriptions = new string[data.Prefixes.Length]
+            };
+            for (var i = 0; i < storage.descriptions.Length; i++)
+                storage.descriptions[i] = data.DescriptionPool[data.DescriptionIndexes[i]];
+            storage.SetPossibleLengths(data.Prefixes);
+            return storage;
+        }
+
         public override int GetPrefix(int index) => phoneNumberPrefixes[index];
 
         public override int GetStorageSize() => phoneNumberPrefixes.Length * sizeof(int) + descriptions.Sum(d => d.Length);
@@ -55,8 +72,7 @@ namespace PhoneNumbers
                 phoneNumberPrefixes[index] = prefix;
                 descriptions[index] = sortedAreaCodeMap[prefix];
                 index++;
-                var lengthOfPrefix = (int)Math.Log10(prefix) + 1;
-                possibleLengthsSet.Add(lengthOfPrefix);
+                possibleLengthsSet.Add(GetLengthOfPrefix(prefix));
             }
             PossibleLengths.Clear();
             PossibleLengths.AddRange(possibleLengthsSet);

@@ -51,6 +51,11 @@
       <_Parameter1>PublicApiSnapshotDirectory</_Parameter1>
       <_Parameter2>$(MSBuildProjectDirectory)/PublicApi</_Parameter2>
     </AssemblyAttribute>
+    <!-- Where TestBuildPrefixMapFromBin finds the text files the embedded prefix maps are built from. -->
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>ResourcesDirectory</_Parameter1>
+      <_Parameter2>$(MSBuildProjectDirectory)/../../resources</_Parameter2>
+    </AssemblyAttribute>
   </ItemGroup>
 
   <ItemGroup>
@@ -106,7 +111,7 @@
   -->
   <Target Name="GenerateTestGeocodingBins"
           BeforeTargets="AssignTargetPaths"
-          Inputs="@(_TestGeocodingTextFile)"
+          Inputs="@(_TestGeocodingTextFile);$(MetadataBuilderDll)"
           Outputs="$(BinaryTestGeocodingDir)/en.1">
     <MakeDir Directories="$(BinaryTestGeocodingDir)" />
     <Exec Command="dotnet &quot;$(MetadataBuilderDll)&quot; geocoding &quot;$(TestResourcesGeocodingDir)&quot; &quot;$(BinaryTestGeocodingDir)&quot;" />
@@ -128,7 +133,7 @@
 
   <Target Name="GenerateTestCarrierBins"
           BeforeTargets="AssignTargetPaths"
-          Inputs="@(_TestCarrierTextFile)"
+          Inputs="@(_TestCarrierTextFile);$(MetadataBuilderDll)"
           Outputs="$(BinaryTestCarrierDir)/en.1">
     <MakeDir Directories="$(BinaryTestCarrierDir)" />
     <Exec Command="dotnet &quot;$(MetadataBuilderDll)&quot; carrier &quot;$(TestResourcesCarrierDir)&quot; &quot;$(BinaryTestCarrierDir)&quot;" />

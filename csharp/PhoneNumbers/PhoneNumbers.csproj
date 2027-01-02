@@ -131,13 +131,15 @@
 
   <Target Name="GenerateGeocodingBins"
           BeforeTargets="AssignTargetPaths"
-          Inputs="@(_GeocodingTextFile)"
+          Inputs="@(_GeocodingTextFile);$(MetadataBuilderDll)"
           Outputs="$(BinaryGeocodingDir)/en.1">
     <!--
       A change to ANY .txt under resources/geocoding/ should retrigger generation; the previous
       single-file sentinel only watched en/1.txt, so editing e.g. de/49.txt during incremental
       local builds wouldn't re-run the tool. Output sentinel is still a single file —
-      MetadataBuilder is all-or-nothing, so once en.1 is up-to-date all bins are.
+      MetadataBuilder puts en.1 in place last, so once it is up-to-date all bins are. The tool itself
+      is an input too, here and for the carrier bins: the prefix map format has changed before, and
+      bins left in obj/ by an older tool are ones the library being built can't read.
     -->
     <MakeDir Directories="$(BinaryGeocodingDir)" />
     <Exec Command="dotnet &quot;$(MetadataBuilderDll)&quot; geocoding &quot;$(ResourcesDir)geocoding&quot; &quot;$(BinaryGeocodingDir)&quot;" />
@@ -145,7 +147,7 @@
 
   <Target Name="GenerateCarrierBins"
           BeforeTargets="AssignTargetPaths"
-          Inputs="@(_CarrierTextFile)"
+          Inputs="@(_CarrierTextFile);$(MetadataBuilderDll)"
           Outputs="$(BinaryCarrierDir)/en.1">
     <MakeDir Directories="$(BinaryCarrierDir)" />
     <Exec Command="dotnet &quot;$(MetadataBuilderDll)&quot; carrier &quot;$(ResourcesDir)carrier&quot; &quot;$(BinaryCarrierDir)&quot;" />
@@ -224,8 +226,9 @@
 
   <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0' ">
     <PackageReference Include="System.Collections.Immutable" />
-    <!-- FlyweightMapStorage's ByteBuffer uses System.Buffers.Binary.BinaryPrimitives and
-         byte[].AsSpan(), neither of which netstandard2.0 has without this package. -->
+    <!-- BuildPrefixMapFromBin uses System.Buffers.Binary.BinaryPrimitives and byte[].AsSpan(),
+         neither of which netstandard2.0 has without this package. The other code that uses spans
+         is compiled for the newer targets only. -->
     <PackageReference Include="System.Memory" />
   </ItemGroup>
 

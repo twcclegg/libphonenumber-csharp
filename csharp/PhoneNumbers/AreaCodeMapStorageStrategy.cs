@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Text;
@@ -72,6 +73,49 @@ namespace PhoneNumbers
         /// </summary>
         /// <returns>The set containing the possible lengths of prefixes.</returns>
         public List<int> GetPossibleLengths() => PossibleLengths;
+
+        /// <summary>
+        /// Sets the possible lengths from the prefixes, given in ascending order, to what
+        /// <see cref="ReadFromSortedMap"/> makes of them.
+        /// </summary>
+        internal void SetPossibleLengths(int[] sortedPrefixes)
+        {
+            PossibleLengths.Clear();
+            var start = 0;
+            // No phone number starts with these, but a map may hold them.
+            for (; start < sortedPrefixes.Length && sortedPrefixes[start] <= 0; start++)
+                AddPossibleLength(GetLengthOfPrefix(sortedPrefixes[start]));
+
+            // Prefixes with the same number of digits are next to each other, so search for where each
+            // group starts instead of counting the digits of every prefix.
+            var length = 1;
+            for (var limit = 10L; start < sortedPrefixes.Length; limit *= 10, length++)
+            {
+                var next = sortedPrefixes.Length;
+                if (limit <= int.MaxValue)
+                {
+                    next = Array.BinarySearch(sortedPrefixes, (int)limit);
+                    if (next < 0)
+                        next = ~next;
+                }
+                if (next > start)
+                    AddPossibleLength(length);
+                start = next;
+            }
+            PossibleLengths.Sort();
+        }
+
+        private void AddPossibleLength(int length)
+        {
+            if (!PossibleLengths.Contains(length))
+                PossibleLengths.Add(length);
+        }
+
+        /// <summary>
+        /// The number of digits of a prefix. For one that isn't positive it is a number without a
+        /// meaning, and which one depends on the platform.
+        /// </summary>
+        internal static int GetLengthOfPrefix(int prefix) => (int)Math.Log10(prefix) + 1;
 
         public override string ToString()
         {
